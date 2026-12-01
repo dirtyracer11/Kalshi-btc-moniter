@@ -6,6 +6,8 @@ on:
   push:
     paths:
       - weather_sources.py
+      - weather_verify.py
+      - weather_imagery.py
       - .github/workflows/weather-sources.yml
 permissions:
   contents: read
@@ -22,10 +24,25 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install numpy pandas scikit-learn
+      - uses: actions/cache/restore@v4
+        with:
+          path: weather_archive.sqlite
+          key: weather-db-${{ github.run_id }}
+          restore-keys: weather-db-
       - run: python weather_sources.py
+      - run: python weather_verify.py
+      - uses: actions/cache/save@v4
+        with:
+          path: weather_archive.sqlite
+          key: weather-db-${{ github.run_id }}
+      - run: python weather_imagery.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: official-weather-snapshots
-          path: weather_sources/
+          path: |
+            weather_sources/
+            weather_imagery/
+            weather_verification.json
+            weather_archive.sqlite
           retention-days: 90
