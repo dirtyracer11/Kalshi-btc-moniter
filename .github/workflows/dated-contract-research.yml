@@ -1,0 +1,40 @@
+name: Dated Kalshi paper backtest
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - collect_dated_contracts.mjs
+      - contract_backtest.mjs
+      - .github/workflows/dated-contract-research.yml
+permissions:
+  contents: read
+concurrency:
+  group: dated-contract-research
+  cancel-in-progress: false
+jobs:
+  paper-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline regression tests
+        run: |
+          node collect_dated_contracts.mjs test
+          node contract_backtest.mjs test
+      - name: Collect disjoint historical sample
+        run: node collect_dated_contracts.mjs collect 2026-11-22T13:15:00Z 2026-11-29T13:15:00Z dated_contracts.json
+      - name: Evaluate hypothetical contract entries
+        run: node contract_backtest.mjs dated_contracts.json dated_contract_report.json
+      - name: Preserve research artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dated-contract-research
+          path: |
+            dated_contracts.json
+            dated_contract_report.json
+          if-no-files-found: warn
+          retention-days: 14
