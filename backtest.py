@@ -33,9 +33,15 @@ def evaluate(rows):
     train = {name:score(12,split,rule) for name,rule in rules.items()}
     best = max(train,key=lambda name:train[name][0]/max(1,train[name][1]))
     print("Selected using training data only:",best)
+    print("Training comparison:")
+    for name,(h,n) in sorted(train.items(),key=lambda item:item[1][0]/max(1,item[1][1]),reverse=True):
+        print(f"Training {name}: {h}/{n} = {h/max(n,1):.2%}")
     for name in dict.fromkeys([best,"always_up","always_down"]):
         h,n=score(split,len(rows),rules[name])
         print(f"Holdout {name}: {h}/{n} = {h/max(n,1):.2%}")
+    h,n=score(split,len(rows),rules[best])
+    baseline=max(score(split,len(rows),rules[name])[0] for name in ("always_up","always_down"))
+    print(f"Holdout advantage over strongest constant baseline: {(h-baseline)/max(n,1):+.2%}")
     print("Price direction only; not Kalshi settlement or net profitability.")
 
 def main():
