@@ -11,15 +11,16 @@ from sklearn.model_selection import TimeSeriesSplit
 
 def main():
     d = pd.read_csv("history.csv").sort_values("timestamp").reset_index(drop=True)
-    if len(d)<3000 or not (d.timestamp.diff().dropna()==900).all() or not np.isfinite(d.close).all() or (d.close<=0).any():
+    if len(d)<3000 or d.timestamp.duplicated().any() or (d.timestamp % 900 != 0).any() or not np.isfinite(d.close).all() or (d.close<=0).any():
         raise ValueError("Invalid or insufficient candle history")
+    d=d.set_index("timestamp").reindex(range(int(d.timestamp.min()),int(d.timestamp.max())+900,900)).rename_axis("timestamp").reset_index()
     p=d.close
     r=np.log(p).diff()
     x=pd.DataFrame({f"ret{k}":np.log(p/p.shift(k)) for k in (1,2,4,8,16,32,96)})
     for k in (4,16,96):
         x[f"vol{k}"]=r.rolling(k).std()
     y=(p.shift(-1)>p).astype(int)
-    valid=x.notna().all(axis=1)&p.shift(-1).notna()
+    valid=p.rolling(97).count().eq(97)&x.notna().all(axis=1)&p.shift(-1).notna()
     x,y,t=x[valid].reset_index(drop=True),y[valid].reset_index(drop=True),d.timestamp[valid].reset_index(drop=True)
     cut=int(len(x)*.8)
     train=x.iloc[:cut-1]
