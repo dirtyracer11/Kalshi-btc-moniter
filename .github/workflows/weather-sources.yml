@@ -7,6 +7,8 @@ on:
     paths:
       - weather_sources.py
       - weather_verify.py
+      - weather_quality.py
+      - test_weather_quality.py
       - weather_imagery.py
       - .github/workflows/weather-sources.yml
 permissions:
@@ -29,6 +31,7 @@ jobs:
           path: weather_archive.sqlite
           key: weather-db-${{ github.run_id }}
           restore-keys: weather-db-
+      - run: python -m unittest test_weather_quality
       - run: python weather_sources.py
       - run: python weather_verify.py
       - uses: actions/cache/save@v4
@@ -36,6 +39,7 @@ jobs:
           path: weather_archive.sqlite
           key: weather-db-${{ github.run_id }}
       - run: python weather_imagery.py
+      - run: python weather_quality.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -44,5 +48,6 @@ jobs:
             weather_sources/
             weather_imagery/
             weather_verification.json
+            weather_quality.json
             weather_archive.sqlite
           retention-days: 90
