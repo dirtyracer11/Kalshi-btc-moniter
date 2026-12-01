@@ -10,8 +10,9 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, brier_score
 
 def main():
     d=pd.read_csv("history.csv").sort_values("timestamp")
-    if not (d.timestamp.diff().dropna()==900).all():
-        raise ValueError("Noncontiguous candles")
+    if d.timestamp.duplicated().any() or (d.timestamp % 900 != 0).any():
+        raise ValueError("Invalid timestamps")
+    d=d.set_index("timestamp").reindex(range(int(d.timestamp.min()),int(d.timestamp.max())+900,900)).rename_axis("timestamp").reset_index()
     p=d.close
     r=np.log(p).diff()
     x=pd.DataFrame(index=d.index)
@@ -21,7 +22,7 @@ def main():
     x["hour_sin"]=np.sin(2*np.pi*(d.timestamp%86400)/86400)
     x["hour_cos"]=np.cos(2*np.pi*(d.timestamp%86400)/86400)
     y=(p.shift(-1)>p).astype(int)
-    valid=x.notna().all(axis=1)&p.shift(-1).notna()&(p.shift(-1)!=p)
+    valid=p.rolling(97).count().eq(97)&x.notna().all(axis=1)&p.shift(-1).notna()&(p.shift(-1)!=p)
     x,y=x.loc[valid],y.loc[valid]
     cut=int(len(x)*.7)
     xt,yt=x.iloc[:cut-1],y.iloc[:cut-1]
