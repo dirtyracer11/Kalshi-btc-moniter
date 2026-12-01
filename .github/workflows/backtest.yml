@@ -1,0 +1,29 @@
+name: Historical BTC research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - backtest.py
+      - download_history.py
+      - .github/workflows/backtest.yml
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download historical candles
+        run: python download_history.py --days 90
+      - name: Evaluate chronological holdout
+        run: |
+          set -o pipefail
+          python backtest.py history.csv | tee results.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-research
+          path: results.txt
