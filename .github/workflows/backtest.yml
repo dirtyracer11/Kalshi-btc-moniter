@@ -7,6 +7,8 @@ on:
     paths:
       - backtest.py
       - model_research.py
+      - research_report.py
+      - operating_costs.json
       - download_history.py
       - .github/workflows/backtest.yml
 permissions:
@@ -32,7 +34,11 @@ jobs:
         run: |
           set -o pipefail
           python model_research.py | tee -a results.txt
+      - name: Structured research evaluation
+        run: python research_report.py
       - uses: actions/upload-artifact@v4
         with:
           name: historical-research
-          path: results.txt
+          path: |
+            results.txt
+            research_report.json
