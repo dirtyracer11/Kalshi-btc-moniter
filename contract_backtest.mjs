@@ -43,7 +43,14 @@ function evaluate(archive, monthly) {
   const quality={input:archive.records.length,valid:rows.length,rejections,collectionErrors:Array.isArray(archive.errors)?archive.errors.length:null};
   const assumptions={source:"Historical Kalshi KXBTC15M settlement and quoted bid/ask candles, not spot proxy",contractSize:1,fee:"Conservative standard fee assumption, ceil(0.07*p*(1-p)*100) cents per entry; not historically verified",execution:"One minute after signal, use YES ask or 1-YES bid, round price up to cent and add assumed slippage. No depth or fill guarantee.",overhead:"Prorated $monthly over elapsed calendar time, 365.2425 days/year",profitabilityVerified:false,liveTradingAllowed:false};
   if(rows.length<20)return {quality,assumptions,blocker:"Fewer than 20 usable windows",holdout:null};
-  const start=rows[0].end-900,finish=rows.at(-1).end;
+  // Charge overhead and count coverage across the entire requested interval, including missing edge windows.
+  const hasRange=archive.requestedStart!==undefined||archive.requestedEnd!==undefined;
+  const start=hasRange?Date.parse(archive.requestedStart)/1000:rows[0].end-900;
+  const finish=hasRange?Date.parse(archive.requestedEnd)/1000:rows.at(-1).end;
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(finish)||start%900||finish%900||finish<=start||rows.some(r=>r.end<=start||r.end>finish))throw Error("Invalid requested coverage range");
+  quality.requestedRangeVerified=hasRange;
+  quality.expectedWindows=(finish-start)/900;
+  quality.fullCoverage=rows.length/quality.expectedWindows;
   const boundary=start+Math.floor((finish-start)/900*.7)*900;
   const dev=rows.filter(r=>r.end<=boundary),hold=rows.filter(r=>r.end>boundary);
   if(dev.length<10||hold.length<5)return {quality,assumptions,blocker:"Insufficient chronological partitions",holdout:null};
@@ -107,6 +114,11 @@ function selftest(){
   check(evaluate({records:[a]},27).holdout===null,"small sample refuses");
   try{evaluate({records:[...records,a]},27);throw Error("not rejected");}catch(e){check(e.message==="duplicate contract or close","duplicate contract");}
   check(evaluate({records:records.filter((_,i)=>i!==25)},27).holdout.coverage<1,"gap coverage");
+  const requested={records,requestedStart:new Date((end-1800)*1000).toISOString(),requestedEnd:new Date((end+31*900)*1000).toISOString()};
+  const expanded=evaluate(requested,27);
+  check(expanded.quality.expectedWindows===33 && expanded.quality.fullCoverage===30/33,"missing edge coverage");
+  check(expanded.development.start===requested.requestedStart && expanded.holdout.end===requested.requestedEnd,"requested time bounds retained");
+  try{evaluate({...requested,requestedStart:new Date(end*1000).toISOString()},27);throw Error("not rejected");}catch(e){check(e.message==="Invalid requested coverage range","out-of-range observation");}
   return n;
 }
 
