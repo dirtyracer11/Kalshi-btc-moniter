@@ -11,13 +11,15 @@ def evaluate(rows):
         raise ValueError("Need at least 200 candles")
     if any(not math.isfinite(p) or p <= 0 for _, p in rows):
         raise ValueError("Invalid close")
-    if any(b[0]-a[0] != 900 for a,b in zip(rows,rows[1:])):
-        raise ValueError("Missing or duplicate candles; use contiguous data")
+    if any(b[0]-a[0] <= 0 or (b[0]-a[0]) % 900 != 0 for a,b in zip(rows,rows[1:])):
+        raise ValueError("Invalid or duplicate candle timestamps")
     prices = [p for _,p in rows]
     split = int(len(rows)*0.7)
     def score(start, end, rule):
         hits = n = 0
         for i in range(max(12,start),end-1):
+            if rows[i+1][0]-rows[i-12][0] != 13*900:
+                continue
             actual = (prices[i+1]>prices[i])-(prices[i+1]<prices[i])
             if actual == 0:
                 continue
