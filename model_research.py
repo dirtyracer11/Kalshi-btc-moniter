@@ -1,4 +1,6 @@
 """Offline research only. No trading or order execution."""
+import argparse
+import time
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -9,6 +11,10 @@ from sklearn.model_selection import TimeSeriesSplit, GridSearchCV
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, brier_score_loss
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--full",action="store_true",help="Run exhaustive model search")
+    args=parser.parse_args()
+    started=time.perf_counter()
     d=pd.read_csv("history.csv").sort_values("timestamp")
     if d.timestamp.duplicated().any() or (d.timestamp % 900 != 0).any():
         raise ValueError("Invalid timestamps")
@@ -31,9 +37,12 @@ def main():
         (make_pipeline(StandardScaler(),LogisticRegression(max_iter=500)),{"logisticregression__C":[.01,.1,1,10]}),
         (HistGradientBoostingClassifier(random_state=42,early_stopping=False),{"max_leaf_nodes":[7,15,31],"learning_rate":[.03,.1],"max_iter":[50,100]})
     ]
+    if not args.full:
+        candidates[0][1]["logisticregression__C"]=[.1,1]
+        candidates[1][1].update({"max_leaf_nodes":[7,15],"learning_rate":[.1],"max_iter":[50]})
     searches=[]
     for model,grid in candidates:
-        s=GridSearchCV(model,grid,cv=TimeSeriesSplit(n_splits=5,gap=1),scoring="neg_brier_score",n_jobs=2)
+        s=GridSearchCV(model,grid,cv=TimeSeriesSplit(n_splits=5 if args.full else 3,gap=1),scoring="neg_brier_score",n_jobs=2)
         s.fit(xt,yt)
         searches.append(s)
         print(type(model).__name__,s.best_params_,"CV Brier",-s.best_score_)
@@ -47,6 +56,7 @@ def main():
     print("Brier:",brier_score_loss(yv,prob))
     print("Constant accuracy benchmark:",max(yv.mean(),1-yv.mean()))
     print("Training prevalence Brier:",brier_score_loss(yv,np.full(len(yv),yt.mean())))
+    print("Elapsed seconds:",round(time.perf_counter()-started,3))
     print("Research only: rolling holdouts overlap across runs; no independent profitability claim.")
 
 if __name__=="__main__":
