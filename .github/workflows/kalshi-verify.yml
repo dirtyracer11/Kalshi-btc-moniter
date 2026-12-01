@@ -1,0 +1,23 @@
+name: Kalshi public data verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - collect_kalshi.py
+      - .github/workflows/kalshi-verify.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python collect_kalshi.py --pages 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-market-sample
+          path: kalshi_markets.json
