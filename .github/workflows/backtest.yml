@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - backtest.py
+      - model_research.py
       - download_history.py
       - .github/workflows/backtest.yml
 permissions:
@@ -13,7 +14,7 @@ permissions:
 jobs:
   backtest:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,6 +26,12 @@ jobs:
         run: |
           set -o pipefail
           python backtest.py history.csv | tee results.txt
+      - name: Install research dependencies
+        run: pip install numpy pandas scikit-learn
+      - name: Automated model search
+        run: |
+          set -o pipefail
+          python model_research.py | tee -a results.txt
       - uses: actions/upload-artifact@v4
         with:
           name: historical-research
