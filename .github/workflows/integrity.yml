@@ -9,6 +9,7 @@ on:
       - research_diagnostics.py
       - contract_data_validation.py
       - collect_contract_prices.py
+      - contract_accounting_audit.py
       - collect_kalshi.py
       - test_research_integrity.py
       - .github/workflows/integrity.yml
@@ -29,6 +30,7 @@ jobs:
       - run: python retry_research.py python collect_kalshi.py --pages 2
       - run: python contract_data_validation.py
       - run: python retry_research.py python collect_contract_prices.py
+      - run: python contract_accounting_audit.py
       - uses: actions/upload-artifact@v4
         with:
           name: research-integrity
@@ -36,4 +38,5 @@ jobs:
             data_quality.json
             contract_quality.json
             contract_prices.json
+            accounting_readiness.json
             kalshi_markets.json
