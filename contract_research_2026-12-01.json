@@ -1,0 +1,166 @@
+{
+  "source": {
+    "artifact_id": 15504665926,
+    "run_id": 46677768639,
+    "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46677768639",
+    "type": "actual historical Kalshi settlement metadata and bid/ask candle observations; hypothetical execution"
+  },
+  "verification": "Independent local Python reproduction of the new JS simulator rules against downloaded artifact; JS core passed 19 synthetic assertions; GitHub Actions end-to-end run of new JS workflow not yet verified.",
+  "valid_contracts": 200,
+  "rejected_contracts": 0,
+  "candle_observations": 3000,
+  "collection_errors": 0,
+  "monthly_operating_cost_usd": 27,
+  "contract_quantity": 1,
+  "fee_assumption": "Conservative standard quadratic fee, rounded up to cents, no settlement fee; historical fee schedule and fill availability unverified.",
+  "development": {
+    "start": "2026-11-29T13:15:00Z",
+    "end": "2026-12-01T00:15:00Z",
+    "windows": 140,
+    "expected": 140,
+    "operating_cost_usd": 1.29
+  },
+  "holdout": {
+    "start": "2026-12-01T00:15:00Z",
+    "end": "2026-12-01T15:15:00Z",
+    "windows": 60,
+    "expected": 60,
+    "operating_cost_usd": 0.55
+  },
+  "one_cent_slippage": [
+    {
+      "strategy": "alwaysYes",
+      "development_net_after_overhead": -7.47,
+      "holdout_trades": 59,
+      "holdout_wins": 32,
+      "holdout_fees": 0.98,
+      "holdout_net_after_fees": -2.13,
+      "holdout_net_after_overhead": -2.68,
+      "holdout_drawdown": 3.73
+    },
+    {
+      "strategy": "alwaysNo",
+      "development_net_after_overhead": -4.04,
+      "holdout_trades": 60,
+      "holdout_wins": 27,
+      "holdout_fees": 1,
+      "holdout_net_after_fees": -1.65,
+      "holdout_net_after_overhead": -2.2,
+      "holdout_drawdown": 4.5
+    },
+    {
+      "strategy": "marketFavorite",
+      "development_net_after_overhead": -9.59,
+      "holdout_trades": 59,
+      "holdout_wins": 38,
+      "holdout_fees": 0.97,
+      "holdout_net_after_fees": -5.78,
+      "holdout_net_after_overhead": -6.33,
+      "holdout_drawdown": 7.14
+    },
+    {
+      "strategy": "quoteMomentum",
+      "development_net_after_overhead": -3.57,
+      "holdout_trades": 59,
+      "holdout_wins": 33,
+      "holdout_fees": 0.98,
+      "holdout_net_after_fees": -6.9,
+      "holdout_net_after_overhead": -7.45,
+      "holdout_drawdown": 7.62
+    },
+    {
+      "strategy": "quoteReversal",
+      "development_net_after_overhead": -7.66,
+      "holdout_trades": 60,
+      "holdout_wins": 26,
+      "holdout_fees": 1,
+      "holdout_net_after_fees": 3.12,
+      "holdout_net_after_overhead": 2.57,
+      "holdout_drawdown": 3.31
+    },
+    {
+      "strategy": "noTrade",
+      "development_net_after_overhead": -1.29,
+      "holdout_trades": 0,
+      "holdout_wins": 0,
+      "holdout_fees": 0,
+      "holdout_net_after_fees": 0,
+      "holdout_net_after_overhead": -0.55,
+      "holdout_drawdown": 0
+    }
+  ],
+  "net_after_overhead_by_slippage_cents": {
+    "order": [
+      0,
+      1,
+      3
+    ],
+    "development": {
+      "alwaysYes": [
+        -6.07,
+        -7.47,
+        -10.2
+      ],
+      "alwaysNo": [
+        -2.65,
+        -4.04,
+        -6.76
+      ],
+      "marketFavorite": [
+        -8.23,
+        -9.59,
+        -12.18
+      ],
+      "quoteMomentum": [
+        -2.24,
+        -3.57,
+        -6.08
+      ],
+      "quoteReversal": [
+        -6.28,
+        -7.66,
+        -10.44
+      ],
+      "noTrade": [
+        -1.29,
+        -1.29,
+        -1.29
+      ]
+    },
+    "holdout": {
+      "alwaysYes": [
+        -2.1,
+        -2.68,
+        -3.82
+      ],
+      "alwaysNo": [
+        -1.6,
+        -2.2,
+        -3.39
+      ],
+      "marketFavorite": [
+        -5.75,
+        -6.33,
+        -7.46
+      ],
+      "quoteMomentum": [
+        -6.87,
+        -7.45,
+        -8.58
+      ],
+      "quoteReversal": [
+        3.17,
+        2.57,
+        1.37
+      ],
+      "noTrade": [
+        -0.55,
+        -0.55,
+        -0.55
+      ]
+    }
+  },
+  "conclusion": "All active strategies lost on development; reversal profit on small holdout does not establish an edge, and selecting it after seeing the holdout invalidates that holdout for selection. No-trade is strongest development baseline; acquire larger nonoverlapping dated samples. No actual fills, live trades or verified profitability.",
+  "profitability_verified": false,
+  "live_trading_allowed": false
+}
