@@ -14,7 +14,7 @@ def main():
     a=p.parse_args()
     if not 1<=a.days<=365:
         p.error("days must be 1 to 365")
-    end=int(time.time())//900*900
+    end=int(time.time())//900*900-4*900
     start=end-a.days*86400
     rows={}
     for lo in range(start,end,250*900):
@@ -48,8 +48,16 @@ def main():
                     rows[t]=float(candle[4])
             time.sleep(0.5)
         time.sleep(2)
-    if expected-rows.keys():
-        raise RuntimeError(f"Historical candles incomplete: {len(expected-rows.keys())} missing; refusing to backtest gaps")
+    missing=sorted(expected-rows.keys())
+    if missing:
+        # Keep only the longest genuine contiguous segment; never fill gaps.
+        boundaries=[start-900]+missing+[end]
+        lo,hi=max(zip(boundaries,boundaries[1:]),key=lambda pair:pair[1]-pair[0])
+        kept={t:v for t,v in rows.items() if lo<t<hi}
+        print(f"Missing {len(missing)} candles; retained {len(kept)} of {len(expected)} contiguous observations",flush=True)
+        if len(kept)<max(3000,int(.8*len(expected))):
+            raise RuntimeError("Insufficient contiguous coverage; refusing research")
+        rows=kept
     with open(a.output,"w",newline="") as f:
         w=csv.writer(f)
         w.writerow(["timestamp","close"])
