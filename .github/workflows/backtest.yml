@@ -11,14 +11,14 @@ permissions:
 jobs:
   backtest:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Download historical candles
-        run: python download_history.py --days 90
+        run: python download_history.py --days 365
       - name: Evaluate chronological holdout
         run: |
           set -o pipefail
