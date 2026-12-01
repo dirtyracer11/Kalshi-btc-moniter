@@ -28,8 +28,28 @@ def main():
             if start<=t<end:
                 rows[t]=float(candle[4])
         time.sleep(0.3)
-    if len(rows)!=(end-start)//900:
-        raise RuntimeError("Historical candles incomplete; refusing to backtest gaps")
+    expected=set(range(start,end,900))
+    for attempt in range(3):
+        missing=sorted(expected-rows.keys())
+        if not missing:
+            break
+        print(f"Retry {attempt+1}: {len(missing)} missing candles",flush=True)
+        for lo in missing:
+            if lo in rows:
+                continue
+            hi=min(end,lo+100*900)
+            params=urlencode({"start":datetime.fromtimestamp(lo,timezone.utc).isoformat(),"end":datetime.fromtimestamp(hi,timezone.utc).isoformat(),"granularity":900})
+            req=Request("https://api.exchange.coinbase.com/products/BTC-USD/candles?"+params,headers={"User-Agent":"btc-history-research/1.0"})
+            with urlopen(req,timeout=30) as response:
+                data=json.load(response)
+            for candle in data:
+                t=int(candle[0])
+                if t in expected:
+                    rows[t]=float(candle[4])
+            time.sleep(0.5)
+        time.sleep(2)
+    if expected-rows.keys():
+        raise RuntimeError(f"Historical candles incomplete: {len(expected-rows.keys())} missing; refusing to backtest gaps")
     with open(a.output,"w",newline="") as f:
         w=csv.writer(f)
         w.writerow(["timestamp","close"])
