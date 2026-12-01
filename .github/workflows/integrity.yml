@@ -8,6 +8,8 @@ on:
       - retry_research.py
       - research_diagnostics.py
       - contract_data_validation.py
+      - collect_contract_prices.py
+      - collect_kalshi.py
       - test_research_integrity.py
       - .github/workflows/integrity.yml
 permissions:
@@ -26,9 +28,12 @@ jobs:
       - run: python research_diagnostics.py
       - run: python retry_research.py python collect_kalshi.py --pages 2
       - run: python contract_data_validation.py
+      - run: python retry_research.py python collect_contract_prices.py
       - uses: actions/upload-artifact@v4
         with:
           name: research-integrity
           path: |
             data_quality.json
             contract_quality.json
+            contract_prices.json
+            kalshi_markets.json
