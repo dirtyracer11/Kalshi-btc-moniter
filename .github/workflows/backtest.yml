@@ -8,11 +8,15 @@ on:
       - backtest.py
       - model_research.py
       - research_report.py
+      - improvement_history.py
       - operating_costs.json
       - download_history.py
       - .github/workflows/backtest.yml
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: historical-research
+  cancel-in-progress: false
 jobs:
   backtest:
     runs-on: ubuntu-latest
@@ -36,9 +40,21 @@ jobs:
           python model_research.py | tee -a results.txt
       - name: Structured research evaluation
         run: python research_report.py
+      - name: Record research history
+        run: |
+          python improvement_history.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research_history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record offline research results"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: historical-research
           path: |
             results.txt
             research_report.json
+            research_history.json
