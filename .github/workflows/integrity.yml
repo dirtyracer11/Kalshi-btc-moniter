@@ -10,6 +10,8 @@ on:
       - contract_data_validation.py
       - collect_contract_prices.py
       - contract_accounting_audit.py
+      - contract_backtest.mjs
+      - operating_costs.json
       - collect_kalshi.py
       - test_research_integrity.py
       - .github/workflows/integrity.yml
@@ -24,6 +26,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node contract_backtest.mjs test
       - run: python -m unittest test_research_integrity
       - run: python retry_research.py python download_history.py --days 90
       - run: python research_diagnostics.py
@@ -31,7 +37,9 @@ jobs:
       - run: python contract_data_validation.py
       - run: python retry_research.py python collect_contract_prices.py
       - run: python contract_accounting_audit.py
+      - run: node contract_backtest.mjs contract_prices.json contract_backtest_report.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: research-integrity
           path: |
@@ -39,4 +47,5 @@ jobs:
             contract_quality.json
             contract_prices.json
             accounting_readiness.json
+            contract_backtest_report.json
             kalshi_markets.json
