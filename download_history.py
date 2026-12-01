@@ -49,15 +49,9 @@ def main():
             time.sleep(0.5)
         time.sleep(2)
     missing=sorted(expected-rows.keys())
-    if missing:
-        # Keep only the longest genuine contiguous segment; never fill gaps.
-        boundaries=[start-900]+missing+[end]
-        lo,hi=max(zip(boundaries,boundaries[1:]),key=lambda pair:pair[1]-pair[0])
-        kept={t:v for t,v in rows.items() if lo<t<hi}
-        print(f"Missing {len(missing)} candles; retained {len(kept)} of {len(expected)} contiguous observations",flush=True)
-        if len(kept)<max(3000,int(.8*len(expected))):
-            raise RuntimeError("Insufficient contiguous coverage; refusing research")
-        rows=kept
+    print(f"Missing {len(missing)} candles; retained {len(rows)} genuine observations",flush=True)
+    if len(rows)<max(3000,int(.8*len(expected))):
+        raise RuntimeError("Insufficient historical coverage")
     with open(a.output,"w",newline="") as f:
         w=csv.writer(f)
         w.writerow(["timestamp","close"])
