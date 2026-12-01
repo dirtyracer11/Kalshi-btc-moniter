@@ -29,9 +29,9 @@ def main():
     models.update({f"boost_{n}":HistGradientBoostingClassifier(max_leaf_nodes=n,max_iter=100,early_stopping=False,random_state=42) for n in (7,15)})
     # Reproducible rotating research candidates, selected only on training folds.
     rng=np.random.default_rng(int(t.iloc[0]//86400 + t.iloc[-1]//86400))
-    for i in range(4):
-        leaves=int(rng.choice([5,9,13,21,31]))
-        rate=float(rng.choice([.025,.05,.1]))
+    pool=[(n,r) for n in (5,9,13,21,31) for r in (.025,.05,.1)]
+    for i,j in enumerate(rng.choice(len(pool),size=4,replace=False)):
+        leaves,rate=pool[int(j)]
         models[f'explore_{i}_{leaves}_{rate}']=HistGradientBoostingClassifier(max_leaf_nodes=leaves,learning_rate=rate,max_iter=80,early_stopping=False,random_state=42)
     scores={}
     for name,model in models.items():
