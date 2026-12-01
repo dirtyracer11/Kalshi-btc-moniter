@@ -1,6 +1,8 @@
 name: Historical BTC research
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '23 12 * * *'
   push:
     paths:
       - backtest.py
