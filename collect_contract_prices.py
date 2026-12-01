@@ -10,7 +10,7 @@ def main():
     source=json.loads(Path("kalshi_markets.json").read_text())
     records=[]
     errors=[]
-    for market in source["markets"][:30]:
+    for market in source["markets"][:200]:
         ticker=market["ticker"]
         try:
             start=int(datetime.fromisoformat(market["open_time"].replace("Z","+00:00")).timestamp())
