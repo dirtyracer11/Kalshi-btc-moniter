@@ -1,0 +1,40 @@
+"""Download completed Coinbase BTC-USD 15-minute candles to CSV."""
+import argparse
+import csv
+import json
+import time
+from datetime import datetime, timezone
+from urllib.request import Request, urlopen
+from urllib.parse import urlencode
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--days",type=int,default=90)
+    p.add_argument("--output",default="history.csv")
+    a=p.parse_args()
+    if not 1<=a.days<=365:
+        p.error("days must be 1 to 365")
+    end=int(time.time())//900*900
+    start=end-a.days*86400
+    rows={}
+    for lo in range(start,end,250*900):
+        hi=min(end,lo+250*900)
+        params=urlencode({"start":datetime.fromtimestamp(lo,timezone.utc).isoformat(),"end":datetime.fromtimestamp(hi,timezone.utc).isoformat(),"granularity":900})
+        req=Request("https://api.exchange.coinbase.com/products/BTC-USD/candles?"+params,headers={"User-Agent":"btc-history-research/1.0"})
+        with urlopen(req,timeout=30) as r:
+            data=json.load(r)
+        for candle in data:
+            t=int(candle[0])
+            if start<=t<end:
+                rows[t]=float(candle[4])
+        time.sleep(0.3)
+    if len(rows)!=(end-start)//900:
+        raise RuntimeError("Historical candles incomplete; refusing to backtest gaps")
+    with open(a.output,"w",newline="") as f:
+        w=csv.writer(f)
+        w.writerow(["timestamp","close"])
+        w.writerows(sorted(rows.items()))
+    print(f"Saved {len(rows)} completed candles to {a.output}")
+
+if __name__=="__main__":
+    main()
