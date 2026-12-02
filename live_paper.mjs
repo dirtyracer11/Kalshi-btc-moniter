@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,existsSync,renameSync} from 'node:fs';
 const file='research-status/live-paper.json', read=p=>JSON.parse(readFileSync(p,'utf8'));
 const now=()=>Math.floor(Date.now()/1000), clamp=p=>Math.max(.005,Math.min(.995,p));
 const ledger=existsSync(file)?read(file):{started:now(),observations:{},paperOnly:true};
@@ -6,23 +6,25 @@ const model=read('contract_spot_research_2026-12-01.json').models.quotePlusSpot;
 const monthly=Number(read('operating_costs.json').total);
 async function get(base,path,params={}){
  const u=new URL(base+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));
- const r=await fetch(u,{method:'GET',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json();
+ for(let i=0;i<3;i++){try{const r=await fetch(u,{method:'GET',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{permanent:r.status<500&&r.status!==429});return await r.json();}catch(e){if(e.permanent||i===2)throw e;await new Promise(r=>setTimeout(r,500*2**i));}}
 }
 const kal=(p,q)=>get('https://external-api.kalshi.com/trade-api/v2',p,q);
 const price=(x,key)=>{const v=x[key+'_dollars']!=null?Number(x[key+'_dollars']):Number(x[key])/100;if(!Number.isFinite(v)||v<0||v>1)throw Error('bad quote');return v};
 const fee=p=>Math.ceil(7*p*(100-p)/10000);
 function prediction(x,mid){const z=[1,...x.map((v,j)=>Math.max(-5,Math.min(5,(v-model.mean[j])/model.sd[j])))];const p=clamp(mid);return clamp(1/(1+Math.exp(-Math.log(p/(1-p))-model.w.reduce((s,v,j)=>s+v*z[j],0))));}
+const errors=[];
 for(const [ticker,o] of Object.entries(ledger.observations)){
  if(o.state!=='pending'||now()<o.close)continue;
- const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));
+ try{const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));
  if(['settled','finalized'].includes(m.status)&&['yes','no'].includes(m.result)&&m.is_provisional!==true){o.state='settled';o.win=m.result===o.side;o.netCents=(o.win?100:0)-o.costCents-o.feeCents;o.settledAt=now();}
+ }catch(e){errors.push({ticker,error:String(e)});}
 }
 const {markets}=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});
 ledger.lastScan={at:now(),openMarkets:markets.length,markets:markets.filter(m=>m.ticker?.startsWith('KXBTC15M-')).map(m=>({ticker:m.ticker,close:m.close_time,status:m.status,yesAsk:m.yes_ask_dollars??m.yes_ask,noAsk:m.no_ask_dollars??m.no_ask}))};
 for(const m of markets){
  const close=Date.parse(m.close_time)/1000,signal=close-600;
  if(!m.ticker?.startsWith('KXBTC15M-')||ledger.observations[m.ticker]||now()<signal||now()>signal+240)continue;
- const {candlesticks:cs}=await kal('/series/KXBTC15M/markets/'+encodeURIComponent(m.ticker)+'/candlesticks',{start_ts:close-780,end_ts:signal,period_interval:1});
+ try{const {candlesticks:cs}=await kal('/series/KXBTC15M/markets/'+encodeURIComponent(m.ticker)+'/candlesticks',{start_ts:close-780,end_ts:signal,period_interval:1});
  const q=t=>{const c=cs.filter(v=>v.end_period_ts===t);if(c.length!==1)throw Error('missing signal candle');return {bid:price(c[0].yes_bid,'close'),ask:price(c[0].yes_ask,'close')};};
  const prev=q(close-720),cur=q(signal),mid=(cur.bid+cur.ask)/2;
  const last=signal-120,iso=t=>new Date(t*1000).toISOString();
@@ -33,10 +35,11 @@ for(const m of markets){
  const v=a.slice(-5).reduce((s,c)=>s+c[5],0),base=a.slice(0,-5).reduce((s,c)=>s+c[5],0)/56*5;
  const p=prediction([100*(mid-(prev.bid+prev.ask)/2),100*(cur.ask-cur.bid),ret(3),ret(15),ret(60),rv,Math.log((v+1)/(base+1))],mid);
  const choices=['yes','no'].map(side=>{const limit=Math.ceil(100*(side==='yes'?cur.ask:1-cur.bid)-1e-9)+1;return {side,limit,edge:(side==='yes'?p:1-p)-(limit+fee(limit))/100};}).filter(c=>c.limit>0&&c.limit<100&&c.edge>=.03).sort((a,b)=>b.edge-a.edge);
- const o={close,signal,observedAt:now(),p,state:'no_signal'};
- if(choices.length){const c=choices[0];const {market:live}=await kal('/markets/'+encodeURIComponent(m.ticker));const ask=Math.ceil(100*price(live,c.side+'_ask')-1e-9);Object.assign(o,{side:c.side,limit:c.limit,observedAsk:ask,state:'no_fill'});if(now()<=signal+240&&['active','open'].includes(live.status)&&ask>0&&ask+1<=c.limit){Object.assign(o,{state:'pending',costCents:c.limit,feeCents:fee(c.limit),entryAt:now()});}}
+ const o={close,signal,observedAt:now(),p,marketProbability:mid,regime:ret(15)>2?'rising':ret(15)<-2?'falling':'sideways',state:'no_signal'};
+ if(choices.length){const c=choices[0];const {market:live}=await kal('/markets/'+encodeURIComponent(m.ticker));const ask=Math.ceil(100*price(live,c.side+'_ask')-1e-9);const book=await kal('/markets/'+encodeURIComponent(m.ticker)+'/orderbook',{depth:10});const opposite=c.side==='yes'?'no':'yes';const levels=book.orderbook_fp?.[opposite+'_dollars']??book.orderbook?.[opposite]??[];const depth=levels.reduce((sum,l)=>{const bid=Number(l[0])*(book.orderbook_fp?100:1);return sum+(Number.isFinite(bid)&&100-bid+1<=c.limit?Math.max(0,Number(l[1])||0):0);},0);o.visibleDepth=depth;Object.assign(o,{side:c.side,limit:c.limit,observedAsk:ask,state:'no_fill'});if(now()<=signal+240&&['active','open'].includes(live.status)&&ask>0&&ask+1<=c.limit&&depth>=1){Object.assign(o,{state:'pending',costCents:c.limit,feeCents:fee(c.limit),entryAt:now()});}}
  ledger.observations[m.ticker]=o;
+ }catch(e){errors.push({ticker:m.ticker,error:String(e)});}
 }
 const all=Object.values(ledger.observations),done=all.filter(o=>o.state==='settled'),net=done.reduce((s,o)=>s+o.netCents,0)/100,overhead=monthly*12*(now()-ledger.started)/86400/365.2425;
 ledger.summary={observed:all.length,pending:all.filter(o=>o.state==='pending').length,settled:done.length,wins:done.filter(o=>o.win).length,winRate:done.length?done.filter(o=>o.win).length/done.length:null,afterFeesUsd:net,allocatedOverheadUsd:overhead,afterOverheadUsd:net-overhead,updatedAt:now(),limitations:'Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.'};
-writeFileSync(file,JSON.stringify(ledger,null,2)+'\n');console.log(JSON.stringify(ledger.summary));
+const ordered=done.sort((a,b)=>a.close-b.close);let equity=0,peak=0,drawdown=0;for(const o of ordered){equity+=o.netCents;peak=Math.max(peak,equity);drawdown=Math.max(drawdown,peak-equity);}ledger.summary.drawdownUsd=drawdown/100;ledger.summary.regimes=Object.fromEntries(['rising','falling','sideways'].map(k=>{const a=done.filter(o=>o.regime===k);return [k,{trades:a.length,wins:a.filter(o=>o.win).length,netUsd:a.reduce((s,o)=>s+o.netCents,0)/100}]}));ledger.errors=errors;writeFileSync(file+'.tmp',JSON.stringify(ledger,null,2)+'\n');renameSync(file+'.tmp',file);console.log(JSON.stringify(ledger.summary));
