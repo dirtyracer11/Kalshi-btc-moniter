@@ -1,7 +1,7 @@
 name: Live Bitcoin paper sample
 on:
   schedule:
-    - cron: '3,18,33,48 * * * *'
+    - cron: '3,33 * * * *'
   workflow_dispatch:
   push:
     paths:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 19
+    timeout-minutes: 34
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,9 +33,9 @@ jobs:
           node live_diagnostics.mjs --test
           node live_prediction_outcomes.mjs --test
           successes=0
-          for i in $(seq 1 23); do
+          for i in $(seq 1 45); do
             if node live_paper.mjs; then successes=$((successes+1)); else echo 'Scan failed; retrying next interval' >&2; fi
-            if [ "$i" != 23 ]; then sleep 40; fi
+            if [ "$i" != 45 ]; then sleep 40; fi
           done
           test -s research-status/live-paper.json
           test "$successes" -gt 0
@@ -61,3 +61,5 @@ jobs:
 # Sample for roughly a full 15-minute contract cycle; scheduler delays still possible.
 
 # Stagger away from the top-of-hour scheduling surge; coverage still measured from ledger.
+
+# Cover approximately two contract cycles per successful invocation; scheduling remains best-effort.
