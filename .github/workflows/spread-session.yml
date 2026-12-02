@@ -1,0 +1,93 @@
+name: Spread and session paper research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/spread-session.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: early-to-late-october
+            train: distinct-october-early
+            hold: distinct-october-late
+          - label: late-october-to-december
+            train: distinct-october-late
+            hold: distinct-later-fixed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node contract_spread_session.mjs test
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821106146
+          name: ${{ matrix.train }}
+          path: train
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821106146
+          name: ${{ matrix.hold }}
+          path: hold
+      - run: node contract_spread_session.mjs report train/kalshi.json hold/kalshi.json spread-session-${{ matrix.label }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spread-session-${{ matrix.label }}
+          path: spread-session-${{ matrix.label }}.json
+          retention-days: 30
+  preserve:
+    needs: calibrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: spread-session-*
+          merge-multiple: true
+          path: research-status/spread-session-${{ github.run_id }}
+      - name: Preserve complete experiment reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-status/spread-session-${{ github.run_id }}
+          git commit -m "Save spread/session paper reports ${{ github.run_id }}"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
+
+  recent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node collect_dated_contracts.mjs test
+      - name: Archive newly elapsed settled markets, not a new validation claim
+        run: node collect_dated_contracts.mjs collect '2026-12-02T05:00:00Z' '2026-12-02T08:45:00Z' recent-kalshi.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recent-20261202-0500-0845
+          path: recent-kalshi.json
+          retention-days: 30
