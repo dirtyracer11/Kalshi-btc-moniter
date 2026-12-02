@@ -33,7 +33,7 @@ function interactionEngine(){
   const predictions=new Map(),windows=[],eligible=[];
   for(let t=Math.ceil((start+5*86400)/86400)*86400;t+86400<=end;t+=86400){
    const training=all.filter(r=>r.t>t-days*86400&&r.t<=t-3600),hold=all.filter(r=>r.t>t&&r.t<=t+86400);
-   if(training.length<.95*(days*96-4)||hold.length<92)continue;
+   const common=all.filter(r=>r.t>t-5*86400&&r.t<=t-3600);if(common.length<.95*(5*96-4)||training.length<.95*(days*96-4)||hold.length<92)continue;
    const w=fit(training,"interaction");for(const r of hold){if(predictions.has(r.t))throw Error("overlapping holdouts");predictions.set(r.t,predict(r,w,"interaction"));eligible.push(r);}
    windows.push({start:new Date(t*1000).toISOString(),trainingRows:training.length,holdoutRows:hold.length,lastTrain:training.at(-1).t,weights:w});
   }
@@ -58,5 +58,5 @@ function interactionEngine(){
 import {readFileSync,writeFileSync} from 'node:fs';
 const e=interactionEngine(),[mode,d,out,...paths]=process.argv.slice(2),load=p=>JSON.parse(readFileSync(p,'utf8'));
 if(mode==='test')console.log(JSON.stringify({assertionsPassed:e.testRolling()}));
-else if(mode==='report'){const r=e.rolling(paths.map(load),Number(d),Number(load('operating_costs.json').total));writeFileSync(out,JSON.stringify(r,null,2)+'\\n');console.log(JSON.stringify({...r,windows:r.windows.length,results:Object.fromEntries(Object.entries(r.results).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).map(([s,m])=>[s,{...m,daily:undefined}]))]))}));}
+else if(mode==='report'){const r=e.rolling(paths.map(load),Number(d),Number(load('operating_costs.json').total));writeFileSync(out,JSON.stringify(r,null,2)+'\n');console.log(JSON.stringify({...r,windows:r.windows.length,results:Object.fromEntries(Object.entries(r.results).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).map(([s,m])=>[s,{...m,daily:undefined}]))]))}));}
 else throw Error('test or report DAYS OUT ARCHIVE...');
