@@ -1,7 +1,7 @@
 name: Live Bitcoin paper sample
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
   push:
     paths:
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 11
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,10 +27,11 @@ jobs:
         run: |
           mkdir -p research-status
           node --check live_paper.mjs
+          node live_diagnostics.mjs --test
           successes=0
-          for i in 1 2 3 4; do
+          for i in $(seq 1 12); do
             if node live_paper.mjs; then successes=$((successes+1)); else echo 'Scan failed; retrying next interval' >&2; fi
-            if [ "$i" != 4 ]; then sleep 45; fi
+            if [ "$i" != 12 ]; then sleep 40; fi
           done
           test -s research-status/live-paper.json
           test "$successes" -gt 0
