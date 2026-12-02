@@ -6,6 +6,9 @@ on:
   push:
     paths:
       - .github/workflows/live-paper.yml
+      - live_paper.mjs
+      - live_prediction_outcomes.mjs
+      - live_diagnostics.mjs
 permissions:
   contents: write
 concurrency:
@@ -28,6 +31,7 @@ jobs:
           mkdir -p research-status
           node --check live_paper.mjs
           node live_diagnostics.mjs --test
+          node live_prediction_outcomes.mjs --test
           successes=0
           for i in $(seq 1 23); do
             if node live_paper.mjs; then successes=$((successes+1)); else echo 'Scan failed; retrying next interval' >&2; fi
