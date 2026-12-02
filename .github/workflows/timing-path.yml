@@ -1,0 +1,97 @@
+name: Timing and path paper research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/timing-path.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        experiment: [early, acceleration]
+        period: [early-to-late-october, late-october-to-december]
+        include:
+          - period: early-to-late-october
+            train: distinct-october-early
+            hold: distinct-october-late
+          - period: late-october-to-december
+            train: distinct-october-late
+            hold: distinct-later-fixed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node contract_timing_path.mjs test
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821106146
+          name: ${{ matrix.train }}
+          path: train
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821106146
+          name: ${{ matrix.hold }}
+          path: hold
+      - run: node contract_timing_path.mjs report ${{ matrix.experiment }} train/kalshi.json hold/kalshi.json timing-${{ matrix.experiment }}-${{ matrix.period }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-${{ matrix.experiment }}-${{ matrix.period }}
+          path: timing-*.json
+          retention-days: 30
+  recent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node collect_dated_contracts.mjs test
+      - run: node collect_dated_contracts.mjs collect '2026-12-02T09:45:00Z' '2026-12-02T10:45:00Z' recent-kalshi.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recent-20261202-0945-1045
+          path: recent-kalshi.json
+          retention-days: 30
+  preserve:
+    needs: [timing, recent]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: timing-*
+          merge-multiple: true
+          path: research-status/timing-path-${{ github.run_id }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: recent-20261202-0945-1045
+          path: research-status/timing-path-${{ github.run_id }}/recent-archive
+      - name: Preserve verified reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-status/timing-path-${{ github.run_id }}
+          git commit -m "Save timing-path paper results ${{ github.run_id }}"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
