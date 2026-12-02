@@ -1,0 +1,54 @@
+name: Paper-only spot feature experiment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/contract-spot-features.yml
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: contract-spot-features
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Synthetic regression tests
+        run: node contract_spot_features.mjs test
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46785840644
+          pattern: historical-part-*
+          merge-multiple: true
+      - name: Validate and combine actual Kalshi records
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const a=[1,2,3].map(i=>JSON.parse(readFileSync('part-'+i+'.json','utf8')));
+          const source='actual Kalshi KXBTC15M settlements and historical quote candles';
+          if(a.some((x,i)=>x.source!==source||x.expectedWindows!==672||!Array.isArray(x.records)||!Array.isArray(x.errors)||(i>0&&a[i-1].requestedEnd!==x.requestedStart)))throw Error('Invalid archives');
+          if(a[0].requestedStart!=='2026-11-01T13:15:00.000Z'||a[2].requestedEnd!=='2026-11-22T13:15:00.000Z')throw Error('Unexpected date range');
+          const records=a.flatMap(x=>x.records);
+          if(new Set(records.map(r=>r.ticker)).size!==records.length)throw Error('Duplicate ticker');
+          writeFileSync('combined.json',JSON.stringify({source,requestedStart:a[0].requestedStart,requestedEnd:a[2].requestedEnd,records}));
+          JS
+      - name: Read-only independent spot OHLCV
+        run: node contract_spot_features.mjs collect combined.json spot.json
+      - name: Exploratory matched contract backtest
+        run: node contract_spot_features.mjs report combined.json spot.json spot_report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spot-feature-research
+          path: |
+            spot.json
+            spot_report.json
+          if-no-files-found: warn
+          retention-days: 14
