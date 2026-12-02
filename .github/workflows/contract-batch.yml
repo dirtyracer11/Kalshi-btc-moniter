@@ -1,5 +1,7 @@
 name: Batch 100 paper-only configurations
 on:
+  schedule:
+    - cron: '0 * * * *'
   workflow_dispatch:
   push:
     paths:
@@ -44,11 +46,36 @@ jobs:
           github-token: ${{ github.token }}
           run-id: 46800286863
           name: spot-feature-research
-      - name: Evaluate 100 configurations using cached archives
-        run: node contract_spot_features.mjs batch combined.json spot.json batch_report.json
+      - name: Evaluate two parallel shards using shared archives
+        shell: bash
+        run: |
+          node contract_spot_features.mjs batch combined.json spot.json shard0.json 0 &
+          p0=$!
+          node contract_spot_features.mjs batch combined.json spot.json shard1.json 1 &
+          p1=$!
+          rc=0
+          wait "$p0" || rc=1
+          wait "$p1" || rc=1
+          exit "$rc"
+      - name: Merge and freeze exploratory winner
+        run: node contract_batch_merge.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46768062755
+          name: dated-contract-research
+      - name: Validate fixed winner on later archive
+        run: |
+          if [ -f batch_winner.json ]; then
+            node contract_spot_features.mjs collect dated_contracts.json later_spot.json
+            node contract_spot_features.mjs frozen dated_contracts.json later_spot.json batch_winner.json batch_validation.json
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: batch-paper-research
-          path: batch_report.json
+          path: |
+            batch_report.json
+            batch_winner.json
+            batch_validation.json
           retention-days: 14
