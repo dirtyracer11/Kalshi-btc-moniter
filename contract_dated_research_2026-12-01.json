@@ -1,0 +1,692 @@
+{
+  "sourceRun": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46768062755",
+  "workflowTests": 33,
+  "robustnessAuditAssertions": 11,
+  "report": {
+    "quality": {
+      "input": 664,
+      "valid": 664,
+      "rejections": {},
+      "collectionErrors": 0,
+      "requestedRangeVerified": true,
+      "expectedWindows": 672,
+      "fullCoverage": 0.9880952380952381
+    },
+    "assumptions": {
+      "source": "Historical Kalshi KXBTC15M settlement and quoted bid/ask candles, not spot proxy",
+      "contractSize": 1,
+      "fee": "Conservative standard fee assumption, ceil(0.07*p*(1-p)*100) cents per entry; not historically verified",
+      "execution": "One minute after signal, use YES ask or 1-YES bid, round price up to cent and add assumed slippage. No depth or fill guarantee.",
+      "overhead": "Prorated $monthly over elapsed calendar time, 365.2425 days/year",
+      "profitabilityVerified": false,
+      "liveTradingAllowed": false
+    },
+    "development": {
+      "start": "2026-11-22T13:15:00.000Z",
+      "end": "2026-11-27T10:45:00.000Z",
+      "days": 4.895833333333333,
+      "expectedWindows": 470,
+      "validWindows": 462,
+      "coverage": 0.9829787234042553,
+      "operatingCostUsd": 4.34,
+      "results": {
+        "alwaysYes": {
+          "0": {
+            "trades": 462,
+            "skipped": 0,
+            "wins": 226,
+            "accuracy": 0.48917748917748916,
+            "grossUsd": -9.83,
+            "feesUsd": 8.11,
+            "afterFeesUsd": -17.94,
+            "afterOverheadUsd": -22.28,
+            "roiAfterFees": -0.07354267442813807,
+            "settledDrawdownUsd": 20.91,
+            "longestLosingStreak": 7
+          },
+          "1": {
+            "trades": 461,
+            "skipped": 1,
+            "wins": 225,
+            "accuracy": 0.4880694143167028,
+            "grossUsd": -14.45,
+            "feesUsd": 8.12,
+            "afterFeesUsd": -22.57,
+            "afterOverheadUsd": -26.91,
+            "roiAfterFees": -0.09116613483055297,
+            "settledDrawdownUsd": 25.1,
+            "longestLosingStreak": 7
+          },
+          "3": {
+            "trades": 456,
+            "skipped": 6,
+            "wins": 220,
+            "accuracy": 0.4824561403508772,
+            "grossUsd": -23.64,
+            "feesUsd": 7.99,
+            "afterFeesUsd": -31.63,
+            "afterOverheadUsd": -35.97,
+            "roiAfterFees": -0.12570043317569446,
+            "settledDrawdownUsd": 33.73,
+            "longestLosingStreak": 7
+          }
+        },
+        "alwaysNo": {
+          "0": {
+            "trades": 462,
+            "skipped": 0,
+            "wins": 236,
+            "accuracy": 0.5108225108225108,
+            "grossUsd": 5.21,
+            "feesUsd": 8.06,
+            "afterFeesUsd": -2.85,
+            "afterOverheadUsd": -7.19,
+            "roiAfterFees": -0.01193217500523341,
+            "settledDrawdownUsd": 6.8,
+            "longestLosingStreak": 5
+          },
+          "1": {
+            "trades": 462,
+            "skipped": 0,
+            "wins": 236,
+            "accuracy": 0.5108225108225108,
+            "grossUsd": 0.59,
+            "feesUsd": 8.05,
+            "afterFeesUsd": -7.46,
+            "afterOverheadUsd": -11.8,
+            "roiAfterFees": -0.030641583833073194,
+            "settledDrawdownUsd": 9.28,
+            "longestLosingStreak": 5
+          },
+          "3": {
+            "trades": 456,
+            "skipped": 6,
+            "wins": 230,
+            "accuracy": 0.5043859649122807,
+            "grossUsd": -8.63,
+            "feesUsd": 7.94,
+            "afterFeesUsd": -16.57,
+            "afterOverheadUsd": -20.91,
+            "roiAfterFees": -0.0672020115991402,
+            "settledDrawdownUsd": 17.9,
+            "longestLosingStreak": 5
+          }
+        },
+        "marketFavorite": {
+          "0": {
+            "trades": 462,
+            "skipped": 0,
+            "wins": 315,
+            "accuracy": 0.6818181818181818,
+            "grossUsd": -14.14,
+            "feesUsd": 8.02,
+            "afterFeesUsd": -22.16,
+            "afterOverheadUsd": -26.5,
+            "roiAfterFees": -0.06572547158619053,
+            "settledDrawdownUsd": 24.13,
+            "longestLosingStreak": 3
+          },
+          "1": {
+            "trades": 461,
+            "skipped": 1,
+            "wins": 314,
+            "accuracy": 0.6811279826464208,
+            "grossUsd": -18.76,
+            "feesUsd": 7.92,
+            "afterFeesUsd": -26.68,
+            "afterOverheadUsd": -31.02,
+            "roiAfterFees": -0.07831396031466478,
+            "settledDrawdownUsd": 28.55,
+            "longestLosingStreak": 3
+          },
+          "3": {
+            "trades": 450,
+            "skipped": 12,
+            "wins": 303,
+            "accuracy": 0.6733333333333333,
+            "grossUsd": -27.93,
+            "feesUsd": 7.5,
+            "afterFeesUsd": -35.43,
+            "afterOverheadUsd": -39.77,
+            "roiAfterFees": -0.10468930059391898,
+            "settledDrawdownUsd": 37.11,
+            "longestLosingStreak": 3
+          }
+        },
+        "quoteMomentum": {
+          "0": {
+            "trades": 451,
+            "skipped": 11,
+            "wins": 285,
+            "accuracy": 0.6319290465631929,
+            "grossUsd": -4.2,
+            "feesUsd": 7.87,
+            "afterFeesUsd": -12.07,
+            "afterOverheadUsd": -16.41,
+            "roiAfterFees": -0.04063015450903827,
+            "settledDrawdownUsd": 18.9,
+            "longestLosingStreak": 7
+          },
+          "1": {
+            "trades": 450,
+            "skipped": 12,
+            "wins": 284,
+            "accuracy": 0.6311111111111111,
+            "grossUsd": -8.71,
+            "feesUsd": 7.81,
+            "afterFeesUsd": -16.52,
+            "afterOverheadUsd": -20.86,
+            "roiAfterFees": -0.054971382936243846,
+            "settledDrawdownUsd": 21,
+            "longestLosingStreak": 7
+          },
+          "3": {
+            "trades": 439,
+            "skipped": 23,
+            "wins": 273,
+            "accuracy": 0.621867881548975,
+            "grossUsd": -17.66,
+            "feesUsd": 7.48,
+            "afterFeesUsd": -25.14,
+            "afterOverheadUsd": -29.48,
+            "roiAfterFees": -0.0843228013684846,
+            "settledDrawdownUsd": 25.3,
+            "longestLosingStreak": 7
+          }
+        },
+        "quoteReversal": {
+          "0": {
+            "trades": 451,
+            "skipped": 11,
+            "wins": 166,
+            "accuracy": 0.36807095343680707,
+            "grossUsd": -0.31,
+            "feesUsd": 7.92,
+            "afterFeesUsd": -8.23,
+            "afterOverheadUsd": -12.57,
+            "roiAfterFees": -0.04723641163978649,
+            "settledDrawdownUsd": 21.21,
+            "longestLosingStreak": 19
+          },
+          "1": {
+            "trades": 451,
+            "skipped": 11,
+            "wins": 166,
+            "accuracy": 0.36807095343680707,
+            "grossUsd": -4.82,
+            "feesUsd": 7.98,
+            "afterFeesUsd": -12.8,
+            "afterOverheadUsd": -17.14,
+            "roiAfterFees": -0.07158836689038031,
+            "settledDrawdownUsd": 24.68,
+            "longestLosingStreak": 19
+          },
+          "3": {
+            "trades": 451,
+            "skipped": 11,
+            "wins": 166,
+            "accuracy": 0.36807095343680707,
+            "grossUsd": -13.84,
+            "feesUsd": 8.07,
+            "afterFeesUsd": -21.91,
+            "afterOverheadUsd": -26.25,
+            "roiAfterFees": -0.1165983715608536,
+            "settledDrawdownUsd": 31.58,
+            "longestLosingStreak": 19
+          }
+        },
+        "noTrade": {
+          "0": {
+            "trades": 0,
+            "skipped": 462,
+            "wins": 0,
+            "accuracy": null,
+            "grossUsd": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "afterOverheadUsd": -4.34,
+            "roiAfterFees": null,
+            "settledDrawdownUsd": 0,
+            "longestLosingStreak": 0
+          },
+          "1": {
+            "trades": 0,
+            "skipped": 462,
+            "wins": 0,
+            "accuracy": null,
+            "grossUsd": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "afterOverheadUsd": -4.34,
+            "roiAfterFees": null,
+            "settledDrawdownUsd": 0,
+            "longestLosingStreak": 0
+          },
+          "3": {
+            "trades": 0,
+            "skipped": 462,
+            "wins": 0,
+            "accuracy": null,
+            "grossUsd": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "afterOverheadUsd": -4.34,
+            "roiAfterFees": null,
+            "settledDrawdownUsd": 0,
+            "longestLosingStreak": 0
+          }
+        }
+      }
+    },
+    "holdout": {
+      "start": "2026-11-27T10:45:00.000Z",
+      "end": "2026-11-29T13:15:00.000Z",
+      "days": 2.1041666666666665,
+      "expectedWindows": 202,
+      "validWindows": 202,
+      "coverage": 1,
+      "operatingCostUsd": 1.87,
+      "results": {
+        "alwaysYes": {
+          "0": {
+            "trades": 202,
+            "skipped": 0,
+            "wins": 104,
+            "accuracy": 0.5148514851485149,
+            "grossUsd": 6.63,
+            "feesUsd": 3.51,
+            "afterFeesUsd": 3.12,
+            "afterOverheadUsd": 1.25,
+            "roiAfterFees": 0.030927835051546393,
+            "settledDrawdownUsd": 3.39,
+            "longestLosingStreak": 6
+          },
+          "1": {
+            "trades": 202,
+            "skipped": 0,
+            "wins": 104,
+            "accuracy": 0.5148514851485149,
+            "grossUsd": 4.61,
+            "feesUsd": 3.52,
+            "afterFeesUsd": 1.09,
+            "afterOverheadUsd": -0.78,
+            "roiAfterFees": 0.010591779224565154,
+            "settledDrawdownUsd": 3.51,
+            "longestLosingStreak": 6
+          },
+          "3": {
+            "trades": 201,
+            "skipped": 1,
+            "wins": 103,
+            "accuracy": 0.5124378109452736,
+            "grossUsd": 0.57,
+            "feesUsd": 3.59,
+            "afterFeesUsd": -3.02,
+            "afterOverheadUsd": -4.89,
+            "roiAfterFees": -0.028485191473306925,
+            "settledDrawdownUsd": 4.59,
+            "longestLosingStreak": 6
+          }
+        },
+        "alwaysNo": {
+          "0": {
+            "trades": 202,
+            "skipped": 0,
+            "wins": 98,
+            "accuracy": 0.48514851485148514,
+            "grossUsd": -8.65,
+            "feesUsd": 3.49,
+            "afterFeesUsd": -12.14,
+            "afterOverheadUsd": -14.01,
+            "roiAfterFees": -0.11022335209733067,
+            "settledDrawdownUsd": 13.35,
+            "longestLosingStreak": 6
+          },
+          "1": {
+            "trades": 201,
+            "skipped": 1,
+            "wins": 97,
+            "accuracy": 0.48258706467661694,
+            "grossUsd": -10.67,
+            "feesUsd": 3.52,
+            "afterFeesUsd": -14.19,
+            "afterOverheadUsd": -16.06,
+            "roiAfterFees": -0.12761939023293462,
+            "settledDrawdownUsd": 15.11,
+            "longestLosingStreak": 6
+          },
+          "3": {
+            "trades": 200,
+            "skipped": 2,
+            "wins": 96,
+            "accuracy": 0.48,
+            "grossUsd": -14.69,
+            "feesUsd": 3.48,
+            "afterFeesUsd": -18.17,
+            "afterOverheadUsd": -20.04,
+            "roiAfterFees": -0.15914863799597093,
+            "settledDrawdownUsd": 18.64,
+            "longestLosingStreak": 6
+          }
+        },
+        "marketFavorite": {
+          "0": {
+            "trades": 202,
+            "skipped": 0,
+            "wins": 149,
+            "accuracy": 0.7376237623762376,
+            "grossUsd": 8.36,
+            "feesUsd": 3.48,
+            "afterFeesUsd": 4.88,
+            "afterOverheadUsd": 3.01,
+            "roiAfterFees": 0.03386067166250347,
+            "settledDrawdownUsd": 4.03,
+            "longestLosingStreak": 4
+          },
+          "1": {
+            "trades": 201,
+            "skipped": 1,
+            "wins": 148,
+            "accuracy": 0.736318407960199,
+            "grossUsd": 6.34,
+            "feesUsd": 3.43,
+            "afterFeesUsd": 2.91,
+            "afterOverheadUsd": 1.04,
+            "roiAfterFees": 0.020056516644841132,
+            "settledDrawdownUsd": 4.29,
+            "longestLosingStreak": 4
+          },
+          "3": {
+            "trades": 199,
+            "skipped": 3,
+            "wins": 146,
+            "accuracy": 0.7336683417085427,
+            "grossUsd": 2.32,
+            "feesUsd": 3.36,
+            "afterFeesUsd": -1.04,
+            "afterOverheadUsd": -2.91,
+            "roiAfterFees": -0.007072905331882481,
+            "settledDrawdownUsd": 5.51,
+            "longestLosingStreak": 4
+          }
+        },
+        "quoteMomentum": {
+          "0": {
+            "trades": 196,
+            "skipped": 6,
+            "wins": 134,
+            "accuracy": 0.6836734693877551,
+            "grossUsd": 10.2,
+            "feesUsd": 3.37,
+            "afterFeesUsd": 6.83,
+            "afterOverheadUsd": 4.96,
+            "roiAfterFees": 0.053707635448612095,
+            "settledDrawdownUsd": 4.76,
+            "longestLosingStreak": 4
+          },
+          "1": {
+            "trades": 195,
+            "skipped": 7,
+            "wins": 133,
+            "accuracy": 0.6820512820512821,
+            "grossUsd": 8.24,
+            "feesUsd": 3.37,
+            "afterFeesUsd": 4.87,
+            "afterOverheadUsd": 3,
+            "roiAfterFees": 0.038008272847888866,
+            "settledDrawdownUsd": 5.19,
+            "longestLosingStreak": 4
+          },
+          "3": {
+            "trades": 193,
+            "skipped": 9,
+            "wins": 131,
+            "accuracy": 0.6787564766839378,
+            "grossUsd": 4.34,
+            "feesUsd": 3.32,
+            "afterFeesUsd": 1.02,
+            "afterOverheadUsd": -0.85,
+            "roiAfterFees": 0.00784736113248192,
+            "settledDrawdownUsd": 6.58,
+            "longestLosingStreak": 4
+          }
+        },
+        "quoteReversal": {
+          "0": {
+            "trades": 196,
+            "skipped": 6,
+            "wins": 62,
+            "accuracy": 0.3163265306122449,
+            "grossUsd": -12.16,
+            "feesUsd": 3.41,
+            "afterFeesUsd": -15.57,
+            "afterOverheadUsd": -17.44,
+            "roiAfterFees": -0.20072192858063684,
+            "settledDrawdownUsd": 15.99,
+            "longestLosingStreak": 10
+          },
+          "1": {
+            "trades": 196,
+            "skipped": 6,
+            "wins": 62,
+            "accuracy": 0.3163265306122449,
+            "grossUsd": -14.12,
+            "feesUsd": 3.45,
+            "afterFeesUsd": -17.57,
+            "afterOverheadUsd": -19.44,
+            "roiAfterFees": -0.22081186376775166,
+            "settledDrawdownUsd": 17.89,
+            "longestLosingStreak": 10
+          },
+          "3": {
+            "trades": 196,
+            "skipped": 6,
+            "wins": 62,
+            "accuracy": 0.3163265306122449,
+            "grossUsd": -18.04,
+            "feesUsd": 3.53,
+            "afterFeesUsd": -21.57,
+            "afterOverheadUsd": -23.44,
+            "roiAfterFees": -0.2581069761876271,
+            "settledDrawdownUsd": 21.7,
+            "longestLosingStreak": 10
+          }
+        },
+        "noTrade": {
+          "0": {
+            "trades": 0,
+            "skipped": 202,
+            "wins": 0,
+            "accuracy": null,
+            "grossUsd": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "afterOverheadUsd": -1.87,
+            "roiAfterFees": null,
+            "settledDrawdownUsd": 0,
+            "longestLosingStreak": 0
+          },
+          "1": {
+            "trades": 0,
+            "skipped": 202,
+            "wins": 0,
+            "accuracy": null,
+            "grossUsd": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "afterOverheadUsd": -1.87,
+            "roiAfterFees": null,
+            "settledDrawdownUsd": 0,
+            "longestLosingStreak": 0
+          },
+          "3": {
+            "trades": 0,
+            "skipped": 202,
+            "wins": 0,
+            "accuracy": null,
+            "grossUsd": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "afterOverheadUsd": -1.87,
+            "roiAfterFees": null,
+            "settledDrawdownUsd": 0,
+            "longestLosingStreak": 0
+          }
+        }
+      }
+    }
+  },
+  "audit": {
+    "policy": {
+      "minimumCoverage": 0.95,
+      "minimumHoldoutWindows": 500,
+      "minimumTradesPerPartition": 100,
+      "slippageScenarios": [
+        1,
+        3
+      ],
+      "requiresPositiveAfterExpensesInBothPartitions": true
+    },
+    "coverageOK": true,
+    "eligible": [],
+    "entries": {
+      "alwaysYes": {
+        "scenarios": {
+          "1": {
+            "developmentNet": -26.91,
+            "holdoutNet": -0.78,
+            "combinedNetApprox": -27.69,
+            "developmentTrades": 461,
+            "holdoutTrades": 202,
+            "bothPositive": false
+          },
+          "3": {
+            "developmentNet": -35.97,
+            "holdoutNet": -4.89,
+            "combinedNetApprox": -40.86,
+            "developmentTrades": 456,
+            "holdoutTrades": 201,
+            "bothPositive": false
+          }
+        },
+        "eligibleForFurtherPaperResearch": false,
+        "reasons": [
+          "holdout too small",
+          "nonpositive net in one or both partitions at 1 cent slippage",
+          "nonpositive net in one or both partitions at 3 cent slippage"
+        ]
+      },
+      "alwaysNo": {
+        "scenarios": {
+          "1": {
+            "developmentNet": -11.8,
+            "holdoutNet": -16.06,
+            "combinedNetApprox": -27.86,
+            "developmentTrades": 462,
+            "holdoutTrades": 201,
+            "bothPositive": false
+          },
+          "3": {
+            "developmentNet": -20.91,
+            "holdoutNet": -20.04,
+            "combinedNetApprox": -40.95,
+            "developmentTrades": 456,
+            "holdoutTrades": 200,
+            "bothPositive": false
+          }
+        },
+        "eligibleForFurtherPaperResearch": false,
+        "reasons": [
+          "holdout too small",
+          "nonpositive net in one or both partitions at 1 cent slippage",
+          "nonpositive net in one or both partitions at 3 cent slippage"
+        ]
+      },
+      "marketFavorite": {
+        "scenarios": {
+          "1": {
+            "developmentNet": -31.02,
+            "holdoutNet": 1.04,
+            "combinedNetApprox": -29.98,
+            "developmentTrades": 461,
+            "holdoutTrades": 201,
+            "bothPositive": false
+          },
+          "3": {
+            "developmentNet": -39.77,
+            "holdoutNet": -2.91,
+            "combinedNetApprox": -42.68,
+            "developmentTrades": 450,
+            "holdoutTrades": 199,
+            "bothPositive": false
+          }
+        },
+        "eligibleForFurtherPaperResearch": false,
+        "reasons": [
+          "holdout too small",
+          "nonpositive net in one or both partitions at 1 cent slippage",
+          "nonpositive net in one or both partitions at 3 cent slippage"
+        ]
+      },
+      "quoteMomentum": {
+        "scenarios": {
+          "1": {
+            "developmentNet": -20.86,
+            "holdoutNet": 3,
+            "combinedNetApprox": -17.86,
+            "developmentTrades": 450,
+            "holdoutTrades": 195,
+            "bothPositive": false
+          },
+          "3": {
+            "developmentNet": -29.48,
+            "holdoutNet": -0.85,
+            "combinedNetApprox": -30.33,
+            "developmentTrades": 439,
+            "holdoutTrades": 193,
+            "bothPositive": false
+          }
+        },
+        "eligibleForFurtherPaperResearch": false,
+        "reasons": [
+          "holdout too small",
+          "nonpositive net in one or both partitions at 1 cent slippage",
+          "nonpositive net in one or both partitions at 3 cent slippage"
+        ]
+      },
+      "quoteReversal": {
+        "scenarios": {
+          "1": {
+            "developmentNet": -17.14,
+            "holdoutNet": -19.44,
+            "combinedNetApprox": -36.58,
+            "developmentTrades": 451,
+            "holdoutTrades": 196,
+            "bothPositive": false
+          },
+          "3": {
+            "developmentNet": -26.25,
+            "holdoutNet": -23.44,
+            "combinedNetApprox": -49.69,
+            "developmentTrades": 451,
+            "holdoutTrades": 196,
+            "bothPositive": false
+          }
+        },
+        "eligibleForFurtherPaperResearch": false,
+        "reasons": [
+          "holdout too small",
+          "nonpositive net in one or both partitions at 1 cent slippage",
+          "nonpositive net in one or both partitions at 3 cent slippage"
+        ]
+      }
+    },
+    "profitabilityVerified": false,
+    "liveTradingAllowed": false,
+    "limitations": [
+      "Post-hoc audit, not an independent confirmation or statistical significance test",
+      "Rounded partition nets summed approximately",
+      "Passing only permits further paper research; new untouched dates and realistic fills still required"
+    ]
+  }
+}
