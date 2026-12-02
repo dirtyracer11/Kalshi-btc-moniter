@@ -1,7 +1,7 @@
 name: Live Bitcoin paper sample
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '3,18,33,48 * * * *'
   workflow_dispatch:
   push:
     paths:
@@ -55,3 +55,5 @@ jobs:
 # Trigger decision diagnostics verification.
 
 # Sample for roughly a full 15-minute contract cycle; scheduler delays still possible.
+
+# Stagger away from the top-of-hour scheduling surge; coverage still measured from ledger.
