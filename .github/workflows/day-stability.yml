@@ -1,0 +1,95 @@
+name: Day-block stability Bitcoin paper research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/day-stability.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  hierarchical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [day-stability, median-consensus]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node contract_day_stability.mjs test
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821106146
+          name: distinct-october-early
+          path: train
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821106146
+          name: distinct-october-late
+          path: hold
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821106146
+          name: distinct-later-fixed
+          path: later
+      - run: node contract_day_stability.mjs report ${{ matrix.kind }} day-stability-${{ matrix.kind }}.json train/kalshi.json hold/kalshi.json later/kalshi.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: day-stability-${{ matrix.kind }}
+          path: day-stability-*.json
+          retention-days: 30
+  recent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node collect_dated_contracts.mjs test
+      - run: node collect_dated_contracts.mjs collect '2026-12-02T17:45:00Z' '2026-12-02T18:45:00Z' recent-kalshi.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recent-20261202-1745-1845
+          path: recent-kalshi.json
+          retention-days: 30
+  preserve:
+    needs: [hierarchical, recent]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: day-stability-*
+          merge-multiple: true
+          path: research-status/day-stability-${{ github.run_id }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: recent-20261202-1745-1845
+          path: research-status/day-stability-${{ github.run_id }}/recent-archive
+      - name: Preserve verified reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-status/day-stability-${{ github.run_id }}
+          git commit -m "Save day-stability paper results ${{ github.run_id }}"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
