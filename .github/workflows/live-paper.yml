@@ -17,6 +17,9 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -24,11 +27,13 @@ jobs:
         run: |
           mkdir -p research-status
           node --check live_paper.mjs
+          successes=0
           for i in 1 2 3 4; do
-            node live_paper.mjs || echo 'Scan failed; retrying next interval' >&2
+            if node live_paper.mjs; then successes=$((successes+1)); else echo 'Scan failed; retrying next interval' >&2; fi
             if [ "$i" != 4 ]; then sleep 45; fi
           done
           test -s research-status/live-paper.json
+          test "$successes" -gt 0
       - name: Save paper ledger
         if: always()
         run: |
@@ -37,8 +42,8 @@ jobs:
           git add research-status/live-paper.json
           if ! git diff --cached --quiet; then
             git commit -m "Update live paper ledger"
-            git pull --rebase
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
 
 # Trigger immediate market scan with diagnostic logging.
