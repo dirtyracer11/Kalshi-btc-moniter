@@ -14,7 +14,7 @@ concurrency:
 jobs:
   sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,8 +24,13 @@ jobs:
         run: |
           mkdir -p research-status
           node --check live_paper.mjs
-          node live_paper.mjs
+          for i in 1 2 3 4; do
+            node live_paper.mjs || echo 'Scan failed; retrying next interval' >&2
+            if [ "$i" != 4 ]; then sleep 45; fi
+          done
+          test -s research-status/live-paper.json
       - name: Save paper ledger
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
