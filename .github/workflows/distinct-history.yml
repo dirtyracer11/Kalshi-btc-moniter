@@ -1,0 +1,86 @@
+name: Distinct historical paper research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/distinct-history.yml
+permissions:
+  contents: read
+concurrency:
+  group: distinct-history
+  cancel-in-progress: false
+jobs:
+  research:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: october-early
+            start: '2026-10-18T13:15:00Z'
+            end: '2026-10-25T13:15:00Z'
+            mode: explore
+          - label: october-late
+            start: '2026-10-25T13:15:00Z'
+            end: '2026-11-01T13:15:00Z'
+            mode: explore
+          - label: later-fixed
+            start: '2026-11-29T13:15:00Z'
+            end: '2026-12-02T05:00:00Z'
+            mode: frozen
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify synthetic regression suites
+        run: |
+          node collect_dated_contracts.mjs test
+          node contract_spot_features.mjs test
+      - name: Collect distinct public Kalshi quote and settlement archives
+        env:
+          START: ${{ matrix.start }}
+          END: ${{ matrix.end }}
+        run: node collect_dated_contracts.mjs collect "$START" "$END" kalshi.json
+      - name: Collect spot predictors once per archive
+        run: node contract_spot_features.mjs collect kalshi.json spot.json
+      - name: Exploratory baselines and two parallel grid shards
+        if: matrix.mode == 'explore'
+        shell: bash
+        run: |
+          node contract_spot_features.mjs report kalshi.json spot.json baseline.json
+          node contract_spot_features.mjs batch kalshi.json spot.json grid0.json 0 &
+          p0=$!
+          node contract_spot_features.mjs batch kalshi.json spot.json grid1.json 1 &
+          p1=$!
+          rc=0
+          wait "$p0" || rc=1
+          wait "$p1" || rc=1
+          test "$rc" -eq 0
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const [a,b]=[0,1].map(i=>JSON.parse(readFileSync('grid'+i+'.json','utf8')));
+          if(a.candidateCount!==50||b.candidateCount!==50||JSON.stringify(a.quality)!==JSON.stringify(b.quality))throw Error('invalid shards');
+          const candidates=[...a.candidates,...b.candidates];
+          if(new Set(candidates.map(c=>JSON.stringify([c.withSpot,c.penalty,c.threshold]))).size!==100)throw Error('duplicate configurations');
+          const eligible=candidates.filter(c=>c.stress.filled>=30&&c.stress.afterOverheadUsd>0&&c.base.afterOverheadUsd>0);
+          const summary={quality:a.quality,configurations:candidates.length,eligible:eligible.length,interpretation:'Exploratory only; no selection for production or claim of profitability'};
+          console.log(JSON.stringify(summary));writeFileSync('grid-summary.json',JSON.stringify(summary,null,2));
+          JS
+      - name: Frozen coefficients on later historical dates (not pristine prospective)
+        if: matrix.mode == 'frozen'
+        run: node contract_spot_features.mjs frozen kalshi.json spot.json contract_spot_research_2026-12-01.json frozen.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: distinct-${{ matrix.label }}
+          path: |
+            kalshi.json
+            spot.json
+            baseline.json
+            grid0.json
+            grid1.json
+            grid-summary.json
+            frozen.json
+          retention-days: 30
