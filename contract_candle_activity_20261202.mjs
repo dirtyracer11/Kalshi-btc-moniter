@@ -1,0 +1,23 @@
+// Paper-only exploratory fixed split; no network or order access.
+function evaluate(archive,kind){
+ const clamp=p=>Math.max(.005,Math.min(.995,p)),sig=z=>1/(1+Math.exp(-z)),logit=p=>Math.log(clamp(p)/(1-clamp(p))),num=x=>{if(x==null||x===""||!Number.isFinite(Number(x)))throw Error("missing number");return Number(x)};
+ if(archive.source!=="actual Kalshi KXBTC15M settlements and historical quote candles")throw Error("source");
+ const rows=archive.records.map(rec=>{
+ const m=rec.market,t=Date.parse(m.close_time)/1000;if(rec.ticker!==m.ticker||!rec.ticker.startsWith("KXBTC15M-")||!["yes","no"].includes(m.result)||!["settled","finalized"].includes(m.status)||m.is_provisional||t%900)throw Error("market");
+ const q=off=>{const c=rec.candles.filter(c=>c.end_period_ts===t-off);if(c.length!==1)throw Error("candle count");const d=c[0],bid=num(d.yes_bid.close_dollars),ask=num(d.yes_ask.close_dollars);if(!(bid>=0&&ask<=1&&bid<=ask))throw Error("quote");return {d,bid,ask,mid:(bid+ask)/2}};
+ const s=q(600),e=q(540),p=clamp(s.mid),mean=num(s.d.price.mean_dollars),vol=num(s.d.volume_fp),high=num(s.d.yes_ask.high_dollars),low=num(s.d.yes_bid.low_dollars);if(mean<0||mean>1||vol<0||high<low||high>1||low<0)throw Error("feature");
+ const features=kind==="trade-price-offset"?[1,mean-s.mid,(num(s.d.price.close_dollars)-s.mid)]:kind==="activity-extremity"?[1,(p-.5)*Math.log1p(vol),(p-.5)*(high-low)]:null;if(!features)throw Error("kind");return {t,ticker:rec.ticker,y:+(m.result==="yes"),p,s,e,features};
+ }).sort((a,b)=>a.t-b.t);
+ if(rows.length!==archive.expectedWindows||new Set(rows.map(r=>r.t)).size!==rows.length||new Set(rows.map(r=>r.ticker)).size!==rows.length||rows.some((r,i)=>i&&r.t!==rows[i-1].t+900))throw Error("coverage");
+ const cut=Date.parse("2026-12-01T00:00:00Z")/1000,train=rows.filter(r=>r.t<=cut-3600),test=rows.filter(r=>r.t>cut);if(train.length<100||test.length<100)throw Error("split");
+ const avg=(a)=>a.reduce((x,y)=>x+y,0)/a.length,means=train[0].features.map((_,j)=>j?avg(train.map(r=>r.features[j])):0),sd=means.map((m,j)=>j?Math.max(1e-8,Math.sqrt(avg(train.map(r=>(r.features[j]-m)**2)))):1),x=r=>r.features.map((v,j)=>(v-means[j])/sd[j]);
+ const w=[0,0,0],lambda=.15;for(let i=0;i<500;i++){const g=[0,0,0];for(const r of train){const f=x(r),err=sig(logit(r.p)+f.reduce((a,b,j)=>a+b*w[j],0))-r.y;for(let j=0;j<3;j++)g[j]+=err*f[j]/train.length;}for(let j=0;j<3;j++)w[j]-=.1*(g[j]+lambda*w[j]);}
+ const predict=r=>clamp(sig(logit(r.p)+x(r).reduce((a,b,j)=>a+b*w[j],0)));
+ const fee=c=>Math.ceil(7*c*(100-c)/10000),ask=(q,s)=>Math.ceil(100*(s?q.ask:1-q.bid)-1e-9);
+ const overhead=27*12*(test.at(-1).t-cut)/86400/365.2425;
+ function simulate(slip,model){let submitted=0,fills=0,wins=0,fees=0,net=0,peak=0,drawdown=0,brier=0,correct=0,logloss=0;const daily={};for(const r of test){const p=model?predict(r):r.p;const day=new Date((r.t-1)*1000).toISOString().slice(0,10);const d=daily[day]??={n:0,brier:0,fills:0,wins:0,netCents:0};d.n++;d.brier+=(p-r.y)**2;brier+=(p-r.y)**2;correct+=+(+(p>=.5)===r.y);logloss-=r.y*Math.log(p)+(1-r.y)*Math.log(1-p);const choices=[0,1].map(s=>{const limit=ask(r.s,s)+1;return {s,limit,edge:(s?p:1-p)-(limit+fee(limit))/100}}).filter(c=>c.limit>0&&c.limit<100&&c.edge>=.03).sort((a,b)=>b.edge-a.edge);if(!choices.length)continue;submitted++;const {s,limit}=choices[0];if(ask(r.e,s)+slip>limit)continue;const f=fee(limit),win=+(s===r.y),gain=100*win-limit-f;fills++;wins+=win;fees+=f;net+=gain;peak=Math.max(peak,net);drawdown=Math.max(drawdown,peak-net);d.fills++;d.wins+=win;d.netCents+=gain;}
+ if(wins>fills||fills>submitted||submitted>test.length)throw Error("accounting");return {evaluated:test.length,submitted,fills,wins,losses:fills-wins,feesUsd:fees/100,afterFeesUsd:net/100,overheadUsd:overhead,afterOverheadUsd:net/100-overhead,drawdownUsd:drawdown/100,brier:brier/test.length,correct,logloss:logloss/test.length,daily};}
+ return {kind,paperOnly:true,exploratory:true,training:train.length,trainingLast:new Date(train.at(-1).t*1000).toISOString(),testStart:new Date(test[0].t*1000).toISOString(),testEnd:new Date(test.at(-1).t*1000).toISOString(),embargoSeconds:3600,weights:w,means,sd,lambda,results:{market:simulate(1,false),model1c:simulate(1,true),model3c:simulate(3,true)},limitations:["Reused archive; not pristine validation; no tuning against test results.","One hypothetical contract, next-minute quote-based fills without depth guarantee; assumed fees.","Candle features are recorded at or before signal, but archived quotes can differ from live."]};
+}
+import {readFileSync,writeFileSync} from 'node:fs';
+const [archive,kind,out]=process.argv.slice(2);writeFileSync(out,JSON.stringify(evaluate(JSON.parse(readFileSync(archive,'utf8')),kind),null,2)+'\n');
