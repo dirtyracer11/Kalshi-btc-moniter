@@ -1,0 +1,454 @@
+{
+  "date": "2026-12-02",
+  "paperOnly": true,
+  "profitabilityVerified": false,
+  "liveLedgerSha": "3777ae495c213f5aecb7c724b1915ed303f37e6c",
+  "liveLedger": {
+    "observed": 2,
+    "pending": 0,
+    "settled": 0,
+    "wins": 0,
+    "winRate": null,
+    "afterFeesUsd": 0,
+    "allocatedOverheadUsd": 0.11234316926425593,
+    "afterOverheadUsd": -0.11234316926425593,
+    "updatedAt": 1796199082,
+    "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
+    "drawdownUsd": 0,
+    "regimes": {
+      "rising": {
+        "trades": 0,
+        "wins": 0,
+        "netUsd": 0
+      },
+      "falling": {
+        "trades": 0,
+        "wins": 0,
+        "netUsd": 0
+      },
+      "sideways": {
+        "trades": 0,
+        "wins": 0,
+        "netUsd": 0
+      }
+    },
+    "decisionCounts": {
+      "missed_entry_window": 2,
+      "no_signal": 2
+    },
+    "scans": {
+      "attempted": 39,
+      "successful": 39,
+      "failed": 0,
+      "marketErrors": 0,
+      "historyStart": 1796191097,
+      "fallbackRequests": 0,
+      "emptyActiveScans": 0
+    },
+    "fills": 0,
+    "losses": 0,
+    "feesUsd": 0,
+    "evaluatedContracts": 2,
+    "knownMissedWindows": 2,
+    "elapsedEligibleWindows": 9,
+    "unobservedOrMissedWindows": 7,
+    "failedEvaluationWindows": 0,
+    "neverEvaluatedWindows": 7
+  },
+  "coverageAsOf": "2026-12-02T09:02:11Z",
+  "elapsedWindowsAsOf": 12,
+  "missedOrUnevaluatedAsOf": 10,
+  "verifiedLiveRun": 46836838053,
+  "pendingLiveRun": 46847105809,
+  "liveRetryCommit": "d21f1f92abaea4097ef8b52d126a4dc4ea6ae66c",
+  "researchRun": 46847150025,
+  "researchCodeCommit": "b22f8655e5f1bb9cdfb923c858aa0008170d9a47",
+  "researchWorkflowCommit": "7a62bba0712ab579aa3b51155e74ce2d61a1eb2d",
+  "syntheticCalibrationAssertions": 17,
+  "syntheticCollectorAssertions": 11,
+  "newHistoricalWindows": 15,
+  "recentArchive": {
+    "expected": 15,
+    "downloaded": 15,
+    "start": "2026-12-02T05:00:00Z",
+    "end": "2026-12-02T08:45:00Z",
+    "artifacts": [
+      {
+        "id": 15587458216,
+        "name": "spread-session-early-to-late-october",
+        "size": 2496
+      },
+      {
+        "id": 15586827402,
+        "name": "recent-20261202-0500-0845",
+        "size": 8135
+      },
+      {
+        "id": 15585669038,
+        "name": "spread-session-late-october-to-december",
+        "size": 1900
+      }
+    ]
+  },
+  "historicalExperiments": [
+    {
+      "source": "actual Kalshi KXBTC15M settlements and historical quote candles",
+      "paperOnly": true,
+      "exploratory": true,
+      "profitabilityVerified": false,
+      "trainedThrough": "2026-10-25T12:15:00.000Z",
+      "validationStart": "2026-10-25T13:15:00.000Z",
+      "validationEnd": "2026-11-01T13:15:00.000Z",
+      "train": {
+        "expected": 672,
+        "matched": 664,
+        "missing": 8,
+        "rejected": 0,
+        "coverage": 0.9880952380952381
+      },
+      "holdout": {
+        "expected": 672,
+        "matched": 664,
+        "missing": 8,
+        "rejected": 0,
+        "coverage": 0.9880952380952381
+      },
+      "trainingRows": 660,
+      "results": {
+        "market": {
+          "1": {
+            "evaluated": 664,
+            "submitted": 0,
+            "filled": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "operatingCostUsd": 6.2095730918499354,
+            "afterOverheadUsd": -6.2095730918499354,
+            "drawdownUsd": 0,
+            "brier": 0.19598163365963828,
+            "marketBrier": 0.19598163365963828
+          },
+          "3": {
+            "evaluated": 664,
+            "submitted": 0,
+            "filled": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "operatingCostUsd": 6.2095730918499354,
+            "afterOverheadUsd": -6.2095730918499354,
+            "drawdownUsd": 0,
+            "brier": 0.19598163365963828,
+            "marketBrier": 0.19598163365963828
+          }
+        },
+        "spreadBins": {
+          "1": {
+            "evaluated": 664,
+            "submitted": 81,
+            "filled": 43,
+            "wins": 27,
+            "losses": 16,
+            "feesUsd": 0.86,
+            "afterFeesUsd": -2.31,
+            "operatingCostUsd": 6.2095730918499354,
+            "afterOverheadUsd": -8.519573091849935,
+            "drawdownUsd": 5.23,
+            "brier": 0.19744872637693162,
+            "marketBrier": 0.19598163365963828
+          },
+          "3": {
+            "evaluated": 664,
+            "submitted": 81,
+            "filled": 36,
+            "wins": 22,
+            "losses": 14,
+            "feesUsd": 0.72,
+            "afterFeesUsd": -2.55,
+            "operatingCostUsd": 6.2095730918499354,
+            "afterOverheadUsd": -8.759573091849935,
+            "drawdownUsd": 5.23,
+            "brier": 0.19744872637693162,
+            "marketBrier": 0.19598163365963828
+          }
+        },
+        "sessionBins": {
+          "1": {
+            "evaluated": 664,
+            "submitted": 88,
+            "filled": 44,
+            "wins": 17,
+            "losses": 27,
+            "feesUsd": 0.83,
+            "afterFeesUsd": -9.53,
+            "operatingCostUsd": 6.2095730918499354,
+            "afterOverheadUsd": -15.739573091849934,
+            "drawdownUsd": 10.22,
+            "brier": 0.19787792263258472,
+            "marketBrier": 0.19598163365963828
+          },
+          "3": {
+            "evaluated": 664,
+            "submitted": 88,
+            "filled": 39,
+            "wins": 15,
+            "losses": 24,
+            "feesUsd": 0.74,
+            "afterFeesUsd": -8.78,
+            "operatingCostUsd": 6.2095730918499354,
+            "afterOverheadUsd": -14.989573091849934,
+            "drawdownUsd": 9.47,
+            "brier": 0.19787792263258472,
+            "marketBrier": 0.19598163365963828
+          }
+        }
+      },
+      "noTradeAfterOverheadUsd": -6.2095730918499354,
+      "assumptions": [
+        "No spot proxies used",
+        "Precommitted quote plus one cent limit; next minute quote plus slippage must fit; hypothetical fills at full limit",
+        "Assumed 7% quadratic fee rounded upward; no depth evidence",
+        "Price bins stratified by signal spread (0–2, 2–4, 4+ cents) or six-hour UTC session; shrinkage 30, no holdout tuning; previously examined dates"
+      ]
+    },
+    {
+      "source": "actual Kalshi KXBTC15M settlements and historical quote candles",
+      "paperOnly": true,
+      "exploratory": true,
+      "profitabilityVerified": false,
+      "trainedThrough": "2026-11-01T12:15:00.000Z",
+      "validationStart": "2026-11-29T13:15:00.000Z",
+      "validationEnd": "2026-12-02T05:00:00.000Z",
+      "train": {
+        "expected": 672,
+        "matched": 664,
+        "missing": 8,
+        "rejected": 0,
+        "coverage": 0.9880952380952381
+      },
+      "holdout": {
+        "expected": 255,
+        "matched": 255,
+        "missing": 0,
+        "rejected": 0,
+        "coverage": 1
+      },
+      "trainingRows": 660,
+      "results": {
+        "market": {
+          "1": {
+            "evaluated": 255,
+            "submitted": 0,
+            "filled": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "operatingCostUsd": 2.3563112178894845,
+            "afterOverheadUsd": -2.3563112178894845,
+            "drawdownUsd": 0,
+            "brier": 0.20322115882352945,
+            "marketBrier": 0.20322115882352945
+          },
+          "3": {
+            "evaluated": 255,
+            "submitted": 0,
+            "filled": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "operatingCostUsd": 2.3563112178894845,
+            "afterOverheadUsd": -2.3563112178894845,
+            "drawdownUsd": 0,
+            "brier": 0.20322115882352945,
+            "marketBrier": 0.20322115882352945
+          }
+        },
+        "spreadBins": {
+          "1": {
+            "evaluated": 255,
+            "submitted": 0,
+            "filled": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "operatingCostUsd": 2.3563112178894845,
+            "afterOverheadUsd": -2.3563112178894845,
+            "drawdownUsd": 0,
+            "brier": 0.20340558113559626,
+            "marketBrier": 0.20322115882352945
+          },
+          "3": {
+            "evaluated": 255,
+            "submitted": 0,
+            "filled": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "operatingCostUsd": 2.3563112178894845,
+            "afterOverheadUsd": -2.3563112178894845,
+            "drawdownUsd": 0,
+            "brier": 0.20340558113559626,
+            "marketBrier": 0.20322115882352945
+          }
+        },
+        "sessionBins": {
+          "1": {
+            "evaluated": 255,
+            "submitted": 7,
+            "filled": 2,
+            "wins": 0,
+            "losses": 2,
+            "feesUsd": 0.04,
+            "afterFeesUsd": -0.77,
+            "operatingCostUsd": 2.3563112178894845,
+            "afterOverheadUsd": -3.1263112178894845,
+            "drawdownUsd": 0.77,
+            "brier": 0.20223930674708643,
+            "marketBrier": 0.20322115882352945
+          },
+          "3": {
+            "evaluated": 255,
+            "submitted": 7,
+            "filled": 2,
+            "wins": 0,
+            "losses": 2,
+            "feesUsd": 0.04,
+            "afterFeesUsd": -0.77,
+            "operatingCostUsd": 2.3563112178894845,
+            "afterOverheadUsd": -3.1263112178894845,
+            "drawdownUsd": 0.77,
+            "brier": 0.20223930674708643,
+            "marketBrier": 0.20322115882352945
+          }
+        }
+      },
+      "noTradeAfterOverheadUsd": -2.3563112178894845,
+      "assumptions": [
+        "No spot proxies used",
+        "Precommitted quote plus one cent limit; next minute quote plus slippage must fit; hypothetical fills at full limit",
+        "Assumed 7% quadratic fee rounded upward; no depth evidence",
+        "Price bins stratified by signal spread (0–2, 2–4, 4+ cents) or six-hour UTC session; shrinkage 30, no holdout tuning; previously examined dates"
+      ]
+    }
+  ],
+  "aggregate": {
+    "market": {
+      "1": {
+        "evaluated": 919,
+        "submitted": 0,
+        "filled": 0,
+        "wins": 0,
+        "losses": 0,
+        "feesUsd": 0,
+        "afterFeesUsd": 0,
+        "operatingCostUsd": 8.56588430973942,
+        "afterOverheadUsd": -8.56588430973942,
+        "worstPeriodDrawdownUsd": 0
+      },
+      "3": {
+        "evaluated": 919,
+        "submitted": 0,
+        "filled": 0,
+        "wins": 0,
+        "losses": 0,
+        "feesUsd": 0,
+        "afterFeesUsd": 0,
+        "operatingCostUsd": 8.56588430973942,
+        "afterOverheadUsd": -8.56588430973942,
+        "worstPeriodDrawdownUsd": 0
+      }
+    },
+    "spreadBins": {
+      "1": {
+        "evaluated": 919,
+        "submitted": 81,
+        "filled": 43,
+        "wins": 27,
+        "losses": 16,
+        "feesUsd": 0.86,
+        "afterFeesUsd": -2.31,
+        "operatingCostUsd": 8.56588430973942,
+        "afterOverheadUsd": -10.875884309739419,
+        "worstPeriodDrawdownUsd": 5.23
+      },
+      "3": {
+        "evaluated": 919,
+        "submitted": 81,
+        "filled": 36,
+        "wins": 22,
+        "losses": 14,
+        "feesUsd": 0.72,
+        "afterFeesUsd": -2.55,
+        "operatingCostUsd": 8.56588430973942,
+        "afterOverheadUsd": -11.11588430973942,
+        "worstPeriodDrawdownUsd": 5.23
+      }
+    },
+    "sessionBins": {
+      "1": {
+        "evaluated": 919,
+        "submitted": 95,
+        "filled": 46,
+        "wins": 17,
+        "losses": 29,
+        "feesUsd": 0.87,
+        "afterFeesUsd": -10.299999999999999,
+        "operatingCostUsd": 8.56588430973942,
+        "afterOverheadUsd": -18.865884309739418,
+        "worstPeriodDrawdownUsd": 10.22
+      },
+      "3": {
+        "evaluated": 919,
+        "submitted": 95,
+        "filled": 41,
+        "wins": 15,
+        "losses": 26,
+        "feesUsd": 0.78,
+        "afterFeesUsd": -9.549999999999999,
+        "operatingCostUsd": 8.56588430973942,
+        "afterOverheadUsd": -18.115884309739418,
+        "worstPeriodDrawdownUsd": 9.47
+      }
+    }
+  },
+  "jobStatus": [
+    {
+      "name": "calibrate (late-october-to-december, distinct-october-late, distinct-later-fixed)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "calibrate (early-to-late-october, distinct-october-early, distinct-october-late)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "recent",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "preserve",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "githubUsage": {
+    "priorLiveRunElapsedSeconds": 896,
+    "billedUsage": null
+  },
+  "limitations": [
+    "Only settled P&L, drawdown is worst per period not combined; no live orders",
+    "Latest archive has fewer than 100 windows required by frozen evaluator; not evaluated or retrained",
+    "Exploratory reused dates; original frozen model unchanged",
+    "Calendar scheduling gaps persist; no automatic live workflow between 08:11 and 09:03 UTC",
+    "Historical quote candles not executable order book evidence; assumed fees"
+  ]
+}
