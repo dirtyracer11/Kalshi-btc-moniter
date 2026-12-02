@@ -1,0 +1,82 @@
+name: Fixed October guard forward paper research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/forward-day-guards.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node collect_dated_contracts.mjs test
+      - run: node collect_dated_contracts.mjs collect '2026-11-29T13:15:00Z' '2026-12-02T19:45:00Z' forward-kalshi.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forward-kalshi
+          path: forward-kalshi.json
+          retention-days: 30
+  evaluate:
+    needs: archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [median-consensus, variance-aware]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node contract_forward_day_guards.mjs test
+      - uses: actions/download-artifact@v4
+        with:
+          name: forward-kalshi
+          path: archive
+      - run: node contract_forward_day_guards.mjs forward ${{ matrix.kind }} forward-${{ matrix.kind }}.json archive/forward-kalshi.json research-status/day-stability-46948303214/day-stability-day-stability.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forward-result-${{ matrix.kind }}
+          path: forward-*.json
+          retention-days: 30
+  preserve:
+    needs: evaluate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: forward-result-*
+          merge-multiple: true
+          path: research-status/forward-guards-${{ github.run_id }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: forward-kalshi
+          path: research-status/forward-guards-${{ github.run_id }}/archive
+      - name: Preserve verified paper results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-status/forward-guards-${{ github.run_id }}
+          git commit -m "Save fixed guard forward paper results ${{ github.run_id }}"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
