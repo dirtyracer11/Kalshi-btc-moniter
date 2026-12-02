@@ -1,4 +1,5 @@
 import {selectMarkets,coverage} from './live_diagnostics.mjs';
+import {scorePredictions,applyPublicSettlement} from './live_prediction_outcomes.mjs';
 import {readFileSync,writeFileSync,existsSync,renameSync} from 'node:fs';
 const file='research-status/live-paper.json', read=p=>JSON.parse(readFileSync(p,'utf8'));
 const now=()=>Math.floor(Date.now()/1000), clamp=p=>Math.max(.005,Math.min(.995,p));
@@ -20,9 +21,9 @@ const scanStarted=now();
 ledger.decisions??={};
 function decision(ticker,state,extra={}){const old=ledger.decisions[ticker]??{};ledger.decisions[ticker]={...old,...extra,state,firstSeen:old.firstSeen??now(),lastSeen:now(),checks:(old.checks??0)+1};}
 for(const [ticker,o] of Object.entries(ledger.observations)){
- if(o.state!=='pending'||now()<o.close)continue;
+ if(o.predictionOutcome||now()<o.close||!['pending','settled','no_signal','no_fill'].includes(o.state))continue;
  try{const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));
- if(['settled','finalized'].includes(m.status)&&['yes','no'].includes(m.result)&&m.is_provisional!==true){o.state='settled';o.win=m.result===o.side;o.netCents=(o.win?100:0)-o.costCents-o.feeCents;o.settledAt=now();}
+ applyPublicSettlement(o,m,now());
  }catch(e){errors.push({ticker,error:String(e)});}
 }
 let markets=[],primary=[],fallback=[];
@@ -60,4 +61,5 @@ const ordered=done.sort((a,b)=>a.close-b.close);let equity=0,peak=0,drawdown=0;f
 ledger.summary.scans={...ledger.scanStats};ledger.summary.fills=done.length+ledger.summary.pending;ledger.summary.losses=done.length-ledger.summary.wins;ledger.summary.feesUsd=all.filter(o=>['pending','settled'].includes(o.state)).reduce((n,o)=>n+o.feeCents,0)/100;ledger.summary.evaluatedContracts=all.length;ledger.summary.knownMissedWindows=ledger.summary.decisionCounts.missed_entry_window??0;
 // Count elapsed windows independently of market discovery, including completely unobserved windows.
 Object.assign(ledger.summary,coverage(ledger.scanStats.historyStart,scanStarted,ledger.decisions,ledger.observations));
+ledger.summary.predictionScoring=scorePredictions(ledger.observations);
 ledger.errors=errors;writeFileSync(file+'.tmp',JSON.stringify(ledger,null,2)+'\n');renameSync(file+'.tmp',file);console.log(JSON.stringify(ledger.summary));if(errors.some(e=>e.stage==='market-list'))process.exitCode=2;
