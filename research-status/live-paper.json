@@ -60,19 +60,41 @@
       "reason": "edge_below_threshold",
       "predictionOutcome": "yes",
       "predictionSettledAt": 1796210118
+    },
+    "KXBTC15M-26DEC020715-15": {
+      "close": 1796213700,
+      "signal": 1796213100,
+      "observedAt": 1796213113,
+      "p": 0.36700981275597294,
+      "marketProbability": 0.385,
+      "regime": "sideways",
+      "state": "no_signal",
+      "reason": "edge_below_threshold",
+      "predictionOutcome": "yes",
+      "predictionSettledAt": 1796213717
+    },
+    "KXBTC15M-26DEC020730-30": {
+      "close": 1796214600,
+      "signal": 1796214000,
+      "observedAt": 1796214040,
+      "p": 0.6591883760949243,
+      "marketProbability": 0.675,
+      "regime": "sideways",
+      "state": "no_signal",
+      "reason": "edge_below_threshold"
     }
   },
   "paperOnly": true,
   "summary": {
-    "observed": 5,
+    "observed": 7,
     "pending": 0,
     "settled": 0,
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 0.22853652025708945,
-    "afterOverheadUsd": -0.22853652025708945,
-    "updatedAt": 1796210399,
+    "allocatedOverheadUsd": 0.27170989137353946,
+    "afterOverheadUsd": -0.27170989137353946,
+    "updatedAt": 1796214604,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -93,59 +115,59 @@
       }
     },
     "decisionCounts": {
-      "missed_entry_window": 4,
-      "no_signal": 5,
+      "missed_entry_window": 5,
+      "no_signal": 7,
       "waiting_for_entry_window": 1
     },
     "scans": {
-      "attempted": 108,
-      "successful": 108,
+      "attempted": 153,
+      "successful": 153,
       "failed": 0,
       "marketErrors": 0,
       "historyStart": 1796191097,
-      "fallbackRequests": 1,
+      "fallbackRequests": 2,
       "emptyActiveScans": 0
     },
     "fills": 0,
     "losses": 0,
     "feesUsd": 0,
-    "evaluatedContracts": 5,
-    "knownMissedWindows": 4,
-    "elapsedEligibleWindows": 21,
-    "unobservedOrMissedWindows": 16,
+    "evaluatedContracts": 7,
+    "knownMissedWindows": 5,
+    "elapsedEligibleWindows": 26,
+    "unobservedOrMissedWindows": 19,
     "failedEvaluationWindows": 0,
-    "neverEvaluatedWindows": 16,
+    "neverEvaluatedWindows": 19,
     "predictionScoring": {
-      "evaluated": 5,
+      "evaluated": 6,
       "correct": 4,
       "marketCorrect": 4,
-      "brier": 0.0744330523796034,
-      "marketBrier": 0.08461950000000001
+      "brier": 0.12880697317420758,
+      "marketBrier": 0.13355375
     }
   },
   "lastScan": {
-    "at": 1796210399,
+    "at": 1796214604,
     "primaryReturned": 1,
-    "fallbackReturned": 0,
+    "fallbackReturned": 2,
     "openMarkets": 1,
     "markets": [
       {
-        "ticker": "KXBTC15M-26DEC020630-30",
-        "close": "2026-12-02T11:30:00Z",
+        "ticker": "KXBTC15M-26DEC020745-45",
+        "close": "2026-12-02T12:45:00Z",
         "status": "active",
-        "yesAsk": "0.3500",
-        "noAsk": "0.6600"
+        "yesAsk": "0.4600",
+        "noAsk": "0.5500"
       }
     ]
   },
   "errors": [],
   "scanStats": {
-    "attempted": 108,
-    "successful": 108,
+    "attempted": 153,
+    "successful": 153,
     "failed": 0,
     "marketErrors": 0,
     "historyStart": 1796191097,
-    "fallbackRequests": 1,
+    "fallbackRequests": 2,
     "emptyActiveScans": 0
   },
   "decisions": {
@@ -234,10 +256,38 @@
     "KXBTC15M-26DEC020630-30": {
       "close": 1796211000,
       "signal": 1796210400,
-      "state": "waiting_for_entry_window",
+      "state": "missed_entry_window",
       "firstSeen": 1796210118,
-      "lastSeen": 1796210399,
-      "checks": 8
+      "lastSeen": 1796212831,
+      "checks": 9
+    },
+    "KXBTC15M-26DEC020715-15": {
+      "close": 1796213700,
+      "signal": 1796213100,
+      "state": "no_signal",
+      "firstSeen": 1796212831,
+      "lastSeen": 1796213677,
+      "checks": 23,
+      "reason": "edge_below_threshold",
+      "p": 0.36700981275597294
+    },
+    "KXBTC15M-26DEC020730-30": {
+      "close": 1796214600,
+      "signal": 1796214000,
+      "state": "no_signal",
+      "firstSeen": 1796213717,
+      "lastSeen": 1796214563,
+      "checks": 23,
+      "reason": "edge_below_threshold",
+      "p": 0.6591883760949243
+    },
+    "KXBTC15M-26DEC020745-45": {
+      "close": 1796215500,
+      "signal": 1796214900,
+      "state": "waiting_for_entry_window",
+      "firstSeen": 1796214604,
+      "lastSeen": 1796214604,
+      "checks": 1
     }
   }
 }
