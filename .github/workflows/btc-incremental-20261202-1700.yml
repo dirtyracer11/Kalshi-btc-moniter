@@ -1,0 +1,49 @@
+name: Incremental Bitcoin public paper archive
+on:
+  push:
+    paths:
+      - .github/workflows/btc-incremental-20261202-1700.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node collect_dated_contracts.mjs test
+      - run: node collect_dated_contracts.mjs collect '2026-12-02T19:45:00Z' '2026-12-02T21:45:00Z' incremental-kalshi.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: incremental-kalshi
+          path: incremental-kalshi.json
+  preserve:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: incremental-kalshi
+          path: research-status/btc-incremental-20261202-1700
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-status/btc-incremental-20261202-1700
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve incremental public BTC paper archive"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
