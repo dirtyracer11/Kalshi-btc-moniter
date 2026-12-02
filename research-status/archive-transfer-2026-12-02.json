@@ -1,0 +1,606 @@
+{
+  "sourceRun": 46829160066,
+  "archiveSourceRun": 46821106146,
+  "exploratory": true,
+  "paperOnly": true,
+  "results": [
+    {
+      "jobId": 143281621707,
+      "name": "transfer (early-to-late-october, distinct-october-early, distinct-october-late)",
+      "summary": {
+        "archiveReuse": true,
+        "exploratory": true,
+        "matched": 664,
+        "base": {
+          "submitted": 97,
+          "filled": 55,
+          "wins": 17,
+          "fillRate": 0.5670103092783505,
+          "accuracy": 0.3090909090909091,
+          "brier": 0.19681107153128694,
+          "logLoss": 0.5737523918170099,
+          "feesUsd": 1.07,
+          "afterFeesUsd": -4.64,
+          "operatingCostUsd": 6.2095730918499354,
+          "afterOverheadUsd": -10.849573091849935,
+          "settledDrawdownUsd": 5.59,
+          "longestLosingStreak": 6,
+          "roiAfterFees": -0.2144177449168207
+        },
+        "stress": {
+          "submitted": 97,
+          "filled": 44,
+          "wins": 11,
+          "fillRate": 0.4536082474226804,
+          "accuracy": 0.25,
+          "brier": 0.19681107153128694,
+          "logLoss": 0.5737523918170099,
+          "feesUsd": 0.86,
+          "afterFeesUsd": -5.97,
+          "operatingCostUsd": 6.2095730918499354,
+          "afterOverheadUsd": -12.179573091849935,
+          "settledDrawdownUsd": 6.19,
+          "longestLosingStreak": 9,
+          "roiAfterFees": -0.351797289334119
+        }
+      },
+      "report": {
+        "kalshiSource": "actual Kalshi KXBTC15M settlements and historical quote candles",
+        "spotSource": "Coinbase Exchange BTC-USD one-minute OHLCV (predictors only)",
+        "quality": {
+          "expected": 672,
+          "validKalshi": 664,
+          "invalidKalshi": 0,
+          "missingSpotFeatures": 0,
+          "matched": 664,
+          "spotCandles": 10200,
+          "coverage": 0.9880952380952381
+        },
+        "trainedThrough": "2026-10-23T09:45:00.000Z",
+        "priorEvaluationEnd": "2026-10-25T13:15:00.000Z",
+        "validationStart": "2026-10-25T13:15:00.000Z",
+        "validationEnd": "2026-11-01T13:15:00.000Z",
+        "frozenParameters": {
+          "quoteOnly": {
+            "w": [
+              -0.009766980796907765,
+              -0.1292511573835169,
+              -0.05370117423338593
+            ],
+            "mean": [
+              0.4034934497816594,
+              0.8923580786026204
+            ],
+            "sd": [
+              13.782596488388812,
+              0.2987720621848036
+            ]
+          },
+          "quotePlusSpot": {
+            "w": [
+              -0.0008613048251833452,
+              -0.13286045978113664,
+              -0.04992339161212904,
+              0.14869325906677552,
+              -0.1638448500381537,
+              0.036345977224009327,
+              0.11687068842573062,
+              0.016019784327120624
+            ],
+            "mean": [
+              0.4034934497816594,
+              0.8923580786026204,
+              0.011839659602608747,
+              0.006458039582419104,
+              0.04423970451804162,
+              1.5521194515556145,
+              -0.14508998519349836
+            ],
+            "sd": [
+              13.782596488388812,
+              0.2987720621848036,
+              0.8298997577602053,
+              1.7314068767187532,
+              3.3902971682811742,
+              0.8117257288410694,
+              0.6427803830772789
+            ]
+          }
+        },
+        "results": {
+          "market": {
+            "0": {
+              "submitted": 0,
+              "filled": 0,
+              "wins": 0,
+              "fillRate": null,
+              "accuracy": null,
+              "brier": 0.19598163365963828,
+              "logLoss": 0.572042028122241,
+              "feesUsd": 0,
+              "afterFeesUsd": 0,
+              "operatingCostUsd": 6.2095730918499354,
+              "afterOverheadUsd": -6.2095730918499354,
+              "settledDrawdownUsd": 0,
+              "longestLosingStreak": 0,
+              "roiAfterFees": null
+            },
+            "1": {
+              "submitted": 0,
+              "filled": 0,
+              "wins": 0,
+              "fillRate": null,
+              "accuracy": null,
+              "brier": 0.19598163365963828,
+              "logLoss": 0.572042028122241,
+              "feesUsd": 0,
+              "afterFeesUsd": 0,
+              "operatingCostUsd": 6.2095730918499354,
+              "afterOverheadUsd": -6.2095730918499354,
+              "settledDrawdownUsd": 0,
+              "longestLosingStreak": 0,
+              "roiAfterFees": null
+            },
+            "3": {
+              "submitted": 0,
+              "filled": 0,
+              "wins": 0,
+              "fillRate": null,
+              "accuracy": null,
+              "brier": 0.19598163365963828,
+              "logLoss": 0.572042028122241,
+              "feesUsd": 0,
+              "afterFeesUsd": 0,
+              "operatingCostUsd": 6.2095730918499354,
+              "afterOverheadUsd": -6.2095730918499354,
+              "settledDrawdownUsd": 0,
+              "longestLosingStreak": 0,
+              "roiAfterFees": null
+            }
+          },
+          "quoteOnly": {
+            "0": {
+              "submitted": 18,
+              "filled": 13,
+              "wins": 5,
+              "fillRate": 0.7222222222222222,
+              "accuracy": 0.38461538461538464,
+              "brier": 0.19610545448798394,
+              "logLoss": 0.5716793727988921,
+              "feesUsd": 0.25,
+              "afterFeesUsd": 0.13,
+              "operatingCostUsd": 6.2095730918499354,
+              "afterOverheadUsd": -6.0795730918499356,
+              "settledDrawdownUsd": 2.16,
+              "longestLosingStreak": 4,
+              "roiAfterFees": 0.026694045174537988
+            },
+            "1": {
+              "submitted": 18,
+              "filled": 13,
+              "wins": 5,
+              "fillRate": 0.7222222222222222,
+              "accuracy": 0.38461538461538464,
+              "brier": 0.19610545448798394,
+              "logLoss": 0.5716793727988921,
+              "feesUsd": 0.25,
+              "afterFeesUsd": 0.13,
+              "operatingCostUsd": 6.2095730918499354,
+              "afterOverheadUsd": -6.0795730918499356,
+              "settledDrawdownUsd": 2.16,
+              "longestLosingStreak": 4,
+              "roiAfterFees": 0.026694045174537988
+            },
+            "3": {
+              "submitted": 18,
+              "filled": 10,
+              "wins": 3,
+              "fillRate": 0.5555555555555556,
+              "accuracy": 0.3,
+              "brier": 0.19610545448798394,
+              "logLoss": 0.5716793727988921,
+              "feesUsd": 0.19,
+              "afterFeesUsd": -0.88,
+              "operatingCostUsd": 6.2095730918499354,
+              "afterOverheadUsd": -7.089573091849935,
+              "settledDrawdownUsd": 2.5,
+              "longestLosingStreak": 7,
+              "roiAfterFees": -0.2268041237113402
+            }
+          },
+          "quotePlusSpot": {
+            "0": {
+              "submitted": 97,
+              "filled": 61,
+              "wins": 20,
+              "fillRate": 0.6288659793814433,
+              "accuracy": 0.32786885245901637,
+              "brier": 0.19681107153128694,
+              "logLoss": 0.5737523918170099,
+              "feesUsd": 1.19,
+              "afterFeesUsd": -4.73,
+              "operatingCostUsd": 6.2095730918499354,
+              "afterOverheadUsd": -10.939573091849937,
+              "settledDrawdownUsd": 6.19,
+              "longestLosingStreak": 6,
+              "roiAfterFees": -0.19126566922765872
+            },
+            "1": {
+              "submitted": 97,
+              "filled": 55,
+              "wins": 17,
+              "fillRate": 0.5670103092783505,
+              "accuracy": 0.3090909090909091,
+              "brier": 0.19681107153128694,
+              "logLoss": 0.5737523918170099,
+              "feesUsd": 1.07,
+              "afterFeesUsd": -4.64,
+              "operatingCostUsd": 6.2095730918499354,
+              "afterOverheadUsd": -10.849573091849935,
+              "settledDrawdownUsd": 5.59,
+              "longestLosingStreak": 6,
+              "roiAfterFees": -0.2144177449168207
+            },
+            "3": {
+              "submitted": 97,
+              "filled": 44,
+              "wins": 11,
+              "fillRate": 0.4536082474226804,
+              "accuracy": 0.25,
+              "brier": 0.19681107153128694,
+              "logLoss": 0.5737523918170099,
+              "feesUsd": 0.86,
+              "afterFeesUsd": -5.97,
+              "operatingCostUsd": 6.2095730918499354,
+              "afterOverheadUsd": -12.179573091849935,
+              "settledDrawdownUsd": 6.19,
+              "longestLosingStreak": 9,
+              "roiAfterFees": -0.351797289334119
+            }
+          }
+        },
+        "noTradeAfterOverheadUsd": -6.2095730918499354,
+        "dailyPairedScores": [
+          {
+            "day": "2026-10-25",
+            "count": 43,
+            "spotMinusMarketBrierSum": -0.3333069029891579
+          },
+          {
+            "day": "2026-10-26",
+            "count": 96,
+            "spotMinusMarketBrierSum": 0.1683147442893401
+          },
+          {
+            "day": "2026-10-27",
+            "count": 96,
+            "spotMinusMarketBrierSum": -0.19728797052644068
+          },
+          {
+            "day": "2026-10-28",
+            "count": 96,
+            "spotMinusMarketBrierSum": 0.4292431228418573
+          },
+          {
+            "day": "2026-10-29",
+            "count": 88,
+            "spotMinusMarketBrierSum": 0.680521726089669
+          },
+          {
+            "day": "2026-10-30",
+            "count": 96,
+            "spotMinusMarketBrierSum": -0.16904145090665504
+          },
+          {
+            "day": "2026-10-31",
+            "count": 96,
+            "spotMinusMarketBrierSum": -0.05022695807716737
+          },
+          {
+            "day": "2026-11-01",
+            "count": 53,
+            "spotMinusMarketBrierSum": 0.022530436052833308
+          }
+        ],
+        "profitabilityVerified": false,
+        "liveTradingAllowed": false,
+        "limitations": [
+          "Fixed parameters and thresholds; no refitting on validation data",
+          "Later historical dates may already have been examined by other strategies; not pristine prospective data",
+          "Hypothetical fills at full precommitted limit; no queue or depth evidence",
+          "Spot OHLCV predictors only; actual Kalshi quotes and settlements determine P&L",
+          "Assumed fee schedule and annualized monthly overhead"
+        ]
+      }
+    },
+    {
+      "jobId": 143281622431,
+      "name": "transfer (late-october-to-later-historical, distinct-october-late, distinct-later-fixed)",
+      "summary": {
+        "archiveReuse": true,
+        "exploratory": true,
+        "matched": 255,
+        "base": {
+          "submitted": 40,
+          "filled": 18,
+          "wins": 5,
+          "fillRate": 0.45,
+          "accuracy": 0.2777777777777778,
+          "brier": 0.20894818414523025,
+          "logLoss": 0.6003531038896892,
+          "feesUsd": 0.32,
+          "afterFeesUsd": -2.61,
+          "operatingCostUsd": 2.3563112178894845,
+          "afterOverheadUsd": -4.966311217889484,
+          "settledDrawdownUsd": 2.61,
+          "longestLosingStreak": 5,
+          "roiAfterFees": -0.34296977660972405
+        },
+        "stress": {
+          "submitted": 40,
+          "filled": 17,
+          "wins": 4,
+          "fillRate": 0.425,
+          "accuracy": 0.23529411764705882,
+          "brier": 0.20894818414523025,
+          "logLoss": 0.6003531038896892,
+          "feesUsd": 0.31,
+          "afterFeesUsd": -2.67,
+          "operatingCostUsd": 2.3563112178894845,
+          "afterOverheadUsd": -5.026311217889484,
+          "settledDrawdownUsd": 2.67,
+          "longestLosingStreak": 5,
+          "roiAfterFees": -0.4002998500749625
+        }
+      },
+      "report": {
+        "kalshiSource": "actual Kalshi KXBTC15M settlements and historical quote candles",
+        "spotSource": "Coinbase Exchange BTC-USD one-minute OHLCV (predictors only)",
+        "quality": {
+          "expected": 255,
+          "validKalshi": 255,
+          "invalidKalshi": 0,
+          "missingSpotFeatures": 0,
+          "matched": 255,
+          "spotCandles": 3945,
+          "coverage": 1
+        },
+        "trainedThrough": "2026-10-30T09:45:00.000Z",
+        "priorEvaluationEnd": "2026-11-01T13:15:00.000Z",
+        "validationStart": "2026-11-29T13:15:00.000Z",
+        "validationEnd": "2026-12-02T05:00:00.000Z",
+        "frozenParameters": {
+          "quoteOnly": {
+            "w": [
+              -0.09809643638677248,
+              -0.03465332227588895,
+              -0.1844118497463644
+            ],
+            "mean": [
+              0.16320960698689943,
+              0.9213973799126643
+            ],
+            "sd": [
+              14.297212265440129,
+              0.2540944434536274
+            ]
+          },
+          "quotePlusSpot": {
+            "w": [
+              -0.09144040249175832,
+              -0.02731952429951971,
+              -0.16697076383732787,
+              -0.0364515199196107,
+              0.024231140980458237,
+              0.03954706003882026,
+              0.06160582160219553,
+              0.15325984157040776
+            ],
+            "mean": [
+              0.16320960698689943,
+              0.9213973799126643,
+              0.024752669334209304,
+              -0.08011836532825811,
+              -0.28045851926191406,
+              1.7176825596986238,
+              -0.0863978166810518
+            ],
+            "sd": [
+              14.297212265440129,
+              0.2540944434536274,
+              1.11778204287583,
+              2.1153731583030364,
+              4.424290030743003,
+              1.1110914458585326,
+              0.6953096950452219
+            ]
+          }
+        },
+        "results": {
+          "market": {
+            "0": {
+              "submitted": 0,
+              "filled": 0,
+              "wins": 0,
+              "fillRate": null,
+              "accuracy": null,
+              "brier": 0.20322115882352945,
+              "logLoss": 0.5861634952746679,
+              "feesUsd": 0,
+              "afterFeesUsd": 0,
+              "operatingCostUsd": 2.3563112178894845,
+              "afterOverheadUsd": -2.3563112178894845,
+              "settledDrawdownUsd": 0,
+              "longestLosingStreak": 0,
+              "roiAfterFees": null
+            },
+            "1": {
+              "submitted": 0,
+              "filled": 0,
+              "wins": 0,
+              "fillRate": null,
+              "accuracy": null,
+              "brier": 0.20322115882352945,
+              "logLoss": 0.5861634952746679,
+              "feesUsd": 0,
+              "afterFeesUsd": 0,
+              "operatingCostUsd": 2.3563112178894845,
+              "afterOverheadUsd": -2.3563112178894845,
+              "settledDrawdownUsd": 0,
+              "longestLosingStreak": 0,
+              "roiAfterFees": null
+            },
+            "3": {
+              "submitted": 0,
+              "filled": 0,
+              "wins": 0,
+              "fillRate": null,
+              "accuracy": null,
+              "brier": 0.20322115882352945,
+              "logLoss": 0.5861634952746679,
+              "feesUsd": 0,
+              "afterFeesUsd": 0,
+              "operatingCostUsd": 2.3563112178894845,
+              "afterOverheadUsd": -2.3563112178894845,
+              "settledDrawdownUsd": 0,
+              "longestLosingStreak": 0,
+              "roiAfterFees": null
+            }
+          },
+          "quoteOnly": {
+            "0": {
+              "submitted": 1,
+              "filled": 0,
+              "wins": 0,
+              "fillRate": 0,
+              "accuracy": null,
+              "brier": 0.2036690258776117,
+              "logLoss": 0.5871090392223727,
+              "feesUsd": 0,
+              "afterFeesUsd": 0,
+              "operatingCostUsd": 2.3563112178894845,
+              "afterOverheadUsd": -2.3563112178894845,
+              "settledDrawdownUsd": 0,
+              "longestLosingStreak": 0,
+              "roiAfterFees": null
+            },
+            "1": {
+              "submitted": 1,
+              "filled": 0,
+              "wins": 0,
+              "fillRate": 0,
+              "accuracy": null,
+              "brier": 0.2036690258776117,
+              "logLoss": 0.5871090392223727,
+              "feesUsd": 0,
+              "afterFeesUsd": 0,
+              "operatingCostUsd": 2.3563112178894845,
+              "afterOverheadUsd": -2.3563112178894845,
+              "settledDrawdownUsd": 0,
+              "longestLosingStreak": 0,
+              "roiAfterFees": null
+            },
+            "3": {
+              "submitted": 1,
+              "filled": 0,
+              "wins": 0,
+              "fillRate": 0,
+              "accuracy": null,
+              "brier": 0.2036690258776117,
+              "logLoss": 0.5871090392223727,
+              "feesUsd": 0,
+              "afterFeesUsd": 0,
+              "operatingCostUsd": 2.3563112178894845,
+              "afterOverheadUsd": -2.3563112178894845,
+              "settledDrawdownUsd": 0,
+              "longestLosingStreak": 0,
+              "roiAfterFees": null
+            }
+          },
+          "quotePlusSpot": {
+            "0": {
+              "submitted": 40,
+              "filled": 19,
+              "wins": 5,
+              "fillRate": 0.475,
+              "accuracy": 0.2631578947368421,
+              "brier": 0.20894818414523025,
+              "logLoss": 0.6003531038896892,
+              "feesUsd": 0.33,
+              "afterFeesUsd": -2.7,
+              "operatingCostUsd": 2.3563112178894845,
+              "afterOverheadUsd": -5.056311217889485,
+              "settledDrawdownUsd": 2.7,
+              "longestLosingStreak": 5,
+              "roiAfterFees": -0.35064935064935066
+            },
+            "1": {
+              "submitted": 40,
+              "filled": 18,
+              "wins": 5,
+              "fillRate": 0.45,
+              "accuracy": 0.2777777777777778,
+              "brier": 0.20894818414523025,
+              "logLoss": 0.6003531038896892,
+              "feesUsd": 0.32,
+              "afterFeesUsd": -2.61,
+              "operatingCostUsd": 2.3563112178894845,
+              "afterOverheadUsd": -4.966311217889484,
+              "settledDrawdownUsd": 2.61,
+              "longestLosingStreak": 5,
+              "roiAfterFees": -0.34296977660972405
+            },
+            "3": {
+              "submitted": 40,
+              "filled": 17,
+              "wins": 4,
+              "fillRate": 0.425,
+              "accuracy": 0.23529411764705882,
+              "brier": 0.20894818414523025,
+              "logLoss": 0.6003531038896892,
+              "feesUsd": 0.31,
+              "afterFeesUsd": -2.67,
+              "operatingCostUsd": 2.3563112178894845,
+              "afterOverheadUsd": -5.026311217889484,
+              "settledDrawdownUsd": 2.67,
+              "longestLosingStreak": 5,
+              "roiAfterFees": -0.4002998500749625
+            }
+          }
+        },
+        "noTradeAfterOverheadUsd": -2.3563112178894845,
+        "dailyPairedScores": [
+          {
+            "day": "2026-11-29",
+            "count": 43,
+            "spotMinusMarketBrierSum": 0.43540140409013184
+          },
+          {
+            "day": "2026-11-30",
+            "count": 96,
+            "spotMinusMarketBrierSum": 0.5424439960938807
+          },
+          {
+            "day": "2026-12-01",
+            "count": 96,
+            "spotMinusMarketBrierSum": 0.33565197615986153
+          },
+          {
+            "day": "2026-12-02",
+            "count": 20,
+            "spotMinusMarketBrierSum": 0.14689408068982945
+          }
+        ],
+        "profitabilityVerified": false,
+        "liveTradingAllowed": false,
+        "limitations": [
+          "Fixed parameters and thresholds; no refitting on validation data",
+          "Later historical dates may already have been examined by other strategies; not pristine prospective data",
+          "Hypothetical fills at full precommitted limit; no queue or depth evidence",
+          "Spot OHLCV predictors only; actual Kalshi quotes and settlements determine P&L",
+          "Assumed fee schedule and annualized monthly overhead"
+        ]
+      }
+    }
+  ]
+}
