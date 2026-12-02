@@ -73,6 +73,42 @@ function evaluate(k,s,monthly){
  const predictors={market:r=>clamp(r.signal.mid),quoteOnly:quoteModel.predict,quotePlusSpot:spotModel.predict};
  return {kalshiSource:K,spotSource:S,quality,trainThrough:iso(trainEnd),holdoutStart:iso(boundary),holdoutEnd:iso(end),noTradeAfterOverheadUsd:-overhead,models:{quoteOnly:{w:quoteModel.w,mean:quoteModel.mean,sd:quoteModel.sd},quotePlusSpot:{w:spotModel.w,mean:spotModel.mean,sd:spotModel.sd}},holdout:Object.fromEntries(Object.entries(predictors).map(([k,p])=>[k,Object.fromEntries([0,1,3].map(s=>[s,simulate(hold,p,s,overhead)]))])),profitabilityVerified:false,liveTradingAllowed:false,limitations:["Exploratory reuse of examined historical dates, not fresh validation","Spot features only; settlement and prices exclusively from actual Kalshi records","Coinbase is not settlement index and historical candles do not establish real-time publication latency","Signal quote plus one cent limit, next minute quote plus slippage must fit; charge full limit; no depth/queue evidence","Assumed 7% quadratic one-contract fee, not verified historical schedule"]};
 }
+
+function restore(model,withSpot){
+ const d=withSpot?7:2;
+ if(!model||![model.w,model.mean,model.sd].every(Array.isArray)||model.w.length!==d+1||model.mean.length!==d||model.sd.length!==d||![...model.w,...model.mean,...model.sd].every(Number.isFinite)||model.sd.some(v=>v<=0))throw Error("invalid frozen coefficients");
+ return r=>{
+  const x=withSpot?[...baseX(r),...r.spot]:baseX(r);
+  const z=[1,...x.map((v,j)=>Math.max(-5,Math.min(5,(v-model.mean[j])/model.sd[j])))];
+  const p=clamp(r.signal.mid),offset=Math.log(p/(1-p));
+  return clamp(sigmoid(offset+model.w.reduce((s,v,j)=>s+v*z[j],0)));
+ };
+}
+function evaluateFrozen(k,s,monthly,frozen){
+ if(k.source!==K||s.source!==S||frozen.kalshiSource!==K||frozen.spotSource!==S||!Array.isArray(k.records)||!Array.isArray(s.candles)||!Number.isFinite(monthly)||monthly<0)throw Error("invalid frozen provenance or expenses");
+ const start=stamp(k.requestedStart),end=stamp(k.requestedEnd),previousEnd=stamp(frozen.holdoutEnd),trained=stamp(frozen.trainThrough),expected=(end-start)/900;
+ if(![start,end,previousEnd,trained].every(Number.isSafeInteger)||start%900||end%900||expected<1||expected>2976||trained>=previousEnd||start<previousEnd)throw Error("invalid or overlapping frozen validation range");
+ const predictors={market:r=>clamp(r.signal.mid),quoteOnly:restore(frozen.models?.quoteOnly,false),quotePlusSpot:restore(frozen.models?.quotePlusSpot,true)};
+ const m=spotIndex(s.candles), seen=new Set(),tickers=new Set(),rows=[];let bad=0,missing=0;
+ for(const rec of k.records){let r;try{r=normalize(rec);}catch{bad++;continue;}
+  if(seen.has(r.t)||tickers.has(r.ticker)||r.t<=start||r.t>end)throw Error("duplicate or out-of-range frozen market");
+  seen.add(r.t);tickers.add(r.ticker);
+  const spot=features(m,r.t-600);if(!spot){missing++;continue;}rows.push({...r,spot});
+ }
+ rows.sort((a,b)=>a.t-b.t);
+ const quality={expected,validKalshi:seen.size,invalidKalshi:bad,missingSpotFeatures:missing,matched:rows.length,spotCandles:m.size,coverage:rows.length/expected};
+ if(rows.length<100||quality.coverage<.95)return {quality,blocker:"insufficient frozen validation coverage",profitabilityVerified:false,liveTradingAllowed:false};
+ const overhead=monthly*12*(end-start)/86400/365.2425;
+ const results=Object.fromEntries(Object.entries(predictors).map(([name,p])=>[name,Object.fromEntries([0,1,3].map(slip=>[slip,simulate(rows,p,slip,overhead)]))]));
+ // Daily paired score differences; positive means the spot model is worse.
+ const days=new Map();
+ for(const r of rows){const day=iso(r.t-1).slice(0,10),{y,entry,...known}=r;
+  const v=days.get(day)||{day,count:0,spotMinusMarketBrierSum:0};
+  v.count++;v.spotMinusMarketBrierSum+=(predictors.quotePlusSpot(known)-y)**2-(predictors.market(known)-y)**2;days.set(day,v);
+ }
+ return {kalshiSource:K,spotSource:S,quality,trainedThrough:frozen.trainThrough,priorEvaluationEnd:frozen.holdoutEnd,validationStart:iso(start),validationEnd:iso(end),frozenParameters:frozen.models,results,noTradeAfterOverheadUsd:-overhead,dailyPairedScores:[...days.values()],profitabilityVerified:false,liveTradingAllowed:false,limitations:["Fixed parameters and thresholds; no refitting on validation data","Later historical dates may already have been examined by other strategies; not pristine prospective data","Hypothetical fills at full precommitted limit; no queue or depth evidence","Spot OHLCV predictors only; actual Kalshi quotes and settlements determine P&L","Assumed fee schedule and annualized monthly overhead"]};
+}
+
 async function collectSpot(get,start,end){
  const from=start-7200,to=end, rows=[];
  for(let lo=from;lo<to;lo+=240*60){
@@ -101,12 +137,24 @@ async function tests(){
  ok(sim.filled===1&&Math.abs(sim.afterFeesUsd-.46)<1e-9&&sim.afterOverheadUsd<0,"limit fee and expenses");
  ok(simulate([{...r,entry:{ask:.6,bid:.59}}],()=>.9,1,1).filled===0,"no fill adverse price");
  const calls=[];const archive=await collectSpot(async(lo,hi)=>{calls.push([lo,hi]);return [c((lo-t)/60),c((hi-t)/60)];},t,t+86400);ok(calls.length===7&&archive.candles.length===7,"bounded chunks and out-of-range filter");
+ const frozen={...a,holdoutEnd:iso(t+280*900)};
+ const later={...k,requestedStart:iso(t+280*900),records:records.slice(280)};
+ const fr=evaluateFrozen(later,s,27,frozen);
+ ok(fr.quality.matched===120&&fr.results.quotePlusSpot[1].brier>=0,"frozen validation");
+ ok(JSON.stringify(fr.frozenParameters)===JSON.stringify(a.models),"frozen coefficients unchanged");
+ ok(Math.abs(fr.results.market[1].operatingCostUsd-a.holdout.market[1].operatingCostUsd)<1e-9,"full validation expense");
+ const flipped={...later,records:later.records.map(r=>({...r,market:{...r.market,result:r.market.result==="yes"?"no":"yes"}}))};
+ const fr2=evaluateFrozen(flipped,s,27,frozen);
+ ok(fr.results.quotePlusSpot[1].submitted===fr2.results.quotePlusSpot[1].submitted,"frozen entries independent of outcomes");
+ err=false;try{evaluateFrozen(k,s,27,frozen)}catch{err=true;}ok(err,"reject overlap");
+ err=false;try{evaluateFrozen(later,s,27,{...frozen,models:{...frozen.models,quoteOnly:{...frozen.models.quoteOnly,sd:[0,1]}}})}catch{err=true;}ok(err,"reject corrupted coefficients");
+ ok(evaluateFrozen({...later,records:later.records.slice(0,5)},s,27,frozen).blocker,"reject insufficient coverage");
  return n;
 }
-return {evaluate,collectSpot,tests};
+return {evaluate,evaluateFrozen,collectSpot,tests};
 }
 import {readFileSync,writeFileSync} from "node:fs";
-const e=engine(),[mode,a,b,c]=process.argv.slice(2);
+const e=engine(),[mode,a,b,c,d]=process.argv.slice(2);
 const read=p=>JSON.parse(readFileSync(p,"utf8"));
 const write=(p,v)=>writeFileSync(p,JSON.stringify(v,null,2)+"\n");
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -118,4 +166,5 @@ async function get(lo,hi){
 if(mode==="test")console.log(JSON.stringify({assertionsPassed:await e.tests()}));
 else if(mode==="collect"){const k=read(a),start=Date.parse(k.requestedStart)/1000,end=Date.parse(k.requestedEnd)/1000;if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start||end-start>31*86400||end>Date.now()/1000)throw Error("invalid dates");const s=await e.collectSpot(get,start,end);write(b,s);console.log(JSON.stringify({spotCandles:s.candles.length,expected:s.expected}));}
 else if(mode==="report"){const r=e.evaluate(read(a),read(b),Number(read("operating_costs.json").total));write(c,r);console.log(JSON.stringify(r,null,2));if(r.blocker)process.exitCode=2;}
-else throw Error("test | collect KALSHI.json SPOT.json | report KALSHI.json SPOT.json REPORT.json");
+else if(mode==="frozen"){const r=e.evaluateFrozen(read(a),read(b),Number(read("operating_costs.json").total),read(c));write(d,r);console.log(JSON.stringify(r,null,2));if(r.blocker)process.exitCode=2;}
+else throw Error("test | collect KALSHI.json SPOT.json | report KALSHI.json SPOT.json REPORT.json | frozen KALSHI.json SPOT.json MODEL.json REPORT.json");
