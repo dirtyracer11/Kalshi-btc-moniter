@@ -1,3 +1,4 @@
+import {selectMarkets,coverage} from './live_diagnostics.mjs';
 import {readFileSync,writeFileSync,existsSync,renameSync} from 'node:fs';
 const file='research-status/live-paper.json', read=p=>JSON.parse(readFileSync(p,'utf8'));
 const now=()=>Math.floor(Date.now()/1000), clamp=p=>Math.max(.005,Math.min(.995,p));
@@ -24,16 +25,17 @@ for(const [ticker,o] of Object.entries(ledger.observations)){
  if(['settled','finalized'].includes(m.status)&&['yes','no'].includes(m.result)&&m.is_provisional!==true){o.state='settled';o.win=m.result===o.side;o.netCents=(o.win?100:0)-o.costCents-o.feeCents;o.settledAt=now();}
  }catch(e){errors.push({ticker,error:String(e)});}
 }
-let markets=[];
-try{const response=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});if(!Array.isArray(response.markets)||response.cursor)throw Error('incomplete market list');markets=response.markets;ledger.scanStats.successful++;}catch(e){ledger.scanStats.failed++;errors.push({stage:'market-list',error:String(e)});}
-ledger.lastScan={at:now(),openMarkets:markets.length,markets:markets.filter(m=>m.ticker?.startsWith('KXBTC15M-')).map(m=>({ticker:m.ticker,close:m.close_time,status:m.status,yesAsk:m.yes_ask_dollars??m.yes_ask,noAsk:m.no_ask_dollars??m.no_ask}))};
+let markets=[],primary=[],fallback=[];
+ledger.scanStats.fallbackRequests??=0;ledger.scanStats.emptyActiveScans??=0;
+try{const response=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});if(!Array.isArray(response.markets)||response.cursor)throw Error('incomplete market list');primary=response.markets;markets=selectMarkets(primary,[],now());if(!markets.length){ledger.scanStats.fallbackRequests++;const t=now();const q=await kal('/markets',{series_ticker:'KXBTC15M',min_close_ts:t-1,max_close_ts:t+1800,limit:100});if(!Array.isArray(q.markets)||q.cursor)throw Error('incomplete close-time list');fallback=q.markets;markets=selectMarkets(primary,fallback,now());}if(!markets.length)ledger.scanStats.emptyActiveScans++;ledger.scanStats.successful++;}catch(e){ledger.scanStats.failed++;errors.push({stage:'market-list',error:String(e)});}
+ledger.lastScan={at:now(),primaryReturned:primary.length,fallbackReturned:fallback.length,openMarkets:markets.length,markets:markets.filter(m=>m.ticker?.startsWith('KXBTC15M-')).map(m=>({ticker:m.ticker,close:m.close_time,status:m.status,yesAsk:m.yes_ask_dollars??m.yes_ask,noAsk:m.no_ask_dollars??m.no_ask}))};
 for(const m of markets){
  const close=Date.parse(m.close_time)/1000,signal=close-600;
  if(!m.ticker?.startsWith('KXBTC15M-'))continue;
  if(ledger.observations[m.ticker]){decision(m.ticker,ledger.observations[m.ticker].state,{close,signal});continue;}
  if(!Number.isFinite(close)){decision(m.ticker,'invalid_close');continue;}
  if(now()<signal){decision(m.ticker,'waiting_for_entry_window',{close,signal});continue;}
- if(now()>signal+240){decision(m.ticker,'missed_entry_window',{close,signal});continue;}
+ if(now()>signal+240){const prior=ledger.decisions[m.ticker]?.state;if(!['data_error','missing_spot_data','evaluating'].includes(prior))decision(m.ticker,'missed_entry_window',{close,signal});continue;}
  decision(m.ticker,'evaluating',{close,signal});
  try{const {candlesticks:cs}=await kal('/series/KXBTC15M/markets/'+encodeURIComponent(m.ticker)+'/candlesticks',{start_ts:close-780,end_ts:signal,period_interval:1});
  const q=t=>{const c=cs.filter(v=>v.end_period_ts===t);if(c.length!==1)throw Error('missing signal candle');return {bid:price(c[0].yes_bid,'close'),ask:price(c[0].yes_ask,'close')};};
@@ -48,6 +50,7 @@ for(const m of markets){
  const choices=['yes','no'].map(side=>{const limit=Math.ceil(100*(side==='yes'?cur.ask:1-cur.bid)-1e-9)+1;return {side,limit,edge:(side==='yes'?p:1-p)-(limit+fee(limit))/100};}).filter(c=>c.limit>0&&c.limit<100&&c.edge>=.03).sort((a,b)=>b.edge-a.edge);
  const o={close,signal,observedAt:now(),p,marketProbability:mid,regime:ret(15)>2?'rising':ret(15)<-2?'falling':'sideways',state:'no_signal',reason:'edge_below_threshold'};
  if(choices.length){const c=choices[0];const {market:live}=await kal('/markets/'+encodeURIComponent(m.ticker));const ask=Math.ceil(100*price(live,c.side+'_ask')-1e-9);const book=await kal('/markets/'+encodeURIComponent(m.ticker)+'/orderbook',{depth:10});const opposite=c.side==='yes'?'no':'yes';const levels=book.orderbook_fp?.[opposite+'_dollars']??book.orderbook?.[opposite]??[];const depth=levels.reduce((sum,l)=>{const bid=Number(l[0])*(book.orderbook_fp?100:1);return sum+(Number.isFinite(bid)&&100-bid+1<=c.limit?Math.max(0,Number(l[1])||0):0);},0);o.visibleDepth=depth;Object.assign(o,{side:c.side,limit:c.limit,observedAsk:ask,state:'no_fill',reason:depth<1?'insufficient_depth':ask+1>c.limit?'price_above_limit':'entry_not_available'});if(now()<=signal+240&&['active','open'].includes(live.status)&&ask>0&&ask+1<=c.limit&&depth>=1){Object.assign(o,{state:'pending',reason:'simulated_fill',costCents:c.limit,feeCents:fee(c.limit),entryAt:now()});}}
+ if(now()>signal+240){decision(m.ticker,'data_error',{error:'evaluation completed after entry deadline'});continue;}
  ledger.observations[m.ticker]=o;decision(m.ticker,o.state,{reason:o.reason,p:o.p,visibleDepth:o.visibleDepth});
  }catch(e){errors.push({ticker:m.ticker,error:String(e)});decision(m.ticker,'data_error',{error:String(e)});}
 }
@@ -56,5 +59,5 @@ ledger.summary={observed:all.length,pending:all.filter(o=>o.state==='pending').l
 const ordered=done.sort((a,b)=>a.close-b.close);let equity=0,peak=0,drawdown=0;for(const o of ordered){equity+=o.netCents;peak=Math.max(peak,equity);drawdown=Math.max(drawdown,peak-equity);}ledger.summary.drawdownUsd=drawdown/100;ledger.summary.regimes=Object.fromEntries(['rising','falling','sideways'].map(k=>{const a=done.filter(o=>o.regime===k);return [k,{trades:a.length,wins:a.filter(o=>o.win).length,netUsd:a.reduce((s,o)=>s+o.netCents,0)/100}]}));for(const [ticker,d] of Object.entries(ledger.decisions)){if(d.state==='waiting_for_entry_window'&&now()>d.signal+240)decision(ticker,'missed_entry_window');if(ledger.observations[ticker]?.state==='settled')decision(ticker,'settled');}ledger.summary.decisionCounts=Object.values(ledger.decisions).reduce((a,d)=>(a[d.state]=(a[d.state]??0)+1,a),{});ledger.scanStats.marketErrors+=errors.filter(e=>e.ticker).length;
 ledger.summary.scans={...ledger.scanStats};ledger.summary.fills=done.length+ledger.summary.pending;ledger.summary.losses=done.length-ledger.summary.wins;ledger.summary.feesUsd=all.filter(o=>['pending','settled'].includes(o.state)).reduce((n,o)=>n+o.feeCents,0)/100;ledger.summary.evaluatedContracts=all.length;ledger.summary.knownMissedWindows=ledger.summary.decisionCounts.missed_entry_window??0;
 // Count elapsed windows independently of market discovery, including completely unobserved windows.
-const earliest=Math.ceil((ledger.scanStats.historyStart+600)/900)*900;const latest=Math.floor((scanStarted+360)/900)*900;const seenWindows=new Set(Object.values(ledger.decisions).filter(d=>Number.isInteger(d.close)&&!['waiting_for_entry_window','missed_entry_window'].includes(d.state)).map(d=>d.close));let elapsed=0,unobserved=0;for(let t=earliest;t<=latest;t+=900){elapsed++;if(!seenWindows.has(t))unobserved++;}ledger.summary.elapsedEligibleWindows=elapsed;ledger.summary.unobservedOrMissedWindows=unobserved;
+Object.assign(ledger.summary,coverage(ledger.scanStats.historyStart,scanStarted,ledger.decisions,ledger.observations));
 ledger.errors=errors;writeFileSync(file+'.tmp',JSON.stringify(ledger,null,2)+'\n');renameSync(file+'.tmp',file);console.log(JSON.stringify(ledger.summary));if(errors.some(e=>e.stage==='market-list'))process.exitCode=2;
