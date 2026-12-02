@@ -56,7 +56,7 @@ function simulate(rows,predict,slip,overhead,threshold=.03){
  }
  return {submitted,filled,wins,fillRate:submitted?filled/submitted:null,accuracy:filled?wins/filled:null,brier:brier/rows.length,logLoss:logloss/rows.length,feesUsd:fees/100,afterFeesUsd:net/100,operatingCostUsd:overhead,afterOverheadUsd:net/100-overhead,settledDrawdownUsd:dd/100,longestLosingStreak:maxStreak,roiAfterFees:spent?net/spent:null};
 }
-function evaluate(k,s,monthly,batch=false){
+function evaluate(k,s,monthly,batch=false,shard=-1){
  if(k.source!==K||s.source!==S||!Array.isArray(k.records)||!Array.isArray(s.candles)||!Number.isFinite(monthly)||monthly<0)throw Error("invalid provenance or expenses");
  const start=stamp(k.requestedStart),end=stamp(k.requestedEnd),expected=(end-start)/900;
  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start%900||end%900||expected<=0||expected>2976)throw Error("bad range");
@@ -71,7 +71,7 @@ function evaluate(k,s,monthly,batch=false){
  if(train.length<100||hold.length<100||quality.trainCoverage<.95||quality.holdoutCoverage<.95)return {quality,blocker:"insufficient matched chronological coverage",profitabilityVerified:false};
  if(batch){
  const overhead=monthly*12*(end-boundary)/86400/365.2425, candidates=[];
- for(const withSpot of [false,true])for(const penalty of [.001,.003,.01,.03,.05,.1,.2,.4,.8,1.6]){
+ for(const withSpot of [false,true].filter(v=>shard<0||Number(v)===shard))for(const penalty of [.001,.003,.01,.03,.05,.1,.2,.4,.8,1.6]){
  const model=fit(train,withSpot,penalty);for(const threshold of [.01,.02,.03,.04,.05]){
  const stress=simulate(hold,model.predict,3,overhead,threshold), base=simulate(hold,model.predict,1,overhead,threshold);
  candidates.push({withSpot,penalty,threshold,base,stress,model:{w:model.w,mean:model.mean,sd:model.sd}});
@@ -109,6 +109,7 @@ function evaluateFrozen(k,s,monthly,frozen){
  const quality={expected,validKalshi:seen.size,invalidKalshi:bad,missingSpotFeatures:missing,matched:rows.length,spotCandles:m.size,coverage:rows.length/expected};
  if(rows.length<100||quality.coverage<.95)return {quality,blocker:"insufficient frozen validation coverage",profitabilityVerified:false,liveTradingAllowed:false};
  const overhead=monthly*12*(end-start)/86400/365.2425;
+ if(frozen.candidate){const c=frozen.candidate,p=restore(c.model,c.withSpot);if(!Number.isFinite(c.threshold)||c.threshold<.01||c.threshold>.05)throw Error('invalid threshold');return {quality,validationStart:iso(start),validationEnd:iso(end),candidate:c,results:Object.fromEntries([0,1,3].map(slip=>[slip,simulate(rows,p,slip,overhead,c.threshold)])),profitabilityVerified:false,liveTradingAllowed:false};}
  const results=Object.fromEntries(Object.entries(predictors).map(([name,p])=>[name,Object.fromEntries([0,1,3].map(slip=>[slip,simulate(rows,p,slip,overhead)]))]));
  // Daily paired score differences; positive means the spot model is worse.
  const days=new Map();
@@ -176,7 +177,7 @@ async function get(lo,hi){
 }
 if(mode==="test")console.log(JSON.stringify({assertionsPassed:await e.tests()}));
 else if(mode==="collect"){const k=read(a),start=Date.parse(k.requestedStart)/1000,end=Date.parse(k.requestedEnd)/1000;if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start||end-start>31*86400||end>Date.now()/1000)throw Error("invalid dates");const s=await e.collectSpot(get,start,end);write(b,s);console.log(JSON.stringify({spotCandles:s.candles.length,expected:s.expected}));}
-else if(mode==="batch"){const r=e.evaluate(read(a),read(b),Number(read("operating_costs.json").total),true);write(c,r);console.log(JSON.stringify({quality:r.quality,candidateCount:r.candidateCount,eligible:r.eligible,blocker:r.blocker}));if(r.blocker)process.exitCode=2;}
+else if(mode==="batch"){const r=e.evaluate(read(a),read(b),Number(read("operating_costs.json").total),true,d===undefined?-1:Number(d));write(c,r);console.log(JSON.stringify({quality:r.quality,candidateCount:r.candidateCount,eligible:r.eligible,blocker:r.blocker}));if(r.blocker)process.exitCode=2;}
 else if(mode==="report"){const r=e.evaluate(read(a),read(b),Number(read("operating_costs.json").total));write(c,r);console.log(JSON.stringify(r,null,2));if(r.blocker)process.exitCode=2;}
 else if(mode==="frozen"){const r=e.evaluateFrozen(read(a),read(b),Number(read("operating_costs.json").total),read(c));write(d,r);console.log(JSON.stringify(r,null,2));if(r.blocker)process.exitCode=2;}
 else throw Error("test | collect KALSHI.json SPOT.json | report KALSHI.json SPOT.json REPORT.json | frozen KALSHI.json SPOT.json MODEL.json REPORT.json");
