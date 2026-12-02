@@ -1,0 +1,146 @@
+{
+  "asOf": "2026-12-02T12:00:00Z",
+  "paperOnly": true,
+  "profitabilityVerified": false,
+  "liveLedgerSha": "ca5a57679162600d8f6d11a0d28637444be2697b",
+  "liveLedger": {
+    "observed": 5,
+    "pending": 0,
+    "settled": 0,
+    "wins": 0,
+    "winRate": null,
+    "afterFeesUsd": 0,
+    "allocatedOverheadUsd": 0.22853652025708945,
+    "afterOverheadUsd": -0.22853652025708945,
+    "updatedAt": 1796210399,
+    "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
+    "drawdownUsd": 0,
+    "regimes": {
+      "rising": {
+        "trades": 0,
+        "wins": 0,
+        "netUsd": 0
+      },
+      "falling": {
+        "trades": 0,
+        "wins": 0,
+        "netUsd": 0
+      },
+      "sideways": {
+        "trades": 0,
+        "wins": 0,
+        "netUsd": 0
+      }
+    },
+    "decisionCounts": {
+      "missed_entry_window": 4,
+      "no_signal": 5,
+      "waiting_for_entry_window": 1
+    },
+    "scans": {
+      "attempted": 108,
+      "successful": 108,
+      "failed": 0,
+      "marketErrors": 0,
+      "historyStart": 1796191097,
+      "fallbackRequests": 1,
+      "emptyActiveScans": 0
+    },
+    "fills": 0,
+    "losses": 0,
+    "feesUsd": 0,
+    "evaluatedContracts": 5,
+    "knownMissedWindows": 4,
+    "elapsedEligibleWindows": 21,
+    "unobservedOrMissedWindows": 16,
+    "failedEvaluationWindows": 0,
+    "neverEvaluatedWindows": 16,
+    "predictionScoring": {
+      "evaluated": 5,
+      "correct": 4,
+      "marketCorrect": 4,
+      "brier": 0.0744330523796034,
+      "marketBrier": 0.08461950000000001
+    }
+  },
+  "elapsedWindowsAsOf": 24,
+  "missedOrUnevaluatedAsOf": 19,
+  "estimatedOverheadAsOfUsd": 0.25318795047126225,
+  "estimatedNetAsOfUsd": -0.25318795047126225,
+  "verifiedLiveRun": 46867662028,
+  "pendingLiveRun": 46876769413,
+  "liveChange": {
+    "commit": "b178e9ed50dc6316c296fc72740cb923fd8cf499",
+    "scansPerJob": 45,
+    "scheduledEveryMinutes": 30,
+    "verified": false
+  },
+  "historicalRun": 46876828472,
+  "codeCommit": "be8fe6469f9096767885f811cfd6e31983595c3f",
+  "workflowCommit": "c0e08f95c229d44801d18e32e1e1e8f0831c27a9",
+  "syntheticAssertions": 37,
+  "aggregate": {
+    "extremity": {
+      "evaluated": 919,
+      "submitted": 0,
+      "filled": 0,
+      "wins": 0,
+      "losses": 0,
+      "feesUsd": 0,
+      "afterFeesUsd": 0,
+      "operatingCostUsd": 8.56588430973942,
+      "afterOverheadUsd": -8.56588430973942,
+      "brier": 0.19765751199020892,
+      "marketBrier": 0.19799042464635455,
+      "worstPeriodDrawdownUsd": 0,
+      "dailyImproved": 7,
+      "days": 12
+    },
+    "interaction": {
+      "evaluated": 919,
+      "submitted": 0,
+      "filled": 0,
+      "wins": 0,
+      "losses": 0,
+      "feesUsd": 0,
+      "afterFeesUsd": 0,
+      "operatingCostUsd": 8.56588430973942,
+      "afterOverheadUsd": -8.56588430973942,
+      "brier": 0.19775856692934646,
+      "marketBrier": 0.19799042464635455,
+      "worstPeriodDrawdownUsd": 0,
+      "dailyImproved": 7,
+      "days": 12
+    }
+  },
+  "holdoutExpected": 927,
+  "holdoutMissing": 8,
+  "recentArchive": {
+    "expected": 4,
+    "downloaded": 4,
+    "errors": [],
+    "range": [
+      "2026-12-02T10:45:00.000Z",
+      "2026-12-02T11:45:00.000Z"
+    ],
+    "path": "research-status/nonlinear-quote-46876828472/recent-archive/recent-kalshi.json",
+    "sha": "4da56eec42e48a3b74d74725d77352140c7c4035"
+  },
+  "historicalReports": [
+    "research-status/nonlinear-quote-46876828472/nonlinear-extremity-early-to-late-october.json",
+    "research-status/nonlinear-quote-46876828472/nonlinear-extremity-late-october-to-december.json",
+    "research-status/nonlinear-quote-46876828472/nonlinear-interaction-early-to-late-october.json",
+    "research-status/nonlinear-quote-46876828472/nonlinear-interaction-late-october-to-december.json"
+  ],
+  "githubUsage": {
+    "priorLiveRunElapsedSeconds": 896,
+    "historicalRunElapsedSeconds": 28,
+    "billedUsage": null
+  },
+  "limitations": [
+    "Actual Kalshi quote candles and settlements; no spot proxies for returns. Live model uses Coinbase spot predictors only.",
+    "Previously examined historical dates; exploratory, not independent confirmation. Frozen model unchanged.",
+    "Simulated one-contract fills with assumed rounded fees, one- and three-cent stress slippage, no guaranteed liquidity. No real orders.",
+    "Live scheduling gaps still unresolved; 45-scan change not yet validated. Longer jobs could increase billed minutes."
+  ]
+}
