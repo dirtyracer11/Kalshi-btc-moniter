@@ -18,9 +18,10 @@ for(const [ticker,o] of Object.entries(ledger.observations)){
  if(['settled','finalized'].includes(m.status)&&['yes','no'].includes(m.result)&&m.is_provisional!==true){o.state='settled';o.win=m.result===o.side;o.netCents=(o.win?100:0)-o.costCents-o.feeCents;o.settledAt=now();}
 }
 const {markets}=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});
+ledger.lastScan={at:now(),openMarkets:markets.length,markets:markets.filter(m=>m.ticker?.startsWith('KXBTC15M-')).map(m=>({ticker:m.ticker,close:m.close_time,status:m.status,yesAsk:m.yes_ask_dollars??m.yes_ask,noAsk:m.no_ask_dollars??m.no_ask}))};
 for(const m of markets){
  const close=Date.parse(m.close_time)/1000,signal=close-600;
- if(!m.ticker?.startsWith('KXBTC15M-')||ledger.observations[m.ticker]||now()<signal||now()>signal+90)continue;
+ if(!m.ticker?.startsWith('KXBTC15M-')||ledger.observations[m.ticker]||now()<signal||now()>signal+240)continue;
  const {candlesticks:cs}=await kal('/series/KXBTC15M/markets/'+encodeURIComponent(m.ticker)+'/candlesticks',{start_ts:close-780,end_ts:signal,period_interval:1});
  const q=t=>{const c=cs.filter(v=>v.end_period_ts===t);if(c.length!==1)throw Error('missing signal candle');return {bid:price(c[0].yes_bid,'close'),ask:price(c[0].yes_ask,'close')};};
  const prev=q(close-720),cur=q(signal),mid=(cur.bid+cur.ask)/2;
@@ -33,7 +34,7 @@ for(const m of markets){
  const p=prediction([100*(mid-(prev.bid+prev.ask)/2),100*(cur.ask-cur.bid),ret(3),ret(15),ret(60),rv,Math.log((v+1)/(base+1))],mid);
  const choices=['yes','no'].map(side=>{const limit=Math.ceil(100*(side==='yes'?cur.ask:1-cur.bid)-1e-9)+1;return {side,limit,edge:(side==='yes'?p:1-p)-(limit+fee(limit))/100};}).filter(c=>c.limit>0&&c.limit<100&&c.edge>=.03).sort((a,b)=>b.edge-a.edge);
  const o={close,signal,observedAt:now(),p,state:'no_signal'};
- if(choices.length){const c=choices[0];const {market:live}=await kal('/markets/'+encodeURIComponent(m.ticker));const ask=Math.ceil(100*price(live,c.side+'_ask')-1e-9);Object.assign(o,{side:c.side,limit:c.limit,observedAsk:ask,state:'no_fill'});if(now()<=signal+90&&['active','open'].includes(live.status)&&ask>0&&ask+1<=c.limit){Object.assign(o,{state:'pending',costCents:c.limit,feeCents:fee(c.limit),entryAt:now()});}}
+ if(choices.length){const c=choices[0];const {market:live}=await kal('/markets/'+encodeURIComponent(m.ticker));const ask=Math.ceil(100*price(live,c.side+'_ask')-1e-9);Object.assign(o,{side:c.side,limit:c.limit,observedAsk:ask,state:'no_fill'});if(now()<=signal+240&&['active','open'].includes(live.status)&&ask>0&&ask+1<=c.limit){Object.assign(o,{state:'pending',costCents:c.limit,feeCents:fee(c.limit),entryAt:now()});}}
  ledger.observations[m.ticker]=o;
 }
 const all=Object.values(ledger.observations),done=all.filter(o=>o.state==='settled'),net=done.reduce((s,o)=>s+o.netCents,0)/100,overhead=monthly*12*(now()-ledger.started)/86400/365.2425;
