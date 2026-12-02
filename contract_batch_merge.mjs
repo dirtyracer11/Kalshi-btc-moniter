@@ -1,0 +1,13 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const read=p=>JSON.parse(readFileSync(p,'utf8'));
+const [a,b]=[read('shard0.json'),read('shard1.json')];
+if(a.blocker||b.blocker||a.candidateCount!==50||b.candidateCount!==50||JSON.stringify(a.quality)!==JSON.stringify(b.quality)||a.trainThrough!==b.trainThrough||a.holdoutEnd!==b.holdoutEnd)throw Error('incomplete or mismatched shards');
+const candidates=[...a.candidates,...b.candidates];
+if(new Set(candidates.map(c=>JSON.stringify([c.withSpot,c.penalty,c.threshold]))).size!==100)throw Error('duplicate configurations');
+candidates.sort((a,b)=>b.stress.afterOverheadUsd-a.stress.afterOverheadUsd||a.stress.brier-b.stress.brier);
+const eligible=candidates.filter(c=>c.stress.filled>=30&&c.stress.afterOverheadUsd>0&&c.base.afterOverheadUsd>0);
+const original=read('contract_spot_research_2026-12-01.json');
+if(original.trainThrough!==a.trainThrough||original.holdoutEnd!==a.holdoutEnd)throw Error('archive mismatch');
+writeFileSync('batch_report.json',JSON.stringify({quality:a.quality,candidateCount:100,eligible:eligible.length,candidates,profitabilityVerified:false,liveTradingAllowed:false},null,2));
+if(eligible.length)writeFileSync('batch_winner.json',JSON.stringify({...original,candidate:eligible[0]},null,2));
+console.log(JSON.stringify({candidateCount:100,eligible:eligible.length}));
