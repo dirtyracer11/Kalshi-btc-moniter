@@ -215,6 +215,197 @@
     "caveat": "Live observed quotes must remain frozen; archived candles can differ and are not a replacement."
   },
   "frozenValidationBlob": "9648a77390792f4f4f4f0878d3eb884d9920c3e1",
-  "pendingWorkflow": 46935333551,
-  "actualGitHubBilledUsage": null
+  "pendingWorkflow": null,
+  "actualGitHubBilledUsage": null,
+  "latestWorkflow": {
+    "id": 46935333551,
+    "status": "completed",
+    "conclusion": "success",
+    "created": "2026-12-02T18:00:41Z",
+    "updated": "2026-12-02T18:01:17Z",
+    "jobs": [
+      {
+        "id": 143655326785,
+        "name": "recent",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143655326920,
+        "name": "hierarchical (variance-aware)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143655326928,
+        "name": "hierarchical (symmetry)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143655379549,
+        "name": "preserve",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "path": "research-status/symmetry-variance-46935333551/symmetry-variance-symmetry.json",
+      "blob": "3b603069941be586fe8c2c0395bd13ebc59b50dd",
+      "kind": "symmetry",
+      "evaluated": 672,
+      "missing": 0,
+      "results": {
+        "1": {
+          "evaluated": 672,
+          "submitted": 37,
+          "filled": 19,
+          "wins": 11,
+          "losses": 8,
+          "feesUsd": 0.38,
+          "afterFeesUsd": -1.92,
+          "operatingCostUsd": 6.2095730918499354,
+          "afterOverheadUsd": -8.129573091849934,
+          "drawdownUsd": 2.94,
+          "brier": 0.2037532109856051,
+          "marketBrier": 0.2034776075148806
+        },
+        "3": {
+          "evaluated": 672,
+          "submitted": 37,
+          "filled": 17,
+          "wins": 10,
+          "losses": 7,
+          "feesUsd": 0.34,
+          "afterFeesUsd": -1.55,
+          "operatingCostUsd": 6.2095730918499354,
+          "afterOverheadUsd": -7.759573091849935,
+          "drawdownUsd": 2.57,
+          "brier": 0.2037532109856051,
+          "marketBrier": 0.2034776075148806
+        }
+      }
+    },
+    {
+      "path": "research-status/symmetry-variance-46935333551/symmetry-variance-variance-aware.json",
+      "blob": "e611d6ae12c87458716249ed20b38613d7b3f20e",
+      "kind": "variance-aware",
+      "evaluated": 672,
+      "missing": 0,
+      "results": {
+        "1": {
+          "evaluated": 672,
+          "submitted": 4,
+          "filled": 3,
+          "wins": 3,
+          "losses": 0,
+          "feesUsd": 0.06,
+          "afterFeesUsd": 1.01,
+          "operatingCostUsd": 6.2095730918499354,
+          "afterOverheadUsd": -5.199573091849936,
+          "drawdownUsd": 0,
+          "brier": 0.20335139892433796,
+          "marketBrier": 0.2034776075148806
+        },
+        "3": {
+          "evaluated": 672,
+          "submitted": 4,
+          "filled": 2,
+          "wins": 2,
+          "losses": 0,
+          "feesUsd": 0.04,
+          "afterFeesUsd": 0.72,
+          "operatingCostUsd": 6.2095730918499354,
+          "afterOverheadUsd": -5.489573091849936,
+          "drawdownUsd": 0,
+          "brier": 0.20335139892433796,
+          "marketBrier": 0.2034776075148806
+        }
+      }
+    }
+  ],
+  "recentCollection": {
+    "path": "research-status/symmetry-variance-46935333551/recent-archive/recent-kalshi.json",
+    "blob": "418e8bebd6bf4041d30fe42d2c5d44633a89e2c2",
+    "downloaded": 4,
+    "expected": 4,
+    "errors": [],
+    "tickers": [
+      "KXBTC15M-26DEC021200-00",
+      "KXBTC15M-26DEC021215-15",
+      "KXBTC15M-26DEC021230-30",
+      "KXBTC15M-26DEC021245-45"
+    ]
+  },
+  "frozenUnchanged": true,
+  "liveWorkflow": {
+    "id": 46924391851,
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "latestLiveCheckpoint": {
+    "sha": "8d9a515c49665510e1405f5c359c4963c9c6155b",
+    "asOf": "2026-12-02T17:57:31.000Z",
+    "summary": {
+      "observed": 25,
+      "pending": 0,
+      "settled": 0,
+      "wins": 0,
+      "winRate": null,
+      "afterFeesUsd": 0,
+      "allocatedOverheadUsd": 0.4734286124971765,
+      "afterOverheadUsd": -0.4734286124971765,
+      "updatedAt": 1796234251,
+      "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
+      "drawdownUsd": 0,
+      "regimes": {
+        "rising": {
+          "trades": 0,
+          "wins": 0,
+          "netUsd": 0
+        },
+        "falling": {
+          "trades": 0,
+          "wins": 0,
+          "netUsd": 0
+        },
+        "sideways": {
+          "trades": 0,
+          "wins": 0,
+          "netUsd": 0
+        }
+      },
+      "decisionCounts": {
+        "missed_entry_window": 8,
+        "no_signal": 25
+      },
+      "scans": {
+        "attempted": 1441,
+        "successful": 1441,
+        "failed": 0,
+        "marketErrors": 0,
+        "historyStart": 1796191097,
+        "fallbackRequests": 28,
+        "emptyActiveScans": 0
+      },
+      "fills": 0,
+      "losses": 0,
+      "feesUsd": 0,
+      "evaluatedContracts": 25,
+      "knownMissedWindows": 8,
+      "elapsedEligibleWindows": 48,
+      "unobservedOrMissedWindows": 23,
+      "failedEvaluationWindows": 0,
+      "neverEvaluatedWindows": 23,
+      "predictionScoring": {
+        "evaluated": 24,
+        "correct": 16,
+        "marketCorrect": 16,
+        "brier": 0.19159611188313838,
+        "marketBrier": 0.19098248958333333
+      }
+    }
+  }
 }
