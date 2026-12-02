@@ -1,0 +1,41 @@
+name: Frozen paper-only spot validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/contract-frozen-validation.yml
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: contract-frozen-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline regression tests
+        run: node contract_spot_features.mjs test
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46768062755
+          name: dated-contract-research
+      - name: Collect independent spot predictors for later period
+        run: node contract_spot_features.mjs collect dated_contracts.json later_spot.json
+      - name: Evaluate frozen coefficients without retraining
+        run: node contract_spot_features.mjs frozen dated_contracts.json later_spot.json contract_spot_research_2026-12-01.json frozen_report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frozen-spot-validation
+          path: |
+            later_spot.json
+            frozen_report.json
+          if-no-files-found: warn
+          retention-days: 14
