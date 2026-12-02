@@ -568,19 +568,39 @@
       "reason": "edge_below_threshold",
       "predictionOutcome": "no",
       "predictionSettledAt": 1796238005
+    },
+    "KXBTC15M-26DEC021415-15": {
+      "close": 1796238900,
+      "signal": 1796238300,
+      "observedAt": 1796238306,
+      "p": 0.8481620561974857,
+      "marketProbability": 0.845,
+      "quoteEvidence": {
+        "source": "Kalshi public one-minute quote candles",
+        "signalEnd": 1796238300,
+        "signalYesBid": 0.84,
+        "signalYesAsk": 0.85,
+        "previousEnd": 1796238180,
+        "previousYesBid": 0.82,
+        "previousYesAsk": 0.83,
+        "spotSource": "Coinbase BTC-USD candles (predictors only)"
+      },
+      "regime": "sideways",
+      "state": "no_signal",
+      "reason": "edge_below_threshold"
     }
   },
   "paperOnly": true,
   "summary": {
-    "observed": 29,
+    "observed": 30,
     "pending": 0,
     "settled": 0,
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 0.5126901989773917,
-    "afterOverheadUsd": -0.5126901989773917,
-    "updatedAt": 1796238075,
+    "allocatedOverheadUsd": 0.5158730158730158,
+    "afterOverheadUsd": -0.5158730158730158,
+    "updatedAt": 1796238385,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -602,12 +622,11 @@
     },
     "decisionCounts": {
       "missed_entry_window": 8,
-      "no_signal": 29,
-      "waiting_for_entry_window": 1
+      "no_signal": 30
     },
     "scans": {
-      "attempted": 1822,
-      "successful": 1822,
+      "attempted": 1853,
+      "successful": 1853,
       "failed": 0,
       "marketErrors": 0,
       "historyStart": 1796191097,
@@ -617,7 +636,7 @@
     "fills": 0,
     "losses": 0,
     "feesUsd": 0,
-    "evaluatedContracts": 29,
+    "evaluatedContracts": 30,
     "knownMissedWindows": 8,
     "elapsedEligibleWindows": 52,
     "unobservedOrMissedWindows": 23,
@@ -632,7 +651,7 @@
     }
   },
   "lastScan": {
-    "at": 1796238075,
+    "at": 1796238385,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 1,
@@ -641,15 +660,15 @@
         "ticker": "KXBTC15M-26DEC021415-15",
         "close": "2026-12-02T19:15:00Z",
         "status": "active",
-        "yesAsk": "0.4600",
-        "noAsk": "0.5500"
+        "yesAsk": "0.8500",
+        "noAsk": "0.1600"
       }
     ]
   },
   "errors": [],
   "scanStats": {
-    "attempted": 1822,
-    "successful": 1822,
+    "attempted": 1853,
+    "successful": 1853,
     "failed": 0,
     "marketErrors": 0,
     "historyStart": 1796191097,
@@ -1014,10 +1033,12 @@
     "KXBTC15M-26DEC021415-15": {
       "close": 1796238900,
       "signal": 1796238300,
-      "state": "waiting_for_entry_window",
+      "state": "no_signal",
       "firstSeen": 1796238005,
-      "lastSeen": 1796238075,
-      "checks": 8
+      "lastSeen": 1796238385,
+      "checks": 40,
+      "reason": "edge_below_threshold",
+      "p": 0.8481620561974857
     }
   }
 }
