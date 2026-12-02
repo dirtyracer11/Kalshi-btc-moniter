@@ -1,0 +1,368 @@
+{
+  "paperOnly": true,
+  "asOf": "2026-12-02T22:57:01.000Z",
+  "ledgerSha": "f9431b37067e6df3de6c3f469fe78b48afb44af2",
+  "live": {
+    "observed": 45,
+    "pending": 0,
+    "settled": 0,
+    "wins": 0,
+    "winRate": null,
+    "afterFeesUsd": 0,
+    "allocatedOverheadUsd": 0.6579293209306146,
+    "afterOverheadUsd": -0.6579293209306146,
+    "updatedAt": 1796252221,
+    "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
+    "drawdownUsd": 0,
+    "regimes": {
+      "rising": {
+        "trades": 0,
+        "wins": 0,
+        "netUsd": 0
+      },
+      "falling": {
+        "trades": 0,
+        "wins": 0,
+        "netUsd": 0
+      },
+      "sideways": {
+        "trades": 0,
+        "wins": 0,
+        "netUsd": 0
+      }
+    },
+    "decisionCounts": {
+      "missed_entry_window": 8,
+      "no_signal": 45
+    },
+    "scans": {
+      "attempted": 3233,
+      "successful": 3233,
+      "failed": 0,
+      "marketErrors": 0,
+      "historyStart": 1796191097,
+      "fallbackRequests": 58,
+      "emptyActiveScans": 0
+    },
+    "fills": 0,
+    "losses": 0,
+    "feesUsd": 0,
+    "evaluatedContracts": 45,
+    "knownMissedWindows": 8,
+    "elapsedEligibleWindows": 68,
+    "unobservedOrMissedWindows": 23,
+    "failedEvaluationWindows": 0,
+    "neverEvaluatedWindows": 23,
+    "predictionScoring": {
+      "evaluated": 44,
+      "correct": 30,
+      "marketCorrect": 30,
+      "brier": 0.195090532012653,
+      "marketBrier": 0.19414600568181814
+    }
+  },
+  "delta": {
+    "scans": 353,
+    "contracts": 4,
+    "missed": 0
+  },
+  "frozenValidationSha": "9648a77390792f4f4f4f0878d3eb884d9920c3e1",
+  "frozenUnchanged": true,
+  "archiveShas": [
+    "bfe6c4fdb1c7e1208ad69ff6b1dda4446b4b4397",
+    "c1c14b9214aa08861a9d3b4bcfab090aae02e08e"
+  ],
+  "newArchive": {
+    "downloaded": 8,
+    "expected": 8,
+    "errors": [],
+    "incremental": [
+      {
+        "ticker": "KXBTC15M-26DEC021500-00",
+        "settlement": "yes",
+        "matched": true,
+        "liveRecorded": true,
+        "quoteDelta": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC021515-15",
+        "settlement": "no",
+        "matched": true,
+        "liveRecorded": true,
+        "quoteDelta": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC021530-30",
+        "settlement": "yes",
+        "matched": true,
+        "liveRecorded": true,
+        "quoteDelta": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC021545-45",
+        "settlement": "no",
+        "matched": true,
+        "liveRecorded": true,
+        "quoteDelta": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC021600-00",
+        "settlement": "no",
+        "matched": true,
+        "liveRecorded": true,
+        "quoteDelta": 0.020000000000000018
+      },
+      {
+        "ticker": "KXBTC15M-26DEC021615-15",
+        "settlement": "no",
+        "matched": true,
+        "liveRecorded": true,
+        "quoteDelta": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC021630-30",
+        "settlement": "no",
+        "matched": true,
+        "liveRecorded": true,
+        "quoteDelta": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC021645-45",
+        "settlement": "no",
+        "matched": true,
+        "liveRecorded": true,
+        "quoteDelta": 0
+      }
+    ]
+  },
+  "experiments": {
+    "paperOnly": true,
+    "exploratory": true,
+    "total": 322,
+    "excluded": 1,
+    "train": 134,
+    "test": 183,
+    "results": [
+      {
+        "kind": "lag",
+        "train": 134,
+        "trainLast": "2026-11-30T23:00:00.000Z",
+        "weights": [
+          -0.020194377237887126,
+          0.16904731850731702,
+          -0.11532545505477765
+        ],
+        "means": [
+          0,
+          0,
+          0.005143656716417911
+        ],
+        "sd": [
+          1,
+          0.5,
+          0.11783081952807711
+        ],
+        "full": {
+          "market": {
+            "evaluated": 183,
+            "submitted": 0,
+            "fills": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "overheadUsd": 1.690999815191277,
+            "afterOverheadUsd": -1.690999815191277,
+            "drawdownUsd": 0,
+            "brier": 0.20685195218579253,
+            "correct": 119,
+            "logloss": 0.5931940877368609
+          },
+          "model": {
+            "evaluated": 183,
+            "submitted": 0,
+            "fills": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "overheadUsd": 1.690999815191277,
+            "afterOverheadUsd": -1.690999815191277,
+            "drawdownUsd": 0,
+            "brier": 0.208062182420041,
+            "correct": 121,
+            "logloss": 0.5956151725228225
+          },
+          "stress": {
+            "evaluated": 183,
+            "submitted": 0,
+            "fills": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "overheadUsd": 1.690999815191277,
+            "afterOverheadUsd": -1.690999815191277,
+            "drawdownUsd": 0,
+            "brier": 0.208062182420041,
+            "correct": 121,
+            "logloss": 0.5956151725228225
+          }
+        },
+        "increment": {
+          "market": {
+            "evaluated": 8,
+            "submitted": 0,
+            "fills": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "overheadUsd": 0.07392348918868971,
+            "afterOverheadUsd": -0.07392348918868971,
+            "drawdownUsd": 0,
+            "brier": 0.12024306249999997,
+            "correct": 7,
+            "logloss": 0.390664477914118
+          },
+          "model": {
+            "evaluated": 8,
+            "submitted": 0,
+            "fills": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "overheadUsd": 0.07392348918868971,
+            "afterOverheadUsd": -0.07392348918868971,
+            "drawdownUsd": 0,
+            "brier": 0.1209867480367869,
+            "correct": 7,
+            "logloss": 0.39057085489457743
+          }
+        }
+      },
+      {
+        "kind": "interest",
+        "train": 134,
+        "trainLast": "2026-11-30T23:00:00.000Z",
+        "weights": [
+          -0.017952560199603514,
+          0.059649713557514465,
+          -0.04146182051231388
+        ],
+        "means": [
+          0,
+          -0.008316571615491772,
+          0.07923726379246808
+        ],
+        "sd": [
+          1,
+          0.08709985772301901,
+          3.008220408819076
+        ],
+        "full": {
+          "market": {
+            "evaluated": 183,
+            "submitted": 0,
+            "fills": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "overheadUsd": 1.690999815191277,
+            "afterOverheadUsd": -1.690999815191277,
+            "drawdownUsd": 0,
+            "brier": 0.20685195218579253,
+            "correct": 119,
+            "logloss": 0.5931940877368609
+          },
+          "model": {
+            "evaluated": 183,
+            "submitted": 0,
+            "fills": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "overheadUsd": 1.690999815191277,
+            "afterOverheadUsd": -1.690999815191277,
+            "drawdownUsd": 0,
+            "brier": 0.20670807917401138,
+            "correct": 119,
+            "logloss": 0.5928346760858658
+          },
+          "stress": {
+            "evaluated": 183,
+            "submitted": 0,
+            "fills": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "overheadUsd": 1.690999815191277,
+            "afterOverheadUsd": -1.690999815191277,
+            "drawdownUsd": 0,
+            "brier": 0.20670807917401138,
+            "correct": 119,
+            "logloss": 0.5928346760858658
+          }
+        },
+        "increment": {
+          "market": {
+            "evaluated": 8,
+            "submitted": 0,
+            "fills": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "overheadUsd": 0.07392348918868971,
+            "afterOverheadUsd": -0.07392348918868971,
+            "drawdownUsd": 0,
+            "brier": 0.12024306249999997,
+            "correct": 7,
+            "logloss": 0.390664477914118
+          },
+          "model": {
+            "evaluated": 8,
+            "submitted": 0,
+            "fills": 0,
+            "wins": 0,
+            "losses": 0,
+            "feesUsd": 0,
+            "afterFeesUsd": 0,
+            "overheadUsd": 0.07392348918868971,
+            "afterOverheadUsd": -0.07392348918868971,
+            "drawdownUsd": 0,
+            "brier": 0.11981858493106592,
+            "correct": 7,
+            "logloss": 0.38906829531855197
+          }
+        }
+      }
+    ],
+    "limitations": [
+      "Shared historical archive, reused dates; not an untouched test. New 8-window slice too small.",
+      "One-contract hypothetical execution from next-minute quotes; no order-book depth; assumed fees.",
+      "Prior settlement timestamp explicitly checked; no post-signal input features."
+    ]
+  },
+  "codeCommit": "d2a775535ce2ad457f06280ebb5dc53c8931867d",
+  "execution": "Direct JS execution in this session; independent experiments on shared archive, not separate parallel runner jobs.",
+  "liveWorkflow": {
+    "id": 46982065626,
+    "status": "in_progress"
+  },
+  "previousLiveWorkflow": {
+    "id": 46960881690,
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "collectionWorkflow": {
+    "id": 46980150904,
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "actualGithubBilledUsage": null
+}
