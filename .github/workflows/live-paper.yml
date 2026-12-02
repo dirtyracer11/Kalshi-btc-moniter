@@ -1,0 +1,37 @@
+name: Live Bitcoin paper sample
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/live-paper.yml
+permissions:
+  contents: write
+concurrency:
+  group: live-paper
+  cancel-in-progress: false
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Observe public quotes and settle simulated entries
+        run: |
+          mkdir -p research-status
+          node --check live_paper.mjs
+          node live_paper.mjs
+      - name: Save paper ledger
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-status/live-paper.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update live paper ledger"
+            git pull --rebase
+            git push
+          fi
