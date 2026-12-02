@@ -1,0 +1,36 @@
+name: Research status bridge
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 * * * *'
+  workflow_run:
+    workflows: ["Batch 100 paper-only configurations", "Frozen paper-only spot validation"]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: research-status-bridge
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Publish workflow status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p research-status
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100" --jq '[.workflow_runs[] | select(.path == ".github/workflows/contract-batch.yml" or .path == ".github/workflows/contract-frozen-validation.yml") | {id,name,status,conclusion,html_url,created_at,updated_at,head_sha}]' > research-status/runs.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-status/runs.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update paper research workflow status"
+            git pull --rebase
+            git push
+          fi
