@@ -1,0 +1,57 @@
+name: Archived cross-period transfer experiments
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/archive-transfer.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: early-to-late-october
+            train: distinct-october-early
+            validation: distinct-october-late
+          - label: late-october-to-later-historical
+            train: distinct-october-late
+            validation: distinct-later-fixed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node contract_spot_features.mjs test
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821106146
+          name: ${{ matrix.train }}
+          path: training
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821106146
+          name: ${{ matrix.validation }}
+          path: validation
+      - name: Evaluate earlier fixed default coefficients on later archive
+        run: |
+          node contract_spot_features.mjs frozen validation/kalshi.json validation/spot.json training/baseline.json transfer.json
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          const a=JSON.parse(readFileSync('training/baseline.json'));
+          const b=JSON.parse(readFileSync('transfer.json'));
+          if(JSON.stringify(a.models)!==JSON.stringify(b.frozenParameters))throw Error('coefficients changed');
+          if(b.profitabilityVerified!==false||b.liveTradingAllowed!==false)throw Error('unsafe flag');
+          console.log(JSON.stringify({archiveReuse:true,exploratory:true,matched:b.quality.matched,base:b.results.quotePlusSpot[1],stress:b.results.quotePlusSpot[3]}));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-${{ matrix.label }}
+          path: transfer.json
+          retention-days: 30
