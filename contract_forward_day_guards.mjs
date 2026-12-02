@@ -84,7 +84,10 @@ function symmetryEngine(){
  for(const z of [x,y]){ok(z.results.model[3].filled<=z.results.model[1].filled);ok(z.results.model[1].afterOverheadUsd===z.results.model[1].afterFeesUsd-z.results.model[1].operatingCostUsd);ok(z.results.model[1].wins+z.results.model[1].losses===z.results.model[1].filled);}
  const rows=read(a,"interaction").rows,r=rows[0],w=fit(rows.flatMap(r=>[r,mirror(r)]),"direction");ok(Math.abs(symmetric(r,w)+symmetric(mirror(r),w)-1)<1e-10);ok(varianceAware(r,fit([],"direction"))===clamp(r.signal.mid));
  const cut=Date.parse(x.windows.at(-1).start)/1000,b={...a,records:a.records.map(r=>Date.parse(r.market.close_time)/1000>cut?{...r,market:{...r.market,result:r.market.result==="yes"?"no":"yes"}}:r)};ok(JSON.stringify(rolling([b],"day-stability").windows)===JSON.stringify(x.windows));ok(JSON.stringify(rolling([b],"median-consensus").windows)===JSON.stringify(y.windows));
- ok(dayGuard(r,{...fit([],"direction"),days:{}},"day-stability")===clamp(r.signal.mid));ok(dayGuard(r,{...fit([],"direction"),days:{}},"median-consensus")===clamp(r.signal.mid));let rejected=false;try{rolling([a,a],"day-stability")}catch{rejected=true;}ok(rejected);return n;
+ ok(dayGuard(r,{...fit([],"direction"),days:{}},"day-stability")===clamp(r.signal.mid));ok(dayGuard(r,{...fit([],"direction"),days:{}},"median-consensus")===clamp(r.signal.mid));let rejected=false;try{rolling([a,a],"day-stability")}catch{rejected=true;}ok(rejected);
+ const shift=9*86400,fa={...a,requestedStart:iso(start+shift),requestedEnd:iso(start+shift+8*86400),records:a.records.map(z=>({...z,ticker:z.ticker+"-f",market:{...z.market,ticker:z.ticker+"-f",open_time:iso(ts(z.market.open_time)+shift),close_time:iso(ts(z.market.close_time)+shift)},candles:z.candles.map(q=>({...q,end_period_ts:q.end_period_ts+shift}))}))};
+ for(const k of ["median-consensus","variance-aware"]){const v=forward(fa,x,k);ok(v.quality.matched===768);ok(v.results.model[1].wins+v.results.model[1].losses===v.results.model[1].filled);ok(v.results.model[3].filled<=v.results.model[1].filled);}
+ let overlap=false;try{forward(a,x,"median-consensus")}catch{overlap=true;}ok(overlap);return n;
  }
  return {rolling,tests,forward};
 }
