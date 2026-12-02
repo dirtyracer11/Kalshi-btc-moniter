@@ -27,7 +27,7 @@ function normalize(rec){
  return {t,ticker:m.ticker,y:Number(m.result==="yes"),prev:at(t-720),signal:at(t-600),entry:at(t-540)};
 }
 const baseX=r=>[100*(r.signal.mid-r.prev.mid),100*(r.signal.ask-r.signal.bid)];
-function fit(rows,withSpot){
+function fit(rows,withSpot,penalty=.05){
  const x=r=>withSpot?[...baseX(r),...r.spot]:baseX(r), xs=rows.map(x), n=rows.length,d=xs[0].length;
  const mean=Array.from({length:d},(_,j)=>xs.reduce((s,a)=>s+a[j],0)/n);
  const sd=mean.map((m,j)=>Math.max(.0001,Math.sqrt(xs.reduce((s,a)=>s+(a[j]-m)**2,0)/n)));
@@ -37,18 +37,18 @@ function fit(rows,withSpot){
  for(let iter=0;iter<300;iter++){
   const g=Array(d+1).fill(0);
   rows.forEach((r,i)=>{const p=sigmoid(off[i]+w.reduce((s,v,j)=>s+v*zz[i][j],0)),e=p-r.y;g.forEach((_,j)=>g[j]+=e*zz[i][j]);});
-  w.forEach((v,j)=>w[j]-=.1*(g[j]/n+.05*v));
+  w.forEach((v,j)=>w[j]-=.1*(g[j]/n+penalty*v));
  }
  return {w,mean,sd,predict:r=>clamp(sigmoid(offset(r)+w.reduce((s,v,j)=>s+v*z(r)[j],0)))};
 }
 const cents=x=>Math.ceil(x*100-1e-9), fee=p=>Math.ceil(7*p*(100-p)/10000), ask=(q,s)=>cents(s?q.ask:1-q.bid);
-function simulate(rows,predict,slip,overhead){
+function simulate(rows,predict,slip,overhead,threshold=.03){
  let submitted=0,filled=0,wins=0,net=0,fees=0,peak=0,dd=0,streak=0,maxStreak=0,brier=0,logloss=0,spent=0;
  for(const r of rows){
   const {entry,y,...known}=r;
   const p=predict(known);
   brier+=(p-y)**2;logloss-=y*Math.log(p)+(1-y)*Math.log(1-p);
-  const choices=[0,1].map(s=>{const limit=ask(known.signal,s)+1;return {s,limit,edge:(s?p:1-p)-(limit+fee(limit))/100};}).filter(a=>a.limit>0&&a.limit<100&&a.edge>=.03).sort((a,b)=>b.edge-a.edge);
+  const choices=[0,1].map(s=>{const limit=ask(known.signal,s)+1;return {s,limit,edge:(s?p:1-p)-(limit+fee(limit))/100};}).filter(a=>a.limit>0&&a.limit<100&&a.edge>=threshold).sort((a,b)=>b.edge-a.edge);
   if(!choices.length)continue;submitted++;
   const {s,limit}=choices[0];if(ask(entry,s)+slip>limit)continue;
   const f=fee(limit),win=Number(s===y),v=100*win-limit-f;
@@ -56,7 +56,7 @@ function simulate(rows,predict,slip,overhead){
  }
  return {submitted,filled,wins,fillRate:submitted?filled/submitted:null,accuracy:filled?wins/filled:null,brier:brier/rows.length,logLoss:logloss/rows.length,feesUsd:fees/100,afterFeesUsd:net/100,operatingCostUsd:overhead,afterOverheadUsd:net/100-overhead,settledDrawdownUsd:dd/100,longestLosingStreak:maxStreak,roiAfterFees:spent?net/spent:null};
 }
-function evaluate(k,s,monthly){
+function evaluate(k,s,monthly,batch=false){
  if(k.source!==K||s.source!==S||!Array.isArray(k.records)||!Array.isArray(s.candles)||!Number.isFinite(monthly)||monthly<0)throw Error("invalid provenance or expenses");
  const start=stamp(k.requestedStart),end=stamp(k.requestedEnd),expected=(end-start)/900;
  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start%900||end%900||expected<=0||expected>2976)throw Error("bad range");
@@ -69,6 +69,16 @@ function evaluate(k,s,monthly){
  const boundary=start+Math.floor(expected*.7)*900,trainEnd=boundary-3600,train=rows.filter(r=>r.t<=trainEnd),hold=rows.filter(r=>r.t>boundary);
  const quality={expected,validKalshi:seen.size,invalidKalshi:bad,missingSpotFeatures:missing,matched:rows.length,spotCandles:m.size,train:train.length,holdout:hold.length,trainCoverage:train.length/((trainEnd-start)/900),holdoutCoverage:hold.length/((end-boundary)/900)};
  if(train.length<100||hold.length<100||quality.trainCoverage<.95||quality.holdoutCoverage<.95)return {quality,blocker:"insufficient matched chronological coverage",profitabilityVerified:false};
+ if(batch){
+ const overhead=monthly*12*(end-boundary)/86400/365.2425, candidates=[];
+ for(const withSpot of [false,true])for(const penalty of [.001,.003,.01,.03,.05,.1,.2,.4,.8,1.6]){
+ const model=fit(train,withSpot,penalty);for(const threshold of [.01,.02,.03,.04,.05]){
+ const stress=simulate(hold,model.predict,3,overhead,threshold), base=simulate(hold,model.predict,1,overhead,threshold);
+ candidates.push({withSpot,penalty,threshold,base,stress,model:{w:model.w,mean:model.mean,sd:model.sd}});
+ }}
+ candidates.sort((a,b)=>b.stress.afterOverheadUsd-a.stress.afterOverheadUsd||a.stress.brier-b.stress.brier);
+ return {quality,trainThrough:iso(trainEnd),holdoutEnd:iso(end),candidateCount:candidates.length,eligible:candidates.filter(c=>c.stress.filled>=30&&c.stress.afterOverheadUsd>0).length,candidates,profitabilityVerified:false,liveTradingAllowed:false,limitations:['Exploratory selection only; require later untouched validation','Hypothetical fills and assumed fees','100 configurations share 20 fits and one matched dataset']};
+ }
  const quoteModel=fit(train,false),spotModel=fit(train,true), overhead=monthly*12*(end-boundary)/86400/365.2425;
  const predictors={market:r=>clamp(r.signal.mid),quoteOnly:quoteModel.predict,quotePlusSpot:spotModel.predict};
  return {kalshiSource:K,spotSource:S,quality,trainThrough:iso(trainEnd),holdoutStart:iso(boundary),holdoutEnd:iso(end),noTradeAfterOverheadUsd:-overhead,models:{quoteOnly:{w:quoteModel.w,mean:quoteModel.mean,sd:quoteModel.sd},quotePlusSpot:{w:spotModel.w,mean:spotModel.mean,sd:spotModel.sd}},holdout:Object.fromEntries(Object.entries(predictors).map(([k,p])=>[k,Object.fromEntries([0,1,3].map(s=>[s,simulate(hold,p,s,overhead)]))])),profitabilityVerified:false,liveTradingAllowed:false,limitations:["Exploratory reuse of examined historical dates, not fresh validation","Spot features only; settlement and prices exclusively from actual Kalshi records","Coinbase is not settlement index and historical candles do not establish real-time publication latency","Signal quote plus one cent limit, next minute quote plus slippage must fit; charge full limit; no depth/queue evidence","Assumed 7% quadratic one-contract fee, not verified historical schedule"]};
@@ -129,6 +139,7 @@ async function tests(){
  const rec=i=>{const end=t+i*900,ticker="KXBTC15M-"+i, q=(time,b,a)=>({end_period_ts:time,yes_bid:{close:b},yes_ask:{close:a}});return {ticker,market:{ticker,close_time:iso(end),open_time:iso(end-900),status:"finalized",result:i%2?"yes":"no"},candles:[q(end-720,40,42),q(end-600,49,51),q(end-540,48,50)]};};
  const records=Array.from({length:400},(_,i)=>rec(i+1)),k={source:K,requestedStart:iso(t),requestedEnd:iso(t+400*900),records},s={source:S,candles:raw};
  const a=evaluate(k,s,27);ok(a.quality.train===276&&a.quality.holdout===120,"purged holdout");ok(a.holdout.quotePlusSpot[1].brier>=0,"proper score");
+ const batch=evaluate(k,s,27,true);ok(batch.candidateCount===100&&batch.candidates.length===100&&batch.profitabilityVerified===false,"batch grid and safety");
  const b=evaluate({...k,records:records.map((r,i)=>i>=280?{...r,market:{...r.market,result:r.market.result==="yes"?"no":"yes"}}:r)},s,27);
  ok(JSON.stringify(a.models)===JSON.stringify(b.models),"holdout labels cannot train");ok(a.holdout.quotePlusSpot[1].submitted===b.holdout.quotePlusSpot[1].submitted,"holdout outcomes cannot select entries");
  ok(a.noTradeAfterOverheadUsd<0,"overhead even no trade");ok(evaluate(k,{...s,candles:raw.slice(0,200)},27).blocker,"missing spot coverage");
@@ -165,6 +176,7 @@ async function get(lo,hi){
 }
 if(mode==="test")console.log(JSON.stringify({assertionsPassed:await e.tests()}));
 else if(mode==="collect"){const k=read(a),start=Date.parse(k.requestedStart)/1000,end=Date.parse(k.requestedEnd)/1000;if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start||end-start>31*86400||end>Date.now()/1000)throw Error("invalid dates");const s=await e.collectSpot(get,start,end);write(b,s);console.log(JSON.stringify({spotCandles:s.candles.length,expected:s.expected}));}
+else if(mode==="batch"){const r=e.evaluate(read(a),read(b),Number(read("operating_costs.json").total),true);write(c,r);console.log(JSON.stringify({quality:r.quality,candidateCount:r.candidateCount,eligible:r.eligible,blocker:r.blocker}));if(r.blocker)process.exitCode=2;}
 else if(mode==="report"){const r=e.evaluate(read(a),read(b),Number(read("operating_costs.json").total));write(c,r);console.log(JSON.stringify(r,null,2));if(r.blocker)process.exitCode=2;}
 else if(mode==="frozen"){const r=e.evaluateFrozen(read(a),read(b),Number(read("operating_costs.json").total),read(c));write(d,r);console.log(JSON.stringify(r,null,2));if(r.blocker)process.exitCode=2;}
 else throw Error("test | collect KALSHI.json SPOT.json | report KALSHI.json SPOT.json REPORT.json | frozen KALSHI.json SPOT.json MODEL.json REPORT.json");
