@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import * as bankroll from './paper_bankrolls.mjs';
-import {selectMarkets,coverage} from './live_diagnostics.mjs';
+import {selectMarkets,coverage,expectedTicker,predictionCoverage} from './live_diagnostics.mjs';
 import {scorePredictions,applyPublicSettlement} from './live_prediction_outcomes.mjs';
 import {readFileSync,writeFileSync,existsSync,renameSync} from 'node:fs';
 const file='research-status/live-paper.json', read=p=>JSON.parse(readFileSync(p,'utf8'));
@@ -47,6 +47,11 @@ for(const [ticker,o] of Object.entries(ledger.observations))if(o.predictionOutco
 let markets=[],primary=[],fallback=[];
 ledger.scanStats.fallbackRequests??=0;ledger.scanStats.emptyActiveScans??=0;
 try{const response=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});if(!Array.isArray(response.markets)||response.cursor)throw Error('incomplete market list');primary=response.markets;markets=selectMarkets(primary,[],now());if(!markets.some(m=>Date.parse(m.close_time)/1000===Math.floor(now()/900)*900+900)){ledger.scanStats.fallbackRequests++;const t=now();const q=await kal('/markets',{series_ticker:'KXBTC15M',min_close_ts:t-1,max_close_ts:t+1800,limit:100});if(!Array.isArray(q.markets)||q.cursor)throw Error('incomplete close-time list');fallback=q.markets;markets=selectMarkets(primary,fallback,now());}if(!markets.length)ledger.scanStats.emptyActiveScans++;ledger.scanStats.successful++;}catch(e){ledger.scanStats.failed++;errors.push({stage:'market-list',error:String(e)});}
+// Independent direct lookup if list discovery misses the expected active window.
+const targetClose=Math.floor(now()/900)*900+900,targetTicker=expectedTicker(targetClose);
+if(now()>=targetClose-600&&!ledger.observations[targetTicker]&&!markets.some(m=>Date.parse(m.close_time)/1000===targetClose)){
+ try{const {market}=await kal('/markets/'+encodeURIComponent(targetTicker));const found=selectMarkets([market],[],now()).filter(m=>m.ticker===targetTicker&&Date.parse(m.close_time)/1000===targetClose);if(found.length)markets.push(...found);else decision(targetTicker,'direct_lookup_not_active',{close:targetClose,signal:targetClose-600});}catch(e){decision(targetTicker,'direct_lookup_error',{close:targetClose,signal:targetClose-600,error:String(e)});errors.push({ticker:targetTicker,stage:'expected-market-lookup',error:String(e)});}
+}
 ledger.lastScan={at:now(),primaryReturned:primary.length,fallbackReturned:fallback.length,openMarkets:markets.length,markets:markets.filter(m=>m.ticker?.startsWith('KXBTC15M-')).map(m=>({ticker:m.ticker,close:m.close_time,status:m.status,yesAsk:m.yes_ask_dollars??m.yes_ask,noAsk:m.no_ask_dollars??m.no_ask}))};
 for(const m of markets){
  const close=Date.parse(m.close_time)/1000,signal=close-600;
@@ -54,7 +59,7 @@ for(const m of markets){
  if(ledger.observations[m.ticker]){decision(m.ticker,ledger.observations[m.ticker].state,{close,signal});continue;}
  if(!Number.isFinite(close)){decision(m.ticker,'invalid_close');continue;}
  if(now()<signal){decision(m.ticker,'waiting_for_entry_window',{close,signal});continue;}
- if(now()>signal+240){const prior=ledger.decisions[m.ticker]?.state;if(!['data_error','missing_spot_data','evaluating'].includes(prior))decision(m.ticker,'missed_entry_window',{close,signal});continue;}
+ if(now()>=close)continue; // Prediction-only recovery remains eligible until close; fills retain original deadline.
  decision(m.ticker,'evaluating',{close,signal});
  try{const {candlesticks:cs}=await kal('/series/KXBTC15M/markets/'+encodeURIComponent(m.ticker)+'/candlesticks',{start_ts:close-780,end_ts:signal,period_interval:1});
  const q=t=>{const c=cs.filter(v=>v.end_period_ts===t);if(c.length!==1)throw Error('missing signal candle');return {bid:price(c[0].yes_bid,'close'),ask:price(c[0].yes_ask,'close')};};
@@ -71,6 +76,7 @@ for(const m of markets){
  if(now()>=close){decision(m.ticker,'data_error',{error:'prediction completed after close'});continue;}
  ledger.observations[m.ticker]=o;
  decision(m.ticker,o.state,{reason:o.reason,p:o.p});
+ if(o.observedAt>signal+240){o.reason='prediction_only_after_entry_deadline';decision(m.ticker,o.state,{reason:o.reason,p:o.p});continue;}
  try {
  if(choices.length){const c=choices[0];const {market:live}=await kal('/markets/'+encodeURIComponent(m.ticker));const ask=Math.ceil(100*price(live,c.side+'_ask')-1e-9);const book=await kal('/markets/'+encodeURIComponent(m.ticker)+'/orderbook',{depth:10});const opposite=c.side==='yes'?'no':'yes';const levels=book.orderbook_fp?.[opposite+'_dollars']??book.orderbook?.[opposite]??[];const depth=levels.reduce((sum,l)=>{const bid=Number(l[0])*(book.orderbook_fp?100:1);return sum+(Number.isFinite(bid)&&100-bid+1<=c.limit?Math.max(0,Number(l[1])||0):0);},0);o.visibleDepth=depth;o.executionEvidence={source:'Kalshi public market and orderbook',observedAt:now(),side:c.side,askCents:ask,depth,limitCents:c.limit};Object.assign(o,{side:c.side,limit:c.limit,observedAsk:ask,state:'no_fill',reason:depth<1?'insufficient_depth':ask+1>c.limit?'price_above_limit':'entry_not_available'});if(now()<=signal+240&&['active','open'].includes(live.status)&&ask>0&&ask+1<=c.limit&&depth>=1){Object.assign(o,{state:'pending',reason:'simulated_fill',costCents:c.limit,feeCents:fee(c.limit),entryAt:now()});}}
  } catch(e) { errors.push({ticker:m.ticker,stage:'execution',error:String(e)}); Object.assign(o,{state:'no_fill',reason:'execution_error'}); }
@@ -89,6 +95,7 @@ ledger.summary.scans={...ledger.scanStats};ledger.summary.fills=done.length+ledg
 // Count elapsed windows independently of market discovery, including completely unobserved windows.
 Object.assign(ledger.summary,coverage(ledger.scanStats.historyStart,scanStarted,ledger.decisions,ledger.observations));
 ledger.summary.predictionScoring=scorePredictions(ledger.observations);
+ledger.predictionCoverage=predictionCoverage(ledger.scanStats.historyStart,now(),ledger.decisions,ledger.observations);
 bank.summary=bankroll.report(bank,now(),monthly);
 bank.summary.modelPinMatches=bankModelMatches;
 if(!bankModelMatches)errors.push({stage:'bankroll-model-pin',error:'Frozen model changed; prospective entries disabled, existing settlements preserved'});
