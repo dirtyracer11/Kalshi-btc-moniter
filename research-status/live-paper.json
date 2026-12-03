@@ -1732,9 +1732,9 @@
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 1.0670547649849071,
-    "afterOverheadUsd": -1.0670547649849071,
-    "updatedAt": 1796292069,
+    "allocatedOverheadUsd": 1.0679685414484896,
+    "afterOverheadUsd": -1.0679685414484896,
+    "updatedAt": 1796292158,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -1762,16 +1762,24 @@
       "waiting_for_entry_window": 1
     },
     "scans": {
-      "attempted": 7209,
-      "successful": 7209,
+      "attempted": 7218,
+      "successful": 7218,
       "failed": 0,
-      "marketErrors": 479,
+      "marketErrors": 488,
       "historyStart": 1796191097,
       "fallbackRequests": 848,
       "emptyActiveScans": 719,
       "publicHostFallbacks": {
         "recovered": 0,
-        "unresolved": 982
+        "unresolved": 1000
+      },
+      "eventLookupFallbacks": {
+        "recovered": 0,
+        "unresolved": 9
+      },
+      "activeWindowChecks": {
+        "present": 9,
+        "absent": 0
       }
     },
     "fills": 0,
@@ -1792,7 +1800,7 @@
     }
   },
   "lastScan": {
-    "at": 1796292069,
+    "at": 1796292158,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 1,
@@ -1801,23 +1809,36 @@
         "ticker": "KXBTC15M-26DEC030515-15",
         "close": "2026-12-03T10:15:00Z",
         "status": "active",
-        "yesAsk": "0.6100",
-        "noAsk": "0.4000"
+        "yesAsk": "0.6300",
+        "noAsk": "0.3800"
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    {
+      "ticker": "KXBTC15M-26DEC030300-00",
+      "error": "Error: Market and event lookup failed: Error: Market response not eligible; Error: No eligible exact event market"
+    }
+  ],
   "scanStats": {
-    "attempted": 7209,
-    "successful": 7209,
+    "attempted": 7218,
+    "successful": 7218,
     "failed": 0,
-    "marketErrors": 479,
+    "marketErrors": 488,
     "historyStart": 1796191097,
     "fallbackRequests": 848,
     "emptyActiveScans": 719,
     "publicHostFallbacks": {
       "recovered": 0,
-      "unresolved": 982
+      "unresolved": 1000
+    },
+    "eventLookupFallbacks": {
+      "recovered": 0,
+      "unresolved": 9
+    },
+    "activeWindowChecks": {
+      "present": 9,
+      "absent": 0
     }
   },
   "decisions": {
@@ -2773,8 +2794,8 @@
       "signal": 1796292300,
       "state": "waiting_for_entry_window",
       "firstSeen": 1796292008,
-      "lastSeen": 1796292069,
-      "checks": 7
+      "lastSeen": 1796292158,
+      "checks": 16
     }
   },
   "bankrollResearch": {
@@ -6310,7 +6331,7 @@
       }
     },
     "summary": {
-      "asOf": 1796292069,
+      "asOf": 1796292158,
       "elapsedEligibleWindows": 40,
       "evaluated": 32,
       "missed": 8,
@@ -6322,7 +6343,7 @@
         "modelBrier": 0.2073285958107162,
         "marketBrier": 0.20784389516129034
       },
-      "sharedOverheadUsd": 0.36772829010862645,
+      "sharedOverheadUsd": 0.3686420665722089,
       "accounts": {
         "directional": {
           "cashCents": 1618,
@@ -6410,7 +6431,7 @@
   },
   "predictionCoverage": {
     "start": 1796191097,
-    "asOf": 1796292069,
+    "asOf": 1796292158,
     "expected": 112,
     "predicted": 81,
     "missed": 31,
