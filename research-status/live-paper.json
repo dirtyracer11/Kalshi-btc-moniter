@@ -1732,9 +1732,9 @@
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 1.0479578636111624,
-    "afterOverheadUsd": -1.0479578636111624,
-    "updatedAt": 1796290209,
+    "allocatedOverheadUsd": 1.0511406805067864,
+    "afterOverheadUsd": -1.0511406805067864,
+    "updatedAt": 1796290519,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -1758,19 +1758,19 @@
       "missed_entry_window": 8,
       "no_signal": 80,
       "no_fill": 1,
-      "direct_lookup_error": 6
+      "direct_lookup_error": 7
     },
     "scans": {
-      "attempted": 7023,
-      "successful": 7023,
+      "attempted": 7054,
+      "successful": 7054,
       "failed": 0,
-      "marketErrors": 359,
+      "marketErrors": 361,
       "historyStart": 1796191097,
-      "fallbackRequests": 669,
-      "emptyActiveScans": 540,
+      "fallbackRequests": 700,
+      "emptyActiveScans": 571,
       "publicHostFallbacks": {
         "recovered": 0,
-        "unresolved": 497
+        "unresolved": 561
       }
     },
     "fills": 0,
@@ -1791,24 +1791,30 @@
     }
   },
   "lastScan": {
-    "at": 1796290209,
+    "at": 1796290519,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 0,
     "markets": []
   },
-  "errors": [],
+  "errors": [
+    {
+      "ticker": "KXBTC15M-26DEC030445-45",
+      "stage": "expected-market-lookup",
+      "error": "Error: Both public hosts failed: Error: HTTP 404; Error: HTTP 404"
+    }
+  ],
   "scanStats": {
-    "attempted": 7023,
-    "successful": 7023,
+    "attempted": 7054,
+    "successful": 7054,
     "failed": 0,
-    "marketErrors": 359,
+    "marketErrors": 361,
     "historyStart": 1796191097,
-    "fallbackRequests": 669,
-    "emptyActiveScans": 540,
+    "fallbackRequests": 700,
+    "emptyActiveScans": 571,
     "publicHostFallbacks": {
       "recovered": 0,
-      "unresolved": 497
+      "unresolved": 561
     }
   },
   "decisions": {
@@ -2740,6 +2746,15 @@
       "firstSeen": 1796289609,
       "lastSeen": 1796290199,
       "checks": 60
+    },
+    "KXBTC15M-26DEC030445-45": {
+      "close": 1796291100,
+      "signal": 1796290500,
+      "error": "Error: Both public hosts failed: Error: HTTP 404; Error: HTTP 404",
+      "state": "direct_lookup_error",
+      "firstSeen": 1796290508,
+      "lastSeen": 1796290519,
+      "checks": 2
     }
   },
   "bankrollResearch": {
@@ -6275,7 +6290,7 @@
       }
     },
     "summary": {
-      "asOf": 1796290209,
+      "asOf": 1796290519,
       "elapsedEligibleWindows": 38,
       "evaluated": 32,
       "missed": 6,
@@ -6287,7 +6302,7 @@
         "modelBrier": 0.2073285958107162,
         "marketBrier": 0.20784389516129034
       },
-      "sharedOverheadUsd": 0.3486313887348816,
+      "sharedOverheadUsd": 0.35181420563050575,
       "accounts": {
         "directional": {
           "cashCents": 1618,
@@ -6375,7 +6390,7 @@
   },
   "predictionCoverage": {
     "start": 1796191097,
-    "asOf": 1796290209,
+    "asOf": 1796290519,
     "expected": 110,
     "predicted": 81,
     "missed": 29,
