@@ -2798,9 +2798,9 @@
     "wins": 4,
     "winRate": 0.8,
     "afterFeesUsd": 0.52,
-    "allocatedOverheadUsd": 1.4420624653483645,
-    "afterOverheadUsd": -0.9220624653483644,
-    "updatedAt": 1796328594,
+    "allocatedOverheadUsd": 1.4452452822439885,
+    "afterOverheadUsd": -0.9252452822439885,
+    "updatedAt": 1796328904,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0.56,
     "regimes": {
@@ -2825,26 +2825,27 @@
       "no_signal": 107,
       "no_fill": 9,
       "direct_lookup_error": 8,
-      "settled": 5
+      "settled": 5,
+      "waiting_for_entry_window": 1
     },
     "scans": {
-      "attempted": 10567,
-      "successful": 10567,
+      "attempted": 10598,
+      "successful": 10598,
       "failed": 0,
-      "marketErrors": 534,
+      "marketErrors": 535,
       "historyStart": 1796191097,
-      "fallbackRequests": 913,
+      "fallbackRequests": 914,
       "emptyActiveScans": 719,
       "publicHostFallbacks": {
         "recovered": 0,
-        "unresolved": 1100
+        "unresolved": 1102
       },
       "eventLookupFallbacks": {
         "recovered": 8,
-        "unresolved": 55
+        "unresolved": 56
       },
       "activeWindowChecks": {
-        "present": 3358,
+        "present": 3389,
         "absent": 0
       }
     },
@@ -2866,39 +2867,44 @@
     }
   },
   "lastScan": {
-    "at": 1796328594,
+    "at": 1796328904,
     "primaryReturned": 1,
-    "fallbackReturned": 0,
+    "fallbackReturned": 2,
     "openMarkets": 1,
     "markets": [
       {
-        "ticker": "KXBTC15M-26DEC031515-15",
-        "close": "2026-12-03T20:15:00Z",
+        "ticker": "KXBTC15M-26DEC031530-30",
+        "close": "2026-12-03T20:30:00Z",
         "status": "active",
-        "yesAsk": "0.6100",
-        "noAsk": "0.4000"
+        "yesAsk": "0.6700",
+        "noAsk": "0.3400"
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    {
+      "ticker": "KXBTC15M-26DEC031515-15",
+      "error": "Error: Market and event lookup failed: Error: Market response not eligible; Error: No eligible exact event market"
+    }
+  ],
   "scanStats": {
-    "attempted": 10567,
-    "successful": 10567,
+    "attempted": 10598,
+    "successful": 10598,
     "failed": 0,
-    "marketErrors": 534,
+    "marketErrors": 535,
     "historyStart": 1796191097,
-    "fallbackRequests": 913,
+    "fallbackRequests": 914,
     "emptyActiveScans": 719,
     "publicHostFallbacks": {
       "recovered": 0,
-      "unresolved": 1100
+      "unresolved": 1102
     },
     "eventLookupFallbacks": {
       "recovered": 8,
-      "unresolved": 55
+      "unresolved": 56
     },
     "activeWindowChecks": {
-      "present": 3358,
+      "present": 3389,
       "absent": 0
     }
   },
@@ -4028,8 +4034,8 @@
       "signal": 1796307600,
       "state": "settled",
       "firstSeen": 1796307310,
-      "lastSeen": 1796328594,
-      "checks": 1951,
+      "lastSeen": 1796328904,
+      "checks": 1982,
       "reason": "simulated_fill",
       "p": 0.22969454718023202,
       "visibleDepth": 78164.45
@@ -4059,8 +4065,8 @@
       "signal": 1796310300,
       "state": "settled",
       "firstSeen": 1796310000,
-      "lastSeen": 1796328594,
-      "checks": 1683,
+      "lastSeen": 1796328904,
+      "checks": 1714,
       "reason": "simulated_fill",
       "p": 0.3856319693514845,
       "visibleDepth": 14638.93
@@ -4121,8 +4127,8 @@
       "signal": 1796316600,
       "state": "settled",
       "firstSeen": 1796316308,
-      "lastSeen": 1796328594,
-      "checks": 1230,
+      "lastSeen": 1796328904,
+      "checks": 1261,
       "reason": "simulated_fill",
       "p": 0.22892004542295574,
       "visibleDepth": 45870.34
@@ -4152,8 +4158,8 @@
       "signal": 1796319300,
       "state": "settled",
       "firstSeen": 1796319009,
-      "lastSeen": 1796328594,
-      "checks": 960,
+      "lastSeen": 1796328904,
+      "checks": 991,
       "reason": "simulated_fill",
       "p": 0.3492827785701971,
       "visibleDepth": 6690.3099999999995
@@ -4183,8 +4189,8 @@
       "signal": 1796322000,
       "state": "settled",
       "firstSeen": 1796321709,
-      "lastSeen": 1796328594,
-      "checks": 690,
+      "lastSeen": 1796328904,
+      "checks": 721,
       "reason": "simulated_fill",
       "p": 0.14659448480494613,
       "visibleDepth": 20770.5
@@ -4258,10 +4264,18 @@
       "signal": 1796328300,
       "state": "no_signal",
       "firstSeen": 1796328005,
-      "lastSeen": 1796328594,
-      "checks": 62,
+      "lastSeen": 1796328894,
+      "checks": 92,
       "reason": "edge_below_threshold",
       "p": 0.34863817087328663
+    },
+    "KXBTC15M-26DEC031530-30": {
+      "close": 1796329800,
+      "signal": 1796329200,
+      "state": "waiting_for_entry_window",
+      "firstSeen": 1796328904,
+      "lastSeen": 1796328904,
+      "checks": 1
     }
   },
   "bankrollResearch": {
@@ -14317,7 +14331,7 @@
       }
     },
     "summary": {
-      "asOf": 1796328594,
+      "asOf": 1796328904,
       "elapsedEligibleWindows": 81,
       "evaluated": 71,
       "missed": 10,
@@ -14329,7 +14343,7 @@
         "modelBrier": 0.2120782878134779,
         "marketBrier": 0.21750736071428567
       },
-      "sharedOverheadUsd": 0.7427359904720836,
+      "sharedOverheadUsd": 0.7459188073677078,
       "accounts": {
         "directional": {
           "cashCents": 1465,
@@ -14419,9 +14433,9 @@
   },
   "predictionCoverage": {
     "start": 1796191097,
-    "asOf": 1796328594,
-    "expected": 152,
-    "predicted": 120,
+    "asOf": 1796328904,
+    "expected": 153,
+    "predicted": 121,
     "missed": 32,
     "latePredictions": 1,
     "causes": {
@@ -16099,6 +16113,17 @@
         "cause": null,
         "actualTicker": "KXBTC15M-26DEC031500-00",
         "observedAt": 1796327405,
+        "late": false,
+        "duplicates": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC031515-15",
+        "close": 1796328900,
+        "signal": 1796328300,
+        "state": "predicted",
+        "cause": null,
+        "actualTicker": "KXBTC15M-26DEC031515-15",
+        "observedAt": 1796328305,
         "late": false,
         "duplicates": 0
       }
