@@ -1732,9 +1732,9 @@
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 1.003480564282634,
-    "afterOverheadUsd": -1.003480564282634,
-    "updatedAt": 1796285877,
+    "allocatedOverheadUsd": 1.0066633811782582,
+    "afterOverheadUsd": -1.0066633811782582,
+    "updatedAt": 1796286187,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -1758,16 +1758,16 @@
       "missed_entry_window": 8,
       "no_signal": 80,
       "no_fill": 1,
-      "direct_lookup_error": 1
+      "direct_lookup_error": 2
     },
     "scans": {
-      "attempted": 6590,
-      "successful": 6590,
+      "attempted": 6621,
+      "successful": 6621,
       "failed": 0,
-      "marketErrors": 59,
+      "marketErrors": 78,
       "historyStart": 1796191097,
-      "fallbackRequests": 236,
-      "emptyActiveScans": 107
+      "fallbackRequests": 267,
+      "emptyActiveScans": 138
     },
     "fills": 0,
     "losses": 0,
@@ -1787,21 +1787,27 @@
     }
   },
   "lastScan": {
-    "at": 1796285877,
+    "at": 1796286187,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 0,
     "markets": []
   },
-  "errors": [],
+  "errors": [
+    {
+      "ticker": "KXBTC15M-26DEC030330-30",
+      "stage": "expected-market-lookup",
+      "error": "Error: HTTP 404"
+    }
+  ],
   "scanStats": {
-    "attempted": 6590,
-    "successful": 6590,
+    "attempted": 6621,
+    "successful": 6621,
     "failed": 0,
-    "marketErrors": 59,
+    "marketErrors": 78,
     "historyStart": 1796191097,
-    "fallbackRequests": 236,
-    "emptyActiveScans": 107
+    "fallbackRequests": 267,
+    "emptyActiveScans": 138
   },
   "decisions": {
     "KXBTC15M-26DEC020100-00": {
@@ -2687,6 +2693,15 @@
       "firstSeen": 1796285105,
       "lastSeen": 1796285697,
       "checks": 59
+    },
+    "KXBTC15M-26DEC030330-30": {
+      "close": 1796286600,
+      "signal": 1796286000,
+      "error": "Error: HTTP 404",
+      "state": "direct_lookup_error",
+      "firstSeen": 1796286006,
+      "lastSeen": 1796286187,
+      "checks": 19
     }
   },
   "bankrollResearch": {
@@ -6222,7 +6237,7 @@
       }
     },
     "summary": {
-      "asOf": 1796285877,
+      "asOf": 1796286187,
       "elapsedEligibleWindows": 33,
       "evaluated": 32,
       "missed": 1,
@@ -6234,7 +6249,7 @@
         "modelBrier": 0.2073285958107162,
         "marketBrier": 0.20784389516129034
       },
-      "sharedOverheadUsd": 0.3041540894063533,
+      "sharedOverheadUsd": 0.30733690630197746,
       "accounts": {
         "directional": {
           "cashCents": 1618,
@@ -6322,7 +6337,7 @@
   },
   "predictionCoverage": {
     "start": 1796191097,
-    "asOf": 1796285877,
+    "asOf": 1796286187,
     "expected": 105,
     "predicted": 81,
     "missed": 24,
