@@ -9,6 +9,7 @@ on:
       - live_paper.mjs
       - live_prediction_outcomes.mjs
       - live_diagnostics.mjs
+      - paper_bankrolls.mjs
 permissions:
   contents: write
 concurrency:
@@ -30,6 +31,7 @@ jobs:
         run: |
           mkdir -p research-status
           node --check live_paper.mjs
+          node paper_bankrolls.mjs --test
           node live_diagnostics.mjs --test
           node live_prediction_outcomes.mjs --test
           checkpoint() {

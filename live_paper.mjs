@@ -1,3 +1,4 @@
+import * as bankroll from './paper_bankrolls.mjs';
 import {selectMarkets,coverage} from './live_diagnostics.mjs';
 import {scorePredictions,applyPublicSettlement} from './live_prediction_outcomes.mjs';
 import {readFileSync,writeFileSync,existsSync,renameSync} from 'node:fs';
@@ -6,12 +7,22 @@ const now=()=>Math.floor(Date.now()/1000), clamp=p=>Math.max(.005,Math.min(.995,
 const ledger=existsSync(file)?read(file):{started:now(),observations:{},paperOnly:true};
 const model=read('contract_spot_research_2026-12-01.json').models.quotePlusSpot;
 const monthly=Number(read('operating_costs.json').total);
+ledger.bankrollResearch??=bankroll.init(now(),'9acbc6758ded8bc020579e1fc98fe6acc05c240e');
+const bank=ledger.bankrollResearch;
 async function get(base,path,params={}){
  const u=new URL(base+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));
  for(let i=0;i<3;i++){try{const r=await fetch(u,{method:'GET',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{permanent:r.status<500&&r.status!==429});return await r.json();}catch(e){if(e.permanent||i===2)throw e;await new Promise(r=>setTimeout(r,500*2**i));}}
 }
 const kal=(p,q)=>get('https://external-api.kalshi.com/trade-api/v2',p,q);
 const price=(x,key)=>{const raw=x?.[key+'_dollars']??x?.[key];if(raw==null||String(raw).trim()==='')throw Error('missing quote');const v=x[key+'_dollars']!=null?Number(raw):Number(raw)/100;if(!Number.isFinite(v)||v<0||v>1)throw Error('bad quote');return v};
+async function bankQuote(ticker){
+ const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));const quoteAt=now();
+ if(m.ticker!==ticker||!['active','open'].includes(m.status))return {status:'not_active',quoteAt};
+ const asks=Object.fromEntries(['yes','no'].map(side=>[side,Math.ceil(100*price(m,side+'_ask')-1e-9)]));
+ const book=await kal('/markets/'+encodeURIComponent(ticker)+'/orderbook',{depth:10}),bookAt=now();
+ const depth=Object.fromEntries(['yes','no'].map(side=>{const opposite=side==='yes'?'no':'yes';const levels=book.orderbook_fp?.[opposite+'_dollars']??book.orderbook?.[opposite]??[];return [side,levels.reduce((sum,l)=>{const bid=Number(l[0])*(book.orderbook_fp?100:1),size=Number(l[1]);return sum+(Number.isFinite(bid)&&Number.isFinite(size)&&100-bid<=asks[side]+1+1e-8?Math.max(0,size):0);},0)];}));
+ return {status:'ok',source:'Kalshi public market and orderbook GET',quoteAt,bookAt,asks,depth};
+}
 const fee=p=>Math.ceil(7*p*(100-p)/10000);
 function prediction(x,mid){const z=[1,...x.map((v,j)=>Math.max(-5,Math.min(5,(v-model.mean[j])/model.sd[j])))];const p=clamp(mid);return clamp(1/(1+Math.exp(-Math.log(p/(1-p))-model.w.reduce((s,v,j)=>s+v*z[j],0))));}
 const errors=[];
@@ -26,9 +37,10 @@ for(const [ticker,o] of Object.entries(ledger.observations)){
  applyPublicSettlement(o,m,now());
  }catch(e){errors.push({ticker,error:String(e)});}
 }
+for(const [ticker,o] of Object.entries(ledger.observations))if(o.predictionOutcome)bankroll.settle(bank,ticker,o.predictionOutcome,o.predictionSettledAt);
 let markets=[],primary=[],fallback=[];
 ledger.scanStats.fallbackRequests??=0;ledger.scanStats.emptyActiveScans??=0;
-try{const response=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});if(!Array.isArray(response.markets)||response.cursor)throw Error('incomplete market list');primary=response.markets;markets=selectMarkets(primary,[],now());if(!markets.length){ledger.scanStats.fallbackRequests++;const t=now();const q=await kal('/markets',{series_ticker:'KXBTC15M',min_close_ts:t-1,max_close_ts:t+1800,limit:100});if(!Array.isArray(q.markets)||q.cursor)throw Error('incomplete close-time list');fallback=q.markets;markets=selectMarkets(primary,fallback,now());}if(!markets.length)ledger.scanStats.emptyActiveScans++;ledger.scanStats.successful++;}catch(e){ledger.scanStats.failed++;errors.push({stage:'market-list',error:String(e)});}
+try{const response=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});if(!Array.isArray(response.markets)||response.cursor)throw Error('incomplete market list');primary=response.markets;markets=selectMarkets(primary,[],now());if(!markets.some(m=>Date.parse(m.close_time)/1000===Math.floor(now()/900)*900+900)){ledger.scanStats.fallbackRequests++;const t=now();const q=await kal('/markets',{series_ticker:'KXBTC15M',min_close_ts:t-1,max_close_ts:t+1800,limit:100});if(!Array.isArray(q.markets)||q.cursor)throw Error('incomplete close-time list');fallback=q.markets;markets=selectMarkets(primary,fallback,now());}if(!markets.length)ledger.scanStats.emptyActiveScans++;ledger.scanStats.successful++;}catch(e){ledger.scanStats.failed++;errors.push({stage:'market-list',error:String(e)});}
 ledger.lastScan={at:now(),primaryReturned:primary.length,fallbackReturned:fallback.length,openMarkets:markets.length,markets:markets.filter(m=>m.ticker?.startsWith('KXBTC15M-')).map(m=>({ticker:m.ticker,close:m.close_time,status:m.status,yesAsk:m.yes_ask_dollars??m.yes_ask,noAsk:m.no_ask_dollars??m.no_ask}))};
 for(const m of markets){
  const close=Date.parse(m.close_time)/1000,signal=close-600;
@@ -52,6 +64,10 @@ for(const m of markets){
  const o={close,signal,observedAt:now(),p,marketProbability:mid,quoteEvidence:{source:'Kalshi public one-minute quote candles',signalEnd:signal,signalYesBid:cur.bid,signalYesAsk:cur.ask,previousEnd:close-720,previousYesBid:prev.bid,previousYesAsk:prev.ask,spotSource:'Coinbase BTC-USD candles (predictors only)'},regime:ret(15)>2?'rising':ret(15)<-2?'falling':'sideways',state:'no_signal',reason:'edge_below_threshold'};
  if(choices.length){const c=choices[0];const {market:live}=await kal('/markets/'+encodeURIComponent(m.ticker));const ask=Math.ceil(100*price(live,c.side+'_ask')-1e-9);const book=await kal('/markets/'+encodeURIComponent(m.ticker)+'/orderbook',{depth:10});const opposite=c.side==='yes'?'no':'yes';const levels=book.orderbook_fp?.[opposite+'_dollars']??book.orderbook?.[opposite]??[];const depth=levels.reduce((sum,l)=>{const bid=Number(l[0])*(book.orderbook_fp?100:1);return sum+(Number.isFinite(bid)&&100-bid+1<=c.limit?Math.max(0,Number(l[1])||0):0);},0);o.visibleDepth=depth;o.executionEvidence={source:'Kalshi public market and orderbook',observedAt:now(),side:c.side,askCents:ask,depth,limitCents:c.limit};Object.assign(o,{side:c.side,limit:c.limit,observedAsk:ask,state:'no_fill',reason:depth<1?'insufficient_depth':ask+1>c.limit?'price_above_limit':'entry_not_available'});if(now()<=signal+240&&['active','open'].includes(live.status)&&ask>0&&ask+1<=c.limit&&depth>=1){Object.assign(o,{state:'pending',reason:'simulated_fill',costCents:c.limit,feeCents:fee(c.limit),entryAt:now()});}}
  if(now()>signal+240){decision(m.ticker,'data_error',{error:'evaluation completed after entry deadline'});continue;}
+ if(signal>=bank.startedAt&&!bank.windows[m.ticker]){
+  let q;try{q=await bankQuote(m.ticker);}catch(e){q={status:'error',error:String(e),at:now()};errors.push({ticker:m.ticker,stage:'bankroll-quote',error:String(e)});}
+  bankroll.record(bank,m.ticker,o,q);
+ }
  ledger.observations[m.ticker]=o;decision(m.ticker,o.state,{reason:o.reason,p:o.p,visibleDepth:o.visibleDepth});
  }catch(e){errors.push({ticker:m.ticker,error:String(e)});decision(m.ticker,'data_error',{error:String(e)});}
 }
@@ -62,4 +78,5 @@ ledger.summary.scans={...ledger.scanStats};ledger.summary.fills=done.length+ledg
 // Count elapsed windows independently of market discovery, including completely unobserved windows.
 Object.assign(ledger.summary,coverage(ledger.scanStats.historyStart,scanStarted,ledger.decisions,ledger.observations));
 ledger.summary.predictionScoring=scorePredictions(ledger.observations);
+bank.summary=bankroll.report(bank,now(),monthly);
 ledger.errors=errors;writeFileSync(file+'.tmp',JSON.stringify(ledger,null,2)+'\n');renameSync(file+'.tmp',file);console.log(JSON.stringify(ledger.summary));if(errors.some(e=>e.stage==='market-list'))process.exitCode=2;
