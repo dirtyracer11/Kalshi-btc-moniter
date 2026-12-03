@@ -1052,19 +1052,39 @@
       "reason": "edge_below_threshold",
       "predictionOutcome": "yes",
       "predictionSettledAt": 1796257817
+    },
+    "KXBTC15M-26DEC021945-45": {
+      "close": 1796258700,
+      "signal": 1796258100,
+      "observedAt": 1796258108,
+      "p": 0.5999283424774108,
+      "marketProbability": 0.645,
+      "quoteEvidence": {
+        "source": "Kalshi public one-minute quote candles",
+        "signalEnd": 1796258100,
+        "signalYesBid": 0.64,
+        "signalYesAsk": 0.65,
+        "previousEnd": 1796257980,
+        "previousYesBid": 0.54,
+        "previousYesAsk": 0.55,
+        "spotSource": "Coinbase BTC-USD candles (predictors only)"
+      },
+      "regime": "sideways",
+      "state": "no_signal",
+      "reason": "edge_below_threshold"
     }
   },
   "paperOnly": true,
   "summary": {
-    "observed": 51,
+    "observed": 52,
     "pending": 0,
     "settled": 0,
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 0.716215938725641,
-    "afterOverheadUsd": -0.716215938725641,
-    "updatedAt": 1796257898,
+    "allocatedOverheadUsd": 0.7193987556212653,
+    "afterOverheadUsd": -0.7193987556212653,
+    "updatedAt": 1796258208,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -1086,12 +1106,11 @@
     },
     "decisionCounts": {
       "missed_entry_window": 8,
-      "no_signal": 51,
-      "waiting_for_entry_window": 1
+      "no_signal": 52
     },
     "scans": {
-      "attempted": 3799,
-      "successful": 3799,
+      "attempted": 3830,
+      "successful": 3830,
       "failed": 0,
       "marketErrors": 0,
       "historyStart": 1796191097,
@@ -1101,7 +1120,7 @@
     "fills": 0,
     "losses": 0,
     "feesUsd": 0,
-    "evaluatedContracts": 51,
+    "evaluatedContracts": 52,
     "knownMissedWindows": 8,
     "elapsedEligibleWindows": 74,
     "unobservedOrMissedWindows": 23,
@@ -1116,7 +1135,7 @@
     }
   },
   "lastScan": {
-    "at": 1796257898,
+    "at": 1796258208,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 1,
@@ -1125,15 +1144,15 @@
         "ticker": "KXBTC15M-26DEC021945-45",
         "close": "2026-12-03T00:45:00Z",
         "status": "active",
-        "yesAsk": "0.5400",
-        "noAsk": "0.4700"
+        "yesAsk": "0.5200",
+        "noAsk": "0.4900"
       }
     ]
   },
   "errors": [],
   "scanStats": {
-    "attempted": 3799,
-    "successful": 3799,
+    "attempted": 3830,
+    "successful": 3830,
     "failed": 0,
     "marketErrors": 0,
     "historyStart": 1796191097,
@@ -1718,10 +1737,12 @@
     "KXBTC15M-26DEC021945-45": {
       "close": 1796258700,
       "signal": 1796258100,
-      "state": "waiting_for_entry_window",
+      "state": "no_signal",
       "firstSeen": 1796257807,
-      "lastSeen": 1796257898,
-      "checks": 10
+      "lastSeen": 1796258208,
+      "checks": 42,
+      "reason": "edge_below_threshold",
+      "p": 0.5999283424774108
     }
   },
   "bankrollResearch": {
@@ -1739,14 +1760,14 @@
     "assumptions": "One hypothetical immediate fill at live ask rounded up plus one cent, only if displayed opposite bid depth supports one contract at that price. No actual fill or guarantee; assumed rounded-up taker fee 7% of price times complement. Pending equity at paid principal, not marked to market. No borrowing or replenishment.",
     "accounts": {
       "directional": {
-        "cashCents": 2027,
-        "reservedCents": 0,
-        "feesCents": 2,
+        "cashCents": 1959,
+        "reservedCents": 66,
+        "feesCents": 4,
         "payoutCents": 100,
         "wins": 1,
         "losses": 0,
-        "fills": 1,
-        "equityCents": 2027,
+        "fills": 2,
+        "equityCents": 2025,
         "peakCents": 2027,
         "drawdownCents": 2
       },
@@ -1891,14 +1912,80 @@
         },
         "outcome": "yes",
         "settledAt": 1796257817
+      },
+      "KXBTC15M-26DEC021945-45": {
+        "signal": 1796258100,
+        "close": 1796258700,
+        "p": 0.5999283424774108,
+        "marketProbability": 0.645,
+        "predictionObservedAt": 1796258108,
+        "signalQuote": {
+          "source": "Kalshi public one-minute quote candles",
+          "signalEnd": 1796258100,
+          "signalYesBid": 0.64,
+          "signalYesAsk": 0.65,
+          "previousEnd": 1796257980,
+          "previousYesBid": 0.54,
+          "previousYesAsk": 0.55,
+          "spotSource": "Coinbase BTC-USD candles (predictors only)"
+        },
+        "execution": {
+          "status": "ok",
+          "source": "Kalshi public market and orderbook GET",
+          "quoteAt": 1796258108,
+          "bookAt": 1796258108,
+          "rawAsks": {
+            "yes": 0.65,
+            "no": 0.36
+          },
+          "asks": {
+            "yes": 65,
+            "no": 36
+          },
+          "depth": {
+            "yes": 44825.119999999995,
+            "no": 0
+          }
+        },
+        "entries": {
+          "directional": {
+            "side": "yes",
+            "limitCents": null,
+            "signalEdge": null,
+            "state": "pending",
+            "askCents": 65,
+            "costCents": 66,
+            "visibleDepth": 44825.119999999995,
+            "feeCents": 2,
+            "entryAt": 1796258108,
+            "quantity": 1,
+            "cashCents": 1959,
+            "reservedCents": 66,
+            "equityCents": 2025,
+            "drawdownCents": 2
+          },
+          "moderate": {
+            "side": "no",
+            "limitCents": 37,
+            "signalEdge": 0.010071657522589206,
+            "state": "no_fill",
+            "askCents": 36,
+            "costCents": 37,
+            "visibleDepth": 0,
+            "reason": "insufficient_depth"
+          },
+          "conservative": {
+            "state": "no_signal"
+          }
+        }
       }
     },
     "summary": {
-      "asOf": 1796257898,
+      "asOf": 1796258208,
       "elapsedEligibleWindows": 2,
-      "evaluated": 2,
+      "evaluated": 3,
       "missed": 0,
-      "liveQuoteWindows": 2,
+      "liveQuoteWindows": 3,
       "commonPredictionScore": {
         "settled": 2,
         "modelCorrect": 2,
@@ -1906,25 +1993,26 @@
         "modelBrier": 0.0645338249759311,
         "marketBrier": 0.05202500000000001
       },
-      "sharedOverheadUsd": 0.016889463849360357,
+      "sharedOverheadUsd": 0.020072280744984496,
       "accounts": {
         "directional": {
-          "cashCents": 2027,
-          "reservedCents": 0,
-          "feesCents": 2,
+          "cashCents": 1959,
+          "reservedCents": 66,
+          "feesCents": 4,
           "payoutCents": 100,
           "wins": 1,
           "losses": 0,
-          "fills": 1,
-          "equityCents": 2027,
+          "fills": 2,
+          "equityCents": 2025,
           "peakCents": 2027,
           "drawdownCents": 2,
-          "netPnlCents": 27,
+          "netPnlCents": 25,
           "settledFills": 1,
-          "pending": 0,
+          "pending": 1,
           "decisionCounts": {
             "insufficient_depth": 1,
-            "settled": 1
+            "settled": 1,
+            "pending": 1
           },
           "pairedFillWindowPredictionScore": {
             "settled": 1,
@@ -1949,7 +2037,8 @@
           "settledFills": 0,
           "pending": 0,
           "decisionCounts": {
-            "no_signal": 2
+            "no_signal": 2,
+            "insufficient_depth": 1
           },
           "pairedFillWindowPredictionScore": {
             "settled": 0,
@@ -1974,7 +2063,7 @@
           "settledFills": 0,
           "pending": 0,
           "decisionCounts": {
-            "no_signal": 2
+            "no_signal": 3
           },
           "pairedFillWindowPredictionScore": {
             "settled": 0,
