@@ -1,0 +1,258 @@
+{
+  "asOf": "2026-12-03T08:53:59.000Z",
+  "ledgerBlob": "7bc432d561f89f1bb2be0a54c1f3b1c43126db5b",
+  "priorLedgerBlob": "8393d128f886abb680bef880ddbef37e267dc49a",
+  "priorImmutablePredictions": 81,
+  "modelPinMatches": true,
+  "score": {
+    "settled": 80,
+    "correct": 53,
+    "market": 51
+  },
+  "scanStats": {
+    "attempted": 6806,
+    "successful": 6806,
+    "failed": 0,
+    "marketErrors": 203,
+    "historyStart": 1796191097,
+    "fallbackRequests": 452,
+    "emptyActiveScans": 323
+  },
+  "coverage": {
+    "expected": 107,
+    "predicted": 81,
+    "missed": 26,
+    "causes": {
+      "not_discovered_or_no_scan_record": 16,
+      "missed_entry_window": 7,
+      "direct_lookup_error": 3
+    },
+    "latest": [
+      {
+        "ticker": "KXBTC15M-26DEC030300-00",
+        "close": 1796284800,
+        "signal": 1796284200,
+        "state": "predicted",
+        "cause": null,
+        "actualTicker": "KXBTC15M-26DEC030300-00",
+        "observedAt": 1796284205,
+        "late": false,
+        "duplicates": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030315-15",
+        "close": 1796285700,
+        "signal": 1796285100,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030330-30",
+        "close": 1796286600,
+        "signal": 1796286000,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030345-45",
+        "close": 1796287500,
+        "signal": 1796286900,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0
+      }
+    ]
+  },
+  "accounts": {
+    "directional": {
+      "cashCents": 1618,
+      "reservedCents": 0,
+      "equityCents": 1618,
+      "feesCents": 35,
+      "payoutCents": 1200,
+      "wins": 12,
+      "losses": 9,
+      "fills": 21,
+      "drawdownCents": 462
+    },
+    "moderate": {
+      "cashCents": 1981,
+      "reservedCents": 0,
+      "equityCents": 1981,
+      "feesCents": 4,
+      "payoutCents": 100,
+      "wins": 1,
+      "losses": 1,
+      "fills": 2,
+      "drawdownCents": 76
+    },
+    "conservative": {
+      "cashCents": 2000,
+      "reservedCents": 0,
+      "equityCents": 2000,
+      "feesCents": 0,
+      "payoutCents": 0,
+      "wins": 0,
+      "losses": 0,
+      "fills": 0,
+      "drawdownCents": 0
+    }
+  },
+  "bankSummary": {
+    "asOf": 1796288039,
+    "elapsedEligibleWindows": 35,
+    "evaluated": 32,
+    "missed": 3,
+    "liveQuoteWindows": 32,
+    "commonPredictionScore": {
+      "settled": 31,
+      "modelCorrect": 19,
+      "marketCorrect": 18,
+      "modelBrier": 0.2073285958107162,
+      "marketBrier": 0.20784389516129034
+    },
+    "sharedOverheadUsd": 0.32635167046551267,
+    "accounts": {
+      "directional": {
+        "cashCents": 1618,
+        "reservedCents": 0,
+        "feesCents": 35,
+        "payoutCents": 1200,
+        "wins": 12,
+        "losses": 9,
+        "fills": 21,
+        "equityCents": 1618,
+        "peakCents": 2059,
+        "drawdownCents": 462,
+        "netPnlCents": -382,
+        "settledFills": 21,
+        "pending": 0,
+        "decisionCounts": {
+          "insufficient_depth": 11,
+          "settled": 21
+        },
+        "pairedFillWindowPredictionScore": {
+          "settled": 21,
+          "modelCorrect": 12,
+          "marketCorrect": 12,
+          "modelBrier": 0.22407190926670326,
+          "marketBrier": 0.22470051190476192
+        }
+      },
+      "moderate": {
+        "cashCents": 1981,
+        "reservedCents": 0,
+        "feesCents": 4,
+        "payoutCents": 100,
+        "wins": 1,
+        "losses": 1,
+        "fills": 2,
+        "equityCents": 1981,
+        "peakCents": 2057,
+        "drawdownCents": 76,
+        "netPnlCents": -19,
+        "settledFills": 2,
+        "pending": 0,
+        "decisionCounts": {
+          "no_signal": 25,
+          "insufficient_depth": 4,
+          "settled": 2,
+          "price_above_limit": 1
+        },
+        "pairedFillWindowPredictionScore": {
+          "settled": 2,
+          "modelCorrect": 0,
+          "marketCorrect": 0,
+          "modelBrier": 0.45568886663473673,
+          "marketBrier": 0.447125
+        }
+      },
+      "conservative": {
+        "cashCents": 2000,
+        "reservedCents": 0,
+        "feesCents": 0,
+        "payoutCents": 0,
+        "wins": 0,
+        "losses": 0,
+        "fills": 0,
+        "equityCents": 2000,
+        "peakCents": 2000,
+        "drawdownCents": 0,
+        "netPnlCents": 0,
+        "settledFills": 0,
+        "pending": 0,
+        "decisionCounts": {
+          "no_signal": 31,
+          "insufficient_depth": 1
+        },
+        "pairedFillWindowPredictionScore": {
+          "settled": 0,
+          "modelCorrect": 0,
+          "marketCorrect": 0,
+          "modelBrier": null,
+          "marketBrier": null
+        }
+      }
+    },
+    "modelPinMatches": true
+  },
+  "depthChecks": 30,
+  "legacyOverhead": 1.0256781453417934,
+  "errors": [
+    {
+      "ticker": "KXBTC15M-26DEC030400-00",
+      "stage": "expected-market-lookup",
+      "error": "Error: HTTP 404"
+    }
+  ],
+  "workflow": {
+    "runs": [
+      {
+        "id": 47071267131,
+        "status": "pending",
+        "head_sha": "7e10b15acec17e2168c9c42fcf08f636d250dfc8",
+        "conclusion": null
+      },
+      {
+        "id": 47055351018,
+        "status": "in_progress",
+        "head_sha": "448c15c6a7e13c1cd26c7f94be48ede4927949d8",
+        "conclusion": null
+      },
+      {
+        "id": 47040017690,
+        "status": "completed",
+        "head_sha": "926645f63bf07e59176503e35a19a061a96cf3b4",
+        "conclusion": "success"
+      }
+    ],
+    "completedJob": 144053304396,
+    "completedLogLines": 1055,
+    "activeJob": 144105362364,
+    "activeLogs": "404 BlobNotFound"
+  },
+  "repair": {
+    "commit": "7e10b15acec17e2168c9c42fcf08f636d250dfc8",
+    "verified": true,
+    "mockAssertions": 6,
+    "productionVerified": false
+  },
+  "issues": [],
+  "limitations": [
+    "Direct public endpoint unavailable from research session; independent settlement retrieval blocked.",
+    "Fallback tested with mocks only, production recovery not yet verified.",
+    "Billing unavailable.",
+    "No fabricated predictions or fills. Model and thresholds unchanged."
+  ]
+}
