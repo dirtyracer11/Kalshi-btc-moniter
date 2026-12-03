@@ -50,15 +50,25 @@ jobs:
             done
             return 1
           }
+          ledger_signature() {
+            node -e 'const fs=require("node:fs"),p="research-status/live-paper.json";if(!fs.existsSync(p)){console.log("missing");process.exit(0)}const l=JSON.parse(fs.readFileSync(p,"utf8")),o=Object.values(l.observations||{});console.log([o.length,o.filter(x=>x.predictionOutcome).length].join(":"))'
+          }
+          checkpoint_due() { [ "$1" != "$2" ] || [ "$3" -ge "$4" ]; }
+          saved_signature=$(ledger_signature)
           successes=0
           next_checkpoint=$((SECONDS+300))
           deadline=$((SECONDS+6900))
           while [ "$SECONDS" -lt "$deadline" ]; do
             scan_start=$SECONDS
             if node live_paper.mjs; then successes=$((successes+1)); else echo 'Scan failed; retrying next interval' >&2; fi
-            if [ "$SECONDS" -ge "$next_checkpoint" ] && [ -s research-status/live-paper.json ]; then
-              if ! checkpoint; then echo "::warning::Ledger checkpoint failed; will retry" >&2; fi
-              next_checkpoint=$((SECONDS+300))
+            current_signature=$(ledger_signature)
+            if checkpoint_due "$saved_signature" "$current_signature" "$SECONDS" "$next_checkpoint" && [ -s research-status/live-paper.json ]; then
+              if checkpoint; then
+                saved_signature=$current_signature
+                next_checkpoint=$((SECONDS+300))
+              else
+                echo "::warning::Ledger checkpoint failed; will retry next scan" >&2
+              fi
             fi
             remaining=$((10 - (SECONDS - scan_start)))
             if [ "$remaining" -gt 0 ]; then sleep "$remaining"; fi
