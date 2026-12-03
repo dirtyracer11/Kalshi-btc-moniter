@@ -1732,9 +1732,9 @@
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 1.0193843816094785,
-    "afterOverheadUsd": -1.0193843816094785,
-    "updatedAt": 1796287426,
+    "allocatedOverheadUsd": 1.0224953284461693,
+    "afterOverheadUsd": -1.0224953284461693,
+    "updatedAt": 1796287729,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -1761,13 +1761,13 @@
       "direct_lookup_error": 3
     },
     "scans": {
-      "attempted": 6745,
-      "successful": 6745,
+      "attempted": 6775,
+      "successful": 6775,
       "failed": 0,
-      "marketErrors": 172,
+      "marketErrors": 179,
       "historyStart": 1796191097,
-      "fallbackRequests": 391,
-      "emptyActiveScans": 262
+      "fallbackRequests": 421,
+      "emptyActiveScans": 292
     },
     "fills": 0,
     "losses": 0,
@@ -1787,27 +1787,21 @@
     }
   },
   "lastScan": {
-    "at": 1796287426,
+    "at": 1796287729,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 0,
     "markets": []
   },
-  "errors": [
-    {
-      "ticker": "KXBTC15M-26DEC030345-45",
-      "stage": "expected-market-lookup",
-      "error": "Error: HTTP 404"
-    }
-  ],
+  "errors": [],
   "scanStats": {
-    "attempted": 6745,
-    "successful": 6745,
+    "attempted": 6775,
+    "successful": 6775,
     "failed": 0,
-    "marketErrors": 172,
+    "marketErrors": 179,
     "historyStart": 1796191097,
-    "fallbackRequests": 391,
-    "emptyActiveScans": 262
+    "fallbackRequests": 421,
+    "emptyActiveScans": 292
   },
   "decisions": {
     "KXBTC15M-26DEC020100-00": {
@@ -2709,8 +2703,8 @@
       "error": "Error: HTTP 404",
       "state": "direct_lookup_error",
       "firstSeen": 1796286906,
-      "lastSeen": 1796287426,
-      "checks": 53
+      "lastSeen": 1796287497,
+      "checks": 60
     }
   },
   "bankrollResearch": {
@@ -6246,7 +6240,7 @@
       }
     },
     "summary": {
-      "asOf": 1796287426,
+      "asOf": 1796287729,
       "elapsedEligibleWindows": 35,
       "evaluated": 32,
       "missed": 3,
@@ -6258,7 +6252,7 @@
         "modelBrier": 0.2073285958107162,
         "marketBrier": 0.20784389516129034
       },
-      "sharedOverheadUsd": 0.32005790673319784,
+      "sharedOverheadUsd": 0.3231688535698885,
       "accounts": {
         "directional": {
           "cashCents": 1618,
@@ -6346,15 +6340,15 @@
   },
   "predictionCoverage": {
     "start": 1796191097,
-    "asOf": 1796287426,
-    "expected": 106,
+    "asOf": 1796287729,
+    "expected": 107,
     "predicted": 81,
-    "missed": 25,
+    "missed": 26,
     "latePredictions": 0,
     "causes": {
       "not_discovered_or_no_scan_record": 16,
       "missed_entry_window": 7,
-      "direct_lookup_error": 2
+      "direct_lookup_error": 3
     },
     "windows": [
       {
@@ -7516,6 +7510,17 @@
         "ticker": "KXBTC15M-26DEC030330-30",
         "close": 1796286600,
         "signal": 1796286000,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030345-45",
+        "close": 1796287500,
+        "signal": 1796286900,
         "state": "missed",
         "cause": "direct_lookup_error",
         "actualTicker": null,
