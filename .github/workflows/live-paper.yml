@@ -12,6 +12,7 @@ on:
       - paper_bankrolls.mjs
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: live-paper
   cancel-in-progress: false
@@ -77,6 +78,17 @@ jobs:
               if git push origin HEAD:main; then exit 0; fi
             done
             exit 1
+          fi
+
+      # Queue the next single-writer sampler after the final ledger save.
+      # Keep cron as fallback; never cancel an active sampler or loop on failures.
+      - name: Dispatch successor after successful ledger save
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh workflow run live-paper.yml --repo "$GITHUB_REPOSITORY" --ref main; then
+            echo '::warning::Immediate successor dispatch failed; scheduled fallback remains enabled.'
           fi
 
 # Trigger immediate market scan with diagnostic logging.
