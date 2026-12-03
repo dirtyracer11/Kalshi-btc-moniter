@@ -1225,7 +1225,9 @@
       },
       "regime": "falling",
       "state": "no_signal",
-      "reason": "edge_below_threshold"
+      "reason": "edge_below_threshold",
+      "predictionOutcome": "no",
+      "predictionSettledAt": 1796265020
     }
   },
   "paperOnly": true,
@@ -1236,9 +1238,9 @@
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 0.7871927554980596,
-    "afterOverheadUsd": -0.7871927554980596,
-    "updatedAt": 1796264811,
+    "allocatedOverheadUsd": 0.7903653052424074,
+    "afterOverheadUsd": -0.7903653052424074,
+    "updatedAt": 1796265120,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -1260,15 +1262,16 @@
     },
     "decisionCounts": {
       "missed_entry_window": 8,
-      "no_signal": 59
+      "no_signal": 59,
+      "waiting_for_entry_window": 1
     },
     "scans": {
-      "attempted": 4489,
-      "successful": 4489,
+      "attempted": 4520,
+      "successful": 4520,
       "failed": 0,
       "marketErrors": 0,
       "historyStart": 1796191097,
-      "fallbackRequests": 87,
+      "fallbackRequests": 90,
       "emptyActiveScans": 0
     },
     "fills": 0,
@@ -1281,36 +1284,36 @@
     "failedEvaluationWindows": 0,
     "neverEvaluatedWindows": 23,
     "predictionScoring": {
-      "evaluated": 58,
-      "correct": 39,
-      "marketCorrect": 38,
-      "brier": 0.20921766130077213,
-      "marketBrier": 0.20720645258620687
+      "evaluated": 59,
+      "correct": 40,
+      "marketCorrect": 39,
+      "brier": 0.20711413927687627,
+      "marketBrier": 0.2054847330508474
     }
   },
   "lastScan": {
-    "at": 1796264811,
+    "at": 1796265120,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 1,
     "markets": [
       {
-        "ticker": "KXBTC15M-26DEC022130-30",
-        "close": "2026-12-03T02:30:00Z",
+        "ticker": "KXBTC15M-26DEC022145-45",
+        "close": "2026-12-03T02:45:00Z",
         "status": "active",
-        "yesAsk": "0.0120",
-        "noAsk": "0.9890"
+        "yesAsk": "0.3100",
+        "noAsk": "0.7000"
       }
     ]
   },
   "errors": [],
   "scanStats": {
-    "attempted": 4489,
-    "successful": 4489,
+    "attempted": 4520,
+    "successful": 4520,
     "failed": 0,
     "marketErrors": 0,
     "historyStart": 1796191097,
-    "fallbackRequests": 87,
+    "fallbackRequests": 90,
     "emptyActiveScans": 0
   },
   "decisions": {
@@ -1963,10 +1966,18 @@
       "signal": 1796264400,
       "state": "no_signal",
       "firstSeen": 1796264101,
-      "lastSeen": 1796264811,
-      "checks": 72,
+      "lastSeen": 1796264990,
+      "checks": 90,
       "reason": "edge_below_threshold",
       "p": 0.2917359454899523
+    },
+    "KXBTC15M-26DEC022145-45": {
+      "close": 1796265900,
+      "signal": 1796265300,
+      "state": "waiting_for_entry_window",
+      "firstSeen": 1796265000,
+      "lastSeen": 1796265120,
+      "checks": 13
     }
   },
   "bankrollResearch": {
@@ -2640,23 +2651,25 @@
           "conservative": {
             "state": "no_signal"
           }
-        }
+        },
+        "outcome": "no",
+        "settledAt": 1796265020
       }
     },
     "summary": {
-      "asOf": 1796264811,
+      "asOf": 1796265120,
       "elapsedEligibleWindows": 10,
       "evaluated": 10,
       "missed": 0,
       "liveQuoteWindows": 10,
       "commonPredictionScore": {
-        "settled": 9,
-        "modelCorrect": 5,
-        "marketCorrect": 5,
-        "modelBrier": 0.2772122538709913,
-        "marketBrier": 0.2639138888888889
+        "settled": 10,
+        "modelCorrect": 6,
+        "marketCorrect": 6,
+        "modelBrier": 0.25800201467298384,
+        "marketBrier": 0.24808499999999997
       },
-      "sharedOverheadUsd": 0.08786628062177869,
+      "sharedOverheadUsd": 0.09103883036612662,
       "accounts": {
         "directional": {
           "cashCents": 1898,
