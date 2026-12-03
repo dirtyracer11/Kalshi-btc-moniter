@@ -13,10 +13,36 @@ const monthly=Number(read('operating_costs.json').total);
 ledger.bankrollResearch??=bankroll.init(now(),'9acbc6758ded8bc020579e1fc98fe6acc05c240e');
 const bank=ledger.bankrollResearch;
 const bankModelMatches=bank.modelSha===modelBlobSha;
-async function get(base,path,params={}){
- const u=new URL(base+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));
- for(let i=0;i<3;i++){try{const r=await fetch(u,{method:'GET',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{permanent:r.status<500&&r.status!==429});return await r.json();}catch(e){if(e.permanent||i===2)throw e;await new Promise(r=>setTimeout(r,500*2**i));}}
+// Public GET only. Kalshi fallback hosts share one persistent rate-limit cooldown.
+function makePublicGetter(fetchFn,clock,wait,cooldowns,deadline,timeoutSignal){
+ return async function get(base,path,params={}){
+  const u=new URL(base+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));
+  const key=u.hostname.endsWith('kalshi.com')?'kalshi':u.hostname;
+  const callDeadline=Math.min(deadline(),clock()+15000);
+  async function pause(ms){if(clock()+ms>=callDeadline)throw Error('request deadline before retry');if(ms>0)await wait(ms);}
+  for(let i=0;i<3;i++){
+   await pause(Math.max(0,(cooldowns[key]?.until??0)-clock()));
+   const remaining=callDeadline-clock();if(remaining<=0)throw Error('request deadline elapsed');
+   try{
+    const r=await fetchFn(u,{method:'GET',signal:timeoutSignal(Math.max(1,Math.min(8000,remaining)))});
+    if(r.status===429){
+     const streak=Math.min(10,(cooldowns[key]?.streak??0)+1),raw=r.headers.get('Retry-After');
+     const seconds=raw!==null&&raw.trim()!==''?Number(raw):NaN;
+     const retryMs=Number.isFinite(seconds)&&seconds>=0?seconds*1000:raw?Date.parse(raw)-clock():NaN;
+     cooldowns[key]={streak,until:clock()+Math.max(1000*2**(streak-1),Number.isFinite(retryMs)?retryMs:0)};
+     throw Object.assign(Error('HTTP 429'),{rateLimited:true});
+    }
+    if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{permanent:r.status<500});
+    const result=await r.json();delete cooldowns[key];
+    if(clock()>=callDeadline)throw Object.assign(Error('response after deadline'),{permanent:true});
+    return result;
+   }catch(e){if(e.permanent||i===2)throw e;if(!e.rateLimited)await pause(500*2**i);}
+  }
+ };
 }
+ledger.publicRetryCooldowns??={};
+let requestDeadline=Infinity;
+const get=makePublicGetter(fetch,Date.now,ms=>new Promise(r=>setTimeout(r,ms)),ledger.publicRetryCooldowns,()=>requestDeadline,ms=>AbortSignal.timeout(ms));
 async function publicKalshi(get,path,params={},accept=()=>true,report=()=>{}){
  const hosts=['https://external-api.kalshi.com/trade-api/v2','https://api.elections.kalshi.com/trade-api/v2'];
  let first,firstError,second,secondError;
@@ -88,6 +114,7 @@ for(const m of markets){
  if(now()<signal){decision(m.ticker,'waiting_for_entry_window',{close,signal});continue;}
  if(now()>=close)continue; // Prediction-only recovery remains eligible until close; fills retain original deadline.
  decision(m.ticker,'evaluating',{close,signal});
+ requestDeadline=close*1000;
  try{const {candlesticks:cs}=await kal('/series/KXBTC15M/markets/'+encodeURIComponent(m.ticker)+'/candlesticks',{start_ts:close-780,end_ts:signal,period_interval:1});
  const q=t=>{const c=cs.filter(v=>v.end_period_ts===t);if(c.length!==1)throw Error('missing signal candle');return {bid:price(c[0].yes_bid,'close'),ask:price(c[0].yes_ask,'close')};};
  const prev=q(close-720),cur=q(signal),mid=(cur.bid+cur.ask)/2;if(prev.bid>prev.ask||cur.bid>cur.ask)throw Error('crossed signal quote');
@@ -104,6 +131,7 @@ for(const m of markets){
  ledger.observations[m.ticker]=o;
  decision(m.ticker,o.state,{reason:o.reason,p:o.p});
  if(o.observedAt>signal+240){o.reason='prediction_only_after_entry_deadline';decision(m.ticker,o.state,{reason:o.reason,p:o.p});continue;}
+ requestDeadline=(signal+240)*1000;
  try {
  if(choices.length){const c=choices[0];const {market:live}=await kal('/markets/'+encodeURIComponent(m.ticker));const ask=Math.ceil(100*price(live,c.side+'_ask')-1e-9);const book=await kal('/markets/'+encodeURIComponent(m.ticker)+'/orderbook',{depth:10});const opposite=c.side==='yes'?'no':'yes';const levels=book.orderbook_fp?.[opposite+'_dollars']??book.orderbook?.[opposite]??[];const depth=levels.reduce((sum,l)=>{const bid=Number(l[0])*(book.orderbook_fp?100:1);return sum+(Number.isFinite(bid)&&100-bid+1<=c.limit?Math.max(0,Number(l[1])||0):0);},0);o.visibleDepth=depth;o.executionEvidence={source:'Kalshi public market and orderbook',observedAt:now(),side:c.side,askCents:ask,depth,limitCents:c.limit};Object.assign(o,{side:c.side,limit:c.limit,observedAsk:ask,state:'no_fill',reason:depth<1?'insufficient_depth':ask+1>c.limit?'price_above_limit':'entry_not_available'});if(now()<=signal+240&&['active','open'].includes(live.status)&&ask>0&&ask+1<=c.limit&&depth>=1){Object.assign(o,{state:'pending',reason:'simulated_fill',costCents:c.limit,feeCents:fee(c.limit),entryAt:now()});}}
  } catch(e) { errors.push({ticker:m.ticker,stage:'execution',error:String(e)}); Object.assign(o,{state:'no_fill',reason:'execution_error'}); }
@@ -113,7 +141,7 @@ for(const m of markets){
   bankroll.record(bank,m.ticker,o,q);
  }
  ledger.observations[m.ticker]=o;decision(m.ticker,o.state,{reason:o.reason,p:o.p,visibleDepth:o.visibleDepth});
- }catch(e){errors.push({ticker:m.ticker,error:String(e)});decision(m.ticker,'data_error',{error:String(e)});}
+ }catch(e){errors.push({ticker:m.ticker,error:String(e)});decision(m.ticker,'data_error',{error:String(e)});}finally{requestDeadline=Infinity;}
 }
 const all=Object.values(ledger.observations),done=all.filter(o=>o.state==='settled'),net=done.reduce((s,o)=>s+o.netCents,0)/100,overhead=monthly*12*(now()-ledger.started)/86400/365.2425;
 ledger.summary={observed:all.length,pending:all.filter(o=>o.state==='pending').length,settled:done.length,wins:done.filter(o=>o.win).length,winRate:done.length?done.filter(o=>o.win).length/done.length:null,afterFeesUsd:net,allocatedOverheadUsd:overhead,afterOverheadUsd:net-overhead,updatedAt:now(),limitations:'Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.'};
