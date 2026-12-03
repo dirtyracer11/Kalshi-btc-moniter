@@ -1250,19 +1250,39 @@
       "reason": "edge_below_threshold",
       "predictionOutcome": "no",
       "predictionSettledAt": 1796265911
+    },
+    "KXBTC15M-26DEC022200-00": {
+      "close": 1796266800,
+      "signal": 1796266200,
+      "observedAt": 1796266200,
+      "p": 0.6510801201691268,
+      "marketProbability": 0.675,
+      "quoteEvidence": {
+        "source": "Kalshi public one-minute quote candles",
+        "signalEnd": 1796266200,
+        "signalYesBid": 0.67,
+        "signalYesAsk": 0.68,
+        "previousEnd": 1796266080,
+        "previousYesBid": 0.51,
+        "previousYesAsk": 0.52,
+        "spotSource": "Coinbase BTC-USD candles (predictors only)"
+      },
+      "regime": "sideways",
+      "state": "no_signal",
+      "reason": "edge_below_threshold"
     }
   },
   "paperOnly": true,
   "summary": {
-    "observed": 60,
+    "observed": 61,
     "pending": 0,
     "settled": 0,
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 0.7999137559292799,
-    "afterOverheadUsd": -0.7999137559292799,
-    "updatedAt": 1796266050,
+    "allocatedOverheadUsd": 0.803096572824904,
+    "afterOverheadUsd": -0.803096572824904,
+    "updatedAt": 1796266360,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -1284,12 +1304,11 @@
     },
     "decisionCounts": {
       "missed_entry_window": 8,
-      "no_signal": 60,
-      "waiting_for_entry_window": 1
+      "no_signal": 61
     },
     "scans": {
-      "attempted": 4613,
-      "successful": 4613,
+      "attempted": 4644,
+      "successful": 4644,
       "failed": 0,
       "marketErrors": 0,
       "historyStart": 1796191097,
@@ -1299,7 +1318,7 @@
     "fills": 0,
     "losses": 0,
     "feesUsd": 0,
-    "evaluatedContracts": 60,
+    "evaluatedContracts": 61,
     "knownMissedWindows": 8,
     "elapsedEligibleWindows": 83,
     "unobservedOrMissedWindows": 23,
@@ -1314,7 +1333,7 @@
     }
   },
   "lastScan": {
-    "at": 1796266050,
+    "at": 1796266360,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 1,
@@ -1323,15 +1342,15 @@
         "ticker": "KXBTC15M-26DEC022200-00",
         "close": "2026-12-03T03:00:00Z",
         "status": "active",
-        "yesAsk": "0.5200",
-        "noAsk": "0.4900"
+        "yesAsk": "0.5300",
+        "noAsk": "0.4800"
       }
     ]
   },
   "errors": [],
   "scanStats": {
-    "attempted": 4613,
-    "successful": 4613,
+    "attempted": 4644,
+    "successful": 4644,
     "failed": 0,
     "marketErrors": 0,
     "historyStart": 1796191097,
@@ -2006,10 +2025,12 @@
     "KXBTC15M-26DEC022200-00": {
       "close": 1796266800,
       "signal": 1796266200,
-      "state": "waiting_for_entry_window",
+      "state": "no_signal",
       "firstSeen": 1796265900,
-      "lastSeen": 1796266050,
-      "checks": 16
+      "lastSeen": 1796266360,
+      "checks": 48,
+      "reason": "edge_below_threshold",
+      "p": 0.6510801201691268
     }
   },
   "bankrollResearch": {
@@ -2741,14 +2762,67 @@
         },
         "outcome": "no",
         "settledAt": 1796265911
+      },
+      "KXBTC15M-26DEC022200-00": {
+        "signal": 1796266200,
+        "close": 1796266800,
+        "p": 0.6510801201691268,
+        "marketProbability": 0.675,
+        "predictionObservedAt": 1796266200,
+        "signalQuote": {
+          "source": "Kalshi public one-minute quote candles",
+          "signalEnd": 1796266200,
+          "signalYesBid": 0.67,
+          "signalYesAsk": 0.68,
+          "previousEnd": 1796266080,
+          "previousYesBid": 0.51,
+          "previousYesAsk": 0.52,
+          "spotSource": "Coinbase BTC-USD candles (predictors only)"
+        },
+        "execution": {
+          "status": "ok",
+          "source": "Kalshi public market and orderbook GET",
+          "quoteAt": 1796266200,
+          "bookAt": 1796266200,
+          "rawAsks": {
+            "yes": 0.65,
+            "no": 0.36
+          },
+          "asks": {
+            "yes": 65,
+            "no": 36
+          },
+          "depth": {
+            "yes": 0,
+            "no": 35412.97
+          }
+        },
+        "entries": {
+          "directional": {
+            "side": "yes",
+            "limitCents": null,
+            "signalEdge": null,
+            "state": "no_fill",
+            "askCents": 65,
+            "costCents": 66,
+            "visibleDepth": 0,
+            "reason": "insufficient_depth"
+          },
+          "moderate": {
+            "state": "no_signal"
+          },
+          "conservative": {
+            "state": "no_signal"
+          }
+        }
       }
     },
     "summary": {
-      "asOf": 1796266050,
+      "asOf": 1796266360,
       "elapsedEligibleWindows": 11,
-      "evaluated": 11,
+      "evaluated": 12,
       "missed": 0,
-      "liveQuoteWindows": 11,
+      "liveQuoteWindows": 12,
       "commonPredictionScore": {
         "settled": 11,
         "modelCorrect": 7,
@@ -2756,7 +2830,7 @@
         "modelBrier": 0.2386684250452131,
         "marketBrier": 0.23098863636363634
       },
-      "sharedOverheadUsd": 0.10058728105299904,
+      "sharedOverheadUsd": 0.10377009794862317,
       "accounts": {
         "directional": {
           "cashCents": 1898,
@@ -2773,7 +2847,7 @@
           "settledFills": 7,
           "pending": 0,
           "decisionCounts": {
-            "insufficient_depth": 4,
+            "insufficient_depth": 5,
             "settled": 7
           },
           "pairedFillWindowPredictionScore": {
@@ -2799,7 +2873,7 @@
           "settledFills": 0,
           "pending": 0,
           "decisionCounts": {
-            "no_signal": 10,
+            "no_signal": 11,
             "insufficient_depth": 1
           },
           "pairedFillWindowPredictionScore": {
@@ -2825,7 +2899,7 @@
           "settledFills": 0,
           "pending": 0,
           "decisionCounts": {
-            "no_signal": 11
+            "no_signal": 12
           },
           "pairedFillWindowPredictionScore": {
             "settled": 0,
