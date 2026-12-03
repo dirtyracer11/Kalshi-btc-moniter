@@ -25,8 +25,9 @@ async function bankQuote(ticker){
  const rawAsks=Object.fromEntries(['yes','no'].map(side=>[side,price(m,side+'_ask')]));
  const asks=Object.fromEntries(['yes','no'].map(side=>[side,Math.ceil(100*rawAsks[side]-1e-9)]));
  const book=await kal('/markets/'+encodeURIComponent(ticker)+'/orderbook',{depth:10}),bookAt=now();
- const depth=Object.fromEntries(['yes','no'].map(side=>{const opposite=side==='yes'?'no':'yes';const levels=book.orderbook_fp?.[opposite+'_dollars']??book.orderbook?.[opposite]??[];return [side,levels.reduce((sum,l)=>{const bid=Number(l[0])*(book.orderbook_fp?100:1),size=Number(l[1]);return sum+(Number.isFinite(bid)&&Number.isFinite(size)&&100-bid<=asks[side]+1+1e-8?Math.max(0,size):0);},0)];}));
- return {status:'ok',source:'Kalshi public market and orderbook GET',quoteAt,bookAt,rawAsks,asks,depth};
+ const depthEvidence={requestedDepth:10,bidMultiplier:book.orderbook_fp?100:1,bids:{}};
+ const depth=Object.fromEntries(['yes','no'].map(side=>{const opposite=side==='yes'?'no':'yes';const fp=book.orderbook_fp?.[opposite+'_dollars'],legacy=book.orderbook?.[opposite];const levels=fp??legacy??[];depthEvidence.bids[opposite]={source:fp!=null?'orderbook_fp':legacy!=null?'orderbook':'absent',levels};return [side,levels.reduce((sum,l)=>{const bid=Number(l[0])*(book.orderbook_fp?100:1),size=Number(l[1]);return sum+(Number.isFinite(bid)&&Number.isFinite(size)&&100-bid<=asks[side]+1+1e-8?Math.max(0,size):0);},0)];}));
+ return {status:'ok',source:'Kalshi public market and orderbook GET',quoteAt,bookAt,rawAsks,asks,depth,depthEvidence};
 }
 const fee=p=>Math.ceil(7*p*(100-p)/10000);
 function prediction(x,mid){const z=[1,...x.map((v,j)=>Math.max(-5,Math.min(5,(v-model.mean[j])/model.sd[j])))];const p=clamp(mid);return clamp(1/(1+Math.exp(-Math.log(p/(1-p))-model.w.reduce((s,v,j)=>s+v*z[j],0))));}
