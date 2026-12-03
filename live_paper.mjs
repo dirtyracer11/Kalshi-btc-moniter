@@ -17,7 +17,17 @@ async function get(base,path,params={}){
  const u=new URL(base+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));
  for(let i=0;i<3;i++){try{const r=await fetch(u,{method:'GET',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{permanent:r.status<500&&r.status!==429});return await r.json();}catch(e){if(e.permanent||i===2)throw e;await new Promise(r=>setTimeout(r,500*2**i));}}
 }
-const kal=(p,q)=>get('https://external-api.kalshi.com/trade-api/v2',p,q);
+async function publicKalshi(get,path,params={},accept=()=>true,report=()=>{}){
+ const hosts=['https://external-api.kalshi.com/trade-api/v2','https://api.elections.kalshi.com/trade-api/v2'];
+ let first,firstError,second,secondError;
+ try{first=await get(hosts[0],path,params);if(accept(first))return first;}catch(e){firstError=e;}
+ try{second=await get(hosts[1],path,params);if(accept(second)){report('recovered');return second;}}catch(e){secondError=e;}
+ report('unresolved');
+ if(first!==undefined)return first;
+ if(second!==undefined)return second;
+ throw Error('Both public hosts failed: '+String(firstError)+'; '+String(secondError));
+}
+const kal=(p,q,accept)=>publicKalshi(get,p,q,accept,state=>{const s=ledger.scanStats;s.publicHostFallbacks??={recovered:0,unresolved:0};s.publicHostFallbacks[state]++;});
 const price=(x,key)=>{const raw=x?.[key+'_dollars']??x?.[key];if(raw==null||String(raw).trim()==='')throw Error('missing quote');const v=x[key+'_dollars']!=null?Number(raw):Number(raw)/100;if(!Number.isFinite(v)||v<0||v>1)throw Error('bad quote');return v};
 async function bankQuote(ticker){
  const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));const quoteAt=now();
@@ -39,18 +49,19 @@ ledger.decisions??={};
 function decision(ticker,state,extra={}){const old=ledger.decisions[ticker]??{};ledger.decisions[ticker]={...old,...extra,state,firstSeen:old.firstSeen??now(),lastSeen:now(),checks:(old.checks??0)+1};}
 for(const [ticker,o] of Object.entries(ledger.observations)){
  if(o.predictionOutcome||now()<o.close||!['pending','settled','no_signal','no_fill'].includes(o.state))continue;
- try{const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));
+ try{const {market:m}=await kal('/markets/'+encodeURIComponent(ticker),{},x=>x?.market?.ticker===ticker&&['settled','finalized'].includes(x.market.status)&&['yes','no'].includes(x.market.result)&&x.market.is_provisional!==true);
+ if(m?.ticker!==ticker)throw Error('Settlement ticker mismatch');
  applyPublicSettlement(o,m,now());
  }catch(e){errors.push({ticker,error:String(e)});}
 }
 for(const [ticker,o] of Object.entries(ledger.observations))if(o.predictionOutcome)bankroll.settle(bank,ticker,o.predictionOutcome,o.predictionSettledAt);
 let markets=[],primary=[],fallback=[];
 ledger.scanStats.fallbackRequests??=0;ledger.scanStats.emptyActiveScans??=0;
-try{const response=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});if(!Array.isArray(response.markets)||response.cursor)throw Error('incomplete market list');primary=response.markets;markets=selectMarkets(primary,[],now());if(!markets.some(m=>Date.parse(m.close_time)/1000===Math.floor(now()/900)*900+900)){ledger.scanStats.fallbackRequests++;const t=now();const q=await kal('/markets',{series_ticker:'KXBTC15M',min_close_ts:t-1,max_close_ts:t+1800,limit:100});if(!Array.isArray(q.markets)||q.cursor)throw Error('incomplete close-time list');fallback=q.markets;markets=selectMarkets(primary,fallback,now());}if(!markets.length)ledger.scanStats.emptyActiveScans++;ledger.scanStats.successful++;}catch(e){ledger.scanStats.failed++;errors.push({stage:'market-list',error:String(e)});}
+try{const response=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});if(!Array.isArray(response.markets)||response.cursor)throw Error('incomplete market list');primary=response.markets;markets=selectMarkets(primary,[],now());if(!markets.some(m=>Date.parse(m.close_time)/1000===Math.floor(now()/900)*900+900)){ledger.scanStats.fallbackRequests++;const t=now();const q=await kal('/markets',{series_ticker:'KXBTC15M',min_close_ts:t-1,max_close_ts:t+1800,limit:100},x=>Array.isArray(x?.markets)&&!x.cursor&&selectMarkets([],x.markets,t).some(m=>Date.parse(m.close_time)/1000===Math.floor(t/900)*900+900));if(!Array.isArray(q.markets)||q.cursor)throw Error('incomplete close-time list');fallback=q.markets;markets=selectMarkets(primary,fallback,now());}if(!markets.length)ledger.scanStats.emptyActiveScans++;ledger.scanStats.successful++;}catch(e){ledger.scanStats.failed++;errors.push({stage:'market-list',error:String(e)});}
 // Independent direct lookup if list discovery misses the expected active window.
 const targetClose=Math.floor(now()/900)*900+900,targetTicker=expectedTicker(targetClose);
 if(now()>=targetClose-600&&!ledger.observations[targetTicker]&&!markets.some(m=>Date.parse(m.close_time)/1000===targetClose)){
- try{const {market}=await kal('/markets/'+encodeURIComponent(targetTicker));const found=selectMarkets([market],[],now()).filter(m=>m.ticker===targetTicker&&Date.parse(m.close_time)/1000===targetClose);if(found.length)markets.push(...found);else decision(targetTicker,'direct_lookup_not_active',{close:targetClose,signal:targetClose-600});}catch(e){decision(targetTicker,'direct_lookup_error',{close:targetClose,signal:targetClose-600,error:String(e)});errors.push({ticker:targetTicker,stage:'expected-market-lookup',error:String(e)});}
+ try{const {market}=await kal('/markets/'+encodeURIComponent(targetTicker),{},x=>x?.market?.ticker===targetTicker&&selectMarkets([x.market],[],now()).some(m=>Date.parse(m.close_time)/1000===targetClose));const found=selectMarkets([market],[],now()).filter(m=>m.ticker===targetTicker&&Date.parse(m.close_time)/1000===targetClose);if(found.length)markets.push(...found);else decision(targetTicker,'direct_lookup_not_active',{close:targetClose,signal:targetClose-600});}catch(e){decision(targetTicker,'direct_lookup_error',{close:targetClose,signal:targetClose-600,error:String(e)});errors.push({ticker:targetTicker,stage:'expected-market-lookup',error:String(e)});}
 }
 ledger.lastScan={at:now(),primaryReturned:primary.length,fallbackReturned:fallback.length,openMarkets:markets.length,markets:markets.filter(m=>m.ticker?.startsWith('KXBTC15M-')).map(m=>({ticker:m.ticker,close:m.close_time,status:m.status,yesAsk:m.yes_ask_dollars??m.yes_ask,noAsk:m.no_ask_dollars??m.no_ask}))};
 for(const m of markets){
