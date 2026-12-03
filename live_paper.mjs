@@ -13,6 +13,12 @@ const monthly=Number(read('operating_costs.json').total);
 ledger.bankrollResearch??=bankroll.init(now(),'9acbc6758ded8bc020579e1fc98fe6acc05c240e');
 const bank=ledger.bankrollResearch;
 const bankModelMatches=bank.modelSha===modelBlobSha;
+// Independent prospective capital-size control; no replay or larger assumed fills.
+ledger.bankrollResearch500??=bankroll.init(now(),bank.modelSha,50000);
+const bank500=ledger.bankrollResearch500;
+if(bank500.startingCents!==50000||bank500.paperOnly!==true)throw Error('invalid $500 paper experiment');
+const bank500ModelMatches=bank500.modelSha===modelBlobSha;
+const experiments=[{bank,modelMatches:bankModelMatches},{bank:bank500,modelMatches:bank500ModelMatches}];
 // Public GET only. Kalshi fallback hosts share one persistent rate-limit cooldown.
 function makePublicGetter(fetchFn,clock,wait,cooldowns,deadline,timeoutSignal){
  return async function get(base,path,params={}){
@@ -95,7 +101,7 @@ for(const [ticker,o] of Object.entries(ledger.observations)){
  applyPublicSettlement(o,m,now());
  }catch(e){errors.push({ticker,error:String(e)});}
 }
-for(const [ticker,o] of Object.entries(ledger.observations))if(o.predictionOutcome)bankroll.settle(bank,ticker,o.predictionOutcome,o.predictionSettledAt);
+for(const [ticker,o] of Object.entries(ledger.observations))if(o.predictionOutcome)for(const x of experiments)bankroll.settle(x.bank,ticker,o.predictionOutcome,o.predictionSettledAt);
 let markets=[],primary=[],fallback=[];
 ledger.scanStats.fallbackRequests??=0;ledger.scanStats.emptyActiveScans??=0;
 try{const response=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});if(!Array.isArray(response.markets)||response.cursor)throw Error('incomplete market list');primary=response.markets;markets=selectMarkets(primary,[],now());if(!markets.some(m=>Date.parse(m.close_time)/1000===Math.floor(now()/900)*900+900)){ledger.scanStats.fallbackRequests++;const t=now();const q=await kal('/markets',{series_ticker:'KXBTC15M',min_close_ts:t-1,max_close_ts:t+1800,limit:100},x=>Array.isArray(x?.markets)&&!x.cursor&&selectMarkets([],x.markets,t).some(m=>Date.parse(m.close_time)/1000===Math.floor(t/900)*900+900));if(!Array.isArray(q.markets)||q.cursor)throw Error('incomplete close-time list');fallback=q.markets;markets=selectMarkets(primary,fallback,now());}if(!markets.length)ledger.scanStats.emptyActiveScans++;ledger.scanStats.successful++;}catch(e){ledger.scanStats.failed++;errors.push({stage:'market-list',error:String(e)});}
@@ -136,9 +142,10 @@ for(const m of markets){
  if(choices.length){const c=choices[0];const {market:live}=await kal('/markets/'+encodeURIComponent(m.ticker));const ask=Math.ceil(100*price(live,c.side+'_ask')-1e-9);const book=await kal('/markets/'+encodeURIComponent(m.ticker)+'/orderbook',{depth:10});const opposite=c.side==='yes'?'no':'yes';const levels=book.orderbook_fp?.[opposite+'_dollars']??book.orderbook?.[opposite]??[];const depth=levels.reduce((sum,l)=>{const bid=Number(l[0])*(book.orderbook_fp?100:1);return sum+(Number.isFinite(bid)&&100-bid+1<=c.limit?Math.max(0,Number(l[1])||0):0);},0);o.visibleDepth=depth;o.executionEvidence={source:'Kalshi public market and orderbook',observedAt:now(),side:c.side,askCents:ask,depth,limitCents:c.limit};Object.assign(o,{side:c.side,limit:c.limit,observedAsk:ask,state:'no_fill',reason:depth<1?'insufficient_depth':ask+1>c.limit?'price_above_limit':'entry_not_available'});if(now()<=signal+240&&['active','open'].includes(live.status)&&ask>0&&ask+1<=c.limit&&depth>=1){Object.assign(o,{state:'pending',reason:'simulated_fill',costCents:c.limit,feeCents:fee(c.limit),entryAt:now()});}}
  } catch(e) { errors.push({ticker:m.ticker,stage:'execution',error:String(e)}); Object.assign(o,{state:'no_fill',reason:'execution_error'}); }
  if(now()>signal+240){decision(m.ticker,o.state,{reason:'execution_deadline',p:o.p});continue;}
- if(bankModelMatches&&signal>=bank.startedAt&&!bank.windows[m.ticker]){
+ const eligibleExperiments=experiments.filter(x=>x.modelMatches&&signal>=x.bank.startedAt&&!x.bank.windows[m.ticker]);
+ if(eligibleExperiments.length){
   let q;try{q=await bankQuote(m.ticker);}catch(e){q={status:'error',error:String(e),at:now()};errors.push({ticker:m.ticker,stage:'bankroll-quote',error:String(e)});}
-  bankroll.record(bank,m.ticker,o,q);
+  for(const x of eligibleExperiments)bankroll.record(x.bank,m.ticker,o,q);
  }
  ledger.observations[m.ticker]=o;decision(m.ticker,o.state,{reason:o.reason,p:o.p,visibleDepth:o.visibleDepth});
  }catch(e){errors.push({ticker:m.ticker,error:String(e)});decision(m.ticker,'data_error',{error:String(e)});}finally{requestDeadline=Infinity;}
@@ -153,5 +160,8 @@ ledger.summary.predictionScoring=scorePredictions(ledger.observations);
 ledger.predictionCoverage=predictionCoverage(ledger.scanStats.historyStart,now(),ledger.decisions,ledger.observations);
 bank.summary=bankroll.report(bank,now(),monthly);
 bank.summary.modelPinMatches=bankModelMatches;
+bank500.summary=bankroll.report(bank500,now(),monthly);
+bank500.summary.modelPinMatches=bank500ModelMatches;
+if(!bank500ModelMatches)errors.push({stage:'bankroll-500-model-pin',error:'Frozen model changed; prospective entries disabled'});
 if(!bankModelMatches)errors.push({stage:'bankroll-model-pin',error:'Frozen model changed; prospective entries disabled, existing settlements preserved'});
 ledger.errors=errors;writeFileSync(file+'.tmp',JSON.stringify(ledger,null,2)+'\n');renameSync(file+'.tmp',file);console.log(JSON.stringify(ledger.summary));if(errors.some(e=>e.stage==='market-list'))process.exitCode=2;
