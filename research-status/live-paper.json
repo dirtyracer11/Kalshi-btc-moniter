@@ -1390,9 +1390,9 @@
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 0.8507772233516089,
-    "afterOverheadUsd": -0.8507772233516089,
-    "updatedAt": 1796271004,
+    "allocatedOverheadUsd": 0.8538779030370234,
+    "afterOverheadUsd": -0.8538779030370234,
+    "updatedAt": 1796271306,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -1414,15 +1414,16 @@
     },
     "decisionCounts": {
       "missed_entry_window": 8,
-      "no_signal": 66
+      "no_signal": 66,
+      "waiting_for_entry_window": 1
     },
     "scans": {
-      "attempted": 5108,
-      "successful": 5108,
+      "attempted": 5138,
+      "successful": 5138,
       "failed": 0,
       "marketErrors": 0,
       "historyStart": 1796191097,
-      "fallbackRequests": 102,
+      "fallbackRequests": 103,
       "emptyActiveScans": 0
     },
     "fills": 0,
@@ -1443,28 +1444,28 @@
     }
   },
   "lastScan": {
-    "at": 1796271004,
+    "at": 1796271306,
     "primaryReturned": 1,
-    "fallbackReturned": 0,
+    "fallbackReturned": 2,
     "openMarkets": 1,
     "markets": [
       {
-        "ticker": "KXBTC15M-26DEC022315-15",
-        "close": "2026-12-03T04:15:00Z",
+        "ticker": "KXBTC15M-26DEC022330-30",
+        "close": "2026-12-03T04:30:00Z",
         "status": "active",
-        "yesAsk": "0.3300",
-        "noAsk": "0.6800"
+        "yesAsk": "0.5800",
+        "noAsk": "0.4300"
       }
     ]
   },
   "errors": [],
   "scanStats": {
-    "attempted": 5108,
-    "successful": 5108,
+    "attempted": 5138,
+    "successful": 5138,
     "failed": 0,
     "marketErrors": 0,
     "historyStart": 1796191097,
-    "fallbackRequests": 102,
+    "fallbackRequests": 103,
     "emptyActiveScans": 0
   },
   "decisions": {
@@ -2187,10 +2188,18 @@
       "signal": 1796270700,
       "state": "no_signal",
       "firstSeen": 1796270404,
-      "lastSeen": 1796271004,
-      "checks": 62,
+      "lastSeen": 1796271295,
+      "checks": 91,
       "reason": "edge_below_threshold",
       "p": 0.6507415647171788
+    },
+    "KXBTC15M-26DEC022330-30": {
+      "close": 1796272200,
+      "signal": 1796271600,
+      "state": "waiting_for_entry_window",
+      "firstSeen": 1796271306,
+      "lastSeen": 1796271306,
+      "checks": 1
     }
   },
   "bankrollResearch": {
@@ -3289,7 +3298,7 @@
       }
     },
     "summary": {
-      "asOf": 1796271004,
+      "asOf": 1796271306,
       "elapsedEligibleWindows": 17,
       "evaluated": 17,
       "missed": 0,
@@ -3301,7 +3310,7 @@
         "modelBrier": 0.24720199256071854,
         "marketBrier": 0.2419125
       },
-      "sharedOverheadUsd": 0.15145074847532802,
+      "sharedOverheadUsd": 0.15455142816074252,
       "accounts": {
         "directional": {
           "cashCents": 1750,
