@@ -2641,7 +2641,9 @@
       },
       "regime": "rising",
       "state": "no_signal",
-      "reason": "edge_below_threshold"
+      "reason": "edge_below_threshold",
+      "predictionOutcome": "no",
+      "predictionSettledAt": 1796324414
     }
   },
   "paperOnly": true,
@@ -2652,9 +2654,9 @@
     "wins": 4,
     "winRate": 0.8,
     "afterFeesUsd": 0.52,
-    "allocatedOverheadUsd": 1.3975030288096264,
-    "afterOverheadUsd": -0.8775030288096264,
-    "updatedAt": 1796324254,
+    "allocatedOverheadUsd": 1.4006858457052505,
+    "afterOverheadUsd": -0.8806858457052504,
+    "updatedAt": 1796324564,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0.56,
     "regimes": {
@@ -2679,26 +2681,27 @@
       "no_signal": 105,
       "no_fill": 6,
       "direct_lookup_error": 8,
-      "settled": 5
+      "settled": 5,
+      "waiting_for_entry_window": 1
     },
     "scans": {
-      "attempted": 10133,
-      "successful": 10133,
+      "attempted": 10164,
+      "successful": 10164,
       "failed": 0,
-      "marketErrors": 529,
+      "marketErrors": 530,
       "historyStart": 1796191097,
-      "fallbackRequests": 904,
+      "fallbackRequests": 906,
       "emptyActiveScans": 719,
       "publicHostFallbacks": {
         "recovered": 0,
-        "unresolved": 1090
+        "unresolved": 1092
       },
       "eventLookupFallbacks": {
         "recovered": 8,
-        "unresolved": 50
+        "unresolved": 51
       },
       "activeWindowChecks": {
-        "present": 2924,
+        "present": 2955,
         "absent": 0
       }
     },
@@ -2712,47 +2715,47 @@
     "failedEvaluationWindows": 0,
     "neverEvaluatedWindows": 32,
     "predictionScoring": {
-      "evaluated": 115,
-      "correct": 76,
-      "marketCorrect": 72,
-      "brier": 0.20471065835294305,
-      "marketBrier": 0.20686751739130443
+      "evaluated": 116,
+      "correct": 77,
+      "marketCorrect": 73,
+      "brier": 0.2037308992551977,
+      "marketBrier": 0.20623266810344837
     }
   },
   "lastScan": {
-    "at": 1796324254,
+    "at": 1796324564,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 1,
     "markets": [
       {
-        "ticker": "KXBTC15M-26DEC031400-00",
-        "close": "2026-12-03T19:00:00Z",
+        "ticker": "KXBTC15M-26DEC031415-15",
+        "close": "2026-12-03T19:15:00Z",
         "status": "active",
-        "yesAsk": "0.0250",
-        "noAsk": "0.9760"
+        "yesAsk": "0.4800",
+        "noAsk": "0.5300"
       }
     ]
   },
   "errors": [],
   "scanStats": {
-    "attempted": 10133,
-    "successful": 10133,
+    "attempted": 10164,
+    "successful": 10164,
     "failed": 0,
-    "marketErrors": 529,
+    "marketErrors": 530,
     "historyStart": 1796191097,
-    "fallbackRequests": 904,
+    "fallbackRequests": 906,
     "emptyActiveScans": 719,
     "publicHostFallbacks": {
       "recovered": 0,
-      "unresolved": 1090
+      "unresolved": 1092
     },
     "eventLookupFallbacks": {
       "recovered": 8,
-      "unresolved": 50
+      "unresolved": 51
     },
     "activeWindowChecks": {
-      "present": 2924,
+      "present": 2955,
       "absent": 0
     }
   },
@@ -3882,8 +3885,8 @@
       "signal": 1796307600,
       "state": "settled",
       "firstSeen": 1796307310,
-      "lastSeen": 1796324254,
-      "checks": 1517,
+      "lastSeen": 1796324564,
+      "checks": 1548,
       "reason": "simulated_fill",
       "p": 0.22969454718023202,
       "visibleDepth": 78164.45
@@ -3913,8 +3916,8 @@
       "signal": 1796310300,
       "state": "settled",
       "firstSeen": 1796310000,
-      "lastSeen": 1796324254,
-      "checks": 1249,
+      "lastSeen": 1796324564,
+      "checks": 1280,
       "reason": "simulated_fill",
       "p": 0.3856319693514845,
       "visibleDepth": 14638.93
@@ -3975,8 +3978,8 @@
       "signal": 1796316600,
       "state": "settled",
       "firstSeen": 1796316308,
-      "lastSeen": 1796324254,
-      "checks": 796,
+      "lastSeen": 1796324564,
+      "checks": 827,
       "reason": "simulated_fill",
       "p": 0.22892004542295574,
       "visibleDepth": 45870.34
@@ -4006,8 +4009,8 @@
       "signal": 1796319300,
       "state": "settled",
       "firstSeen": 1796319009,
-      "lastSeen": 1796324254,
-      "checks": 526,
+      "lastSeen": 1796324564,
+      "checks": 557,
       "reason": "simulated_fill",
       "p": 0.3492827785701971,
       "visibleDepth": 6690.3099999999995
@@ -4037,8 +4040,8 @@
       "signal": 1796322000,
       "state": "settled",
       "firstSeen": 1796321709,
-      "lastSeen": 1796324254,
-      "checks": 256,
+      "lastSeen": 1796324564,
+      "checks": 287,
       "reason": "simulated_fill",
       "p": 0.14659448480494613,
       "visibleDepth": 20770.5
@@ -4059,10 +4062,18 @@
       "signal": 1796323800,
       "state": "no_signal",
       "firstSeen": 1796323505,
-      "lastSeen": 1796324254,
-      "checks": 78,
+      "lastSeen": 1796324395,
+      "checks": 92,
       "reason": "edge_below_threshold",
       "p": 0.3017591804974284
+    },
+    "KXBTC15M-26DEC031415-15": {
+      "close": 1796325300,
+      "signal": 1796324700,
+      "state": "waiting_for_entry_window",
+      "firstSeen": 1796324404,
+      "lastSeen": 1796324564,
+      "checks": 17
     }
   },
   "bankrollResearch": {
@@ -4080,26 +4091,26 @@
     "assumptions": "One hypothetical immediate fill at live ask rounded up plus one cent, only if displayed opposite bid depth supports one contract at that price. No actual fill or guarantee; assumed rounded-up taker fee 7% of price times complement. Pending equity at paid principal, not marked to market. No borrowing or replenishment.",
     "accounts": {
       "directional": {
-        "cashCents": 1400,
-        "reservedCents": 64,
+        "cashCents": 1500,
+        "reservedCents": 0,
         "feesCents": 76,
-        "payoutCents": 2900,
-        "wins": 29,
+        "payoutCents": 3000,
+        "wins": 30,
         "losses": 16,
         "fills": 46,
-        "equityCents": 1464,
+        "equityCents": 1500,
         "peakCents": 2059,
         "drawdownCents": 615
       },
       "moderate": {
-        "cashCents": 1917,
-        "reservedCents": 64,
+        "cashCents": 2017,
+        "reservedCents": 0,
         "feesCents": 18,
-        "payoutCents": 500,
-        "wins": 5,
+        "payoutCents": 600,
+        "wins": 6,
         "losses": 3,
         "fills": 9,
-        "equityCents": 1981,
+        "equityCents": 2017,
         "peakCents": 2057,
         "drawdownCents": 162
       },
@@ -13236,109 +13247,117 @@
             "side": "no",
             "limitCents": null,
             "signalEdge": null,
-            "state": "pending",
+            "state": "settled",
             "askCents": 63,
             "costCents": 64,
             "visibleDepth": 13389.22,
             "feeCents": 2,
             "entryAt": 1796323804,
             "quantity": 1,
-            "cashCents": 1400,
-            "reservedCents": 64,
-            "equityCents": 1464,
-            "drawdownCents": 615
+            "cashCents": 1500,
+            "reservedCents": 0,
+            "equityCents": 1500,
+            "drawdownCents": 615,
+            "win": true,
+            "payoutCents": 100,
+            "netCents": 34,
+            "settledAt": 1796324414
           },
           "moderate": {
             "side": "no",
             "limitCents": 65,
             "signalEdge": 0.028240819502571513,
-            "state": "pending",
+            "state": "settled",
             "askCents": 63,
             "costCents": 64,
             "visibleDepth": 13389.22,
             "feeCents": 2,
             "entryAt": 1796323804,
             "quantity": 1,
-            "cashCents": 1917,
-            "reservedCents": 64,
-            "equityCents": 1981,
-            "drawdownCents": 162
+            "cashCents": 2017,
+            "reservedCents": 0,
+            "equityCents": 2017,
+            "drawdownCents": 162,
+            "win": true,
+            "payoutCents": 100,
+            "netCents": 34,
+            "settledAt": 1796324414
           },
           "conservative": {
             "state": "no_signal"
           }
-        }
+        },
+        "outcome": "no",
+        "settledAt": 1796324414
       }
     },
     "summary": {
-      "asOf": 1796324254,
+      "asOf": 1796324564,
       "elapsedEligibleWindows": 76,
       "evaluated": 66,
       "missed": 10,
       "liveQuoteWindows": 66,
       "commonPredictionScore": {
-        "settled": 65,
-        "modelCorrect": 41,
-        "marketCorrect": 38,
-        "modelBrier": 0.21278832381828305,
-        "marketBrier": 0.21672292692307688
+        "settled": 66,
+        "modelCorrect": 42,
+        "marketCorrect": 39,
+        "modelBrier": 0.21094393410913453,
+        "marketBrier": 0.21545780681818177
       },
-      "sharedOverheadUsd": 0.6981765539333457,
+      "sharedOverheadUsd": 0.7013593708289697,
       "accounts": {
         "directional": {
-          "cashCents": 1400,
-          "reservedCents": 64,
+          "cashCents": 1500,
+          "reservedCents": 0,
           "feesCents": 76,
-          "payoutCents": 2900,
-          "wins": 29,
+          "payoutCents": 3000,
+          "wins": 30,
           "losses": 16,
           "fills": 46,
-          "equityCents": 1464,
+          "equityCents": 1500,
           "peakCents": 2059,
           "drawdownCents": 615,
-          "netPnlCents": -536,
-          "settledFills": 45,
-          "pending": 1,
+          "netPnlCents": -500,
+          "settledFills": 46,
+          "pending": 0,
           "decisionCounts": {
             "insufficient_depth": 20,
-            "settled": 45,
-            "pending": 1
+            "settled": 46
           },
           "pairedFillWindowPredictionScore": {
-            "settled": 45,
-            "modelCorrect": 29,
-            "marketCorrect": 27,
-            "modelBrier": 0.19689565904981268,
-            "marketBrier": 0.2048420055555555
+            "settled": 46,
+            "modelCorrect": 30,
+            "marketCorrect": 28,
+            "modelBrier": 0.19459485348382718,
+            "marketBrier": 0.20328511413043474
           }
         },
         "moderate": {
-          "cashCents": 1917,
-          "reservedCents": 64,
+          "cashCents": 2017,
+          "reservedCents": 0,
           "feesCents": 18,
-          "payoutCents": 500,
-          "wins": 5,
+          "payoutCents": 600,
+          "wins": 6,
           "losses": 3,
           "fills": 9,
-          "equityCents": 1981,
+          "equityCents": 2017,
           "peakCents": 2057,
           "drawdownCents": 162,
-          "netPnlCents": -19,
-          "settledFills": 8,
-          "pending": 1,
+          "netPnlCents": 17,
+          "settledFills": 9,
+          "pending": 0,
           "decisionCounts": {
             "no_signal": 42,
             "insufficient_depth": 7,
-            "settled": 8,
-            "price_above_limit": 8,
-            "pending": 1
+            "settled": 9,
+            "price_above_limit": 8
           },
           "pairedFillWindowPredictionScore": {
-            "settled": 8,
-            "modelCorrect": 4,
-            "marketCorrect": 4,
-            "modelBrier": 0.24083322063994175,
-            "marketBrier": 0.23662499999999997
+            "settled": 9,
+            "modelCorrect": 5,
+            "marketCorrect": 5,
+            "modelBrier": 0.22419159645933487,
+            "marketBrier": 0.2251361111111111
           }
         },
         "conservative": {
@@ -13375,9 +13394,9 @@
   },
   "predictionCoverage": {
     "start": 1796191097,
-    "asOf": 1796324254,
-    "expected": 147,
-    "predicted": 115,
+    "asOf": 1796324564,
+    "expected": 148,
+    "predicted": 116,
     "missed": 32,
     "latePredictions": 1,
     "causes": {
@@ -15000,6 +15019,17 @@
         "cause": null,
         "actualTicker": "KXBTC15M-26DEC031345-45",
         "observedAt": 1796322905,
+        "late": false,
+        "duplicates": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC031400-00",
+        "close": 1796324400,
+        "signal": 1796323800,
+        "state": "predicted",
+        "cause": null,
+        "actualTicker": "KXBTC15M-26DEC031400-00",
+        "observedAt": 1796323804,
         "late": false,
         "duplicates": 0
       }
