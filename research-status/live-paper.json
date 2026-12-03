@@ -1790,19 +1790,39 @@
       "reason": "edge_below_threshold",
       "predictionOutcome": "no",
       "predictionSettledAt": 1796294722
+    },
+    "KXBTC15M-26DEC030600-00": {
+      "close": 1796295600,
+      "signal": 1796295000,
+      "observedAt": 1796295001,
+      "p": 0.5386512409947413,
+      "marketProbability": 0.575,
+      "quoteEvidence": {
+        "source": "Kalshi public one-minute quote candles",
+        "signalEnd": 1796295000,
+        "signalYesBid": 0.57,
+        "signalYesAsk": 0.58,
+        "previousEnd": 1796294880,
+        "previousYesBid": 0.6,
+        "previousYesAsk": 0.61,
+        "spotSource": "Coinbase BTC-USD candles (predictors only)"
+      },
+      "regime": "sideways",
+      "state": "no_signal",
+      "reason": "edge_below_threshold"
     }
   },
   "paperOnly": true,
   "summary": {
-    "observed": 84,
+    "observed": 85,
     "pending": 0,
     "settled": 0,
     "wins": 0,
     "winRate": null,
     "afterFeesUsd": 0,
-    "allocatedOverheadUsd": 1.0967473664756977,
-    "afterOverheadUsd": -1.0967473664756977,
-    "updatedAt": 1796294961,
+    "allocatedOverheadUsd": 1.0999301833713218,
+    "afterOverheadUsd": -1.0999301833713218,
+    "updatedAt": 1796295271,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 0,
     "regimes": {
@@ -1824,14 +1844,13 @@
     },
     "decisionCounts": {
       "missed_entry_window": 8,
-      "no_signal": 83,
+      "no_signal": 84,
       "no_fill": 1,
-      "direct_lookup_error": 8,
-      "waiting_for_entry_window": 1
+      "direct_lookup_error": 8
     },
     "scans": {
-      "attempted": 7497,
-      "successful": 7497,
+      "attempted": 7528,
+      "successful": 7528,
       "failed": 0,
       "marketErrors": 510,
       "historyStart": 1796191097,
@@ -1846,16 +1865,16 @@
         "unresolved": 31
       },
       "activeWindowChecks": {
-        "present": 288,
+        "present": 319,
         "absent": 0
       }
     },
     "fills": 0,
     "losses": 0,
     "feesUsd": 0,
-    "evaluatedContracts": 84,
+    "evaluatedContracts": 85,
     "knownMissedWindows": 8,
-    "elapsedEligibleWindows": 115,
+    "elapsedEligibleWindows": 116,
     "unobservedOrMissedWindows": 31,
     "failedEvaluationWindows": 0,
     "neverEvaluatedWindows": 31,
@@ -1868,7 +1887,7 @@
     }
   },
   "lastScan": {
-    "at": 1796294961,
+    "at": 1796295271,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 1,
@@ -1877,15 +1896,15 @@
         "ticker": "KXBTC15M-26DEC030600-00",
         "close": "2026-12-03T11:00:00Z",
         "status": "active",
-        "yesAsk": "0.7100",
-        "noAsk": "0.3000"
+        "yesAsk": "0.3100",
+        "noAsk": "0.7000"
       }
     ]
   },
   "errors": [],
   "scanStats": {
-    "attempted": 7497,
-    "successful": 7497,
+    "attempted": 7528,
+    "successful": 7528,
     "failed": 0,
     "marketErrors": 510,
     "historyStart": 1796191097,
@@ -1900,7 +1919,7 @@
       "unresolved": 31
     },
     "activeWindowChecks": {
-      "present": 288,
+      "present": 319,
       "absent": 0
     }
   },
@@ -2885,10 +2904,12 @@
     "KXBTC15M-26DEC030600-00": {
       "close": 1796295600,
       "signal": 1796295000,
-      "state": "waiting_for_entry_window",
+      "state": "no_signal",
       "firstSeen": 1796294701,
-      "lastSeen": 1796294961,
-      "checks": 27
+      "lastSeen": 1796295271,
+      "checks": 60,
+      "reason": "edge_below_threshold",
+      "p": 0.5386512409947413
     }
   },
   "bankrollResearch": {
@@ -6912,14 +6933,163 @@
         },
         "outcome": "no",
         "settledAt": 1796294722
+      },
+      "KXBTC15M-26DEC030600-00": {
+        "signal": 1796295000,
+        "close": 1796295600,
+        "p": 0.5386512409947413,
+        "marketProbability": 0.575,
+        "predictionObservedAt": 1796295001,
+        "signalQuote": {
+          "source": "Kalshi public one-minute quote candles",
+          "signalEnd": 1796295000,
+          "signalYesBid": 0.57,
+          "signalYesAsk": 0.58,
+          "previousEnd": 1796294880,
+          "previousYesBid": 0.6,
+          "previousYesAsk": 0.61,
+          "spotSource": "Coinbase BTC-USD candles (predictors only)"
+        },
+        "execution": {
+          "status": "ok",
+          "source": "Kalshi public market and orderbook GET",
+          "quoteAt": 1796295001,
+          "bookAt": 1796295001,
+          "rawAsks": {
+            "yes": 0.59,
+            "no": 0.42
+          },
+          "asks": {
+            "yes": 59,
+            "no": 42
+          },
+          "depth": {
+            "yes": 0,
+            "no": 37462.64
+          },
+          "depthEvidence": {
+            "requestedDepth": 10,
+            "bidMultiplier": 100,
+            "bids": {
+              "no": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.2900",
+                    "9293.43"
+                  ],
+                  [
+                    "0.3000",
+                    "6577.86"
+                  ],
+                  [
+                    "0.3100",
+                    "6180.58"
+                  ],
+                  [
+                    "0.3200",
+                    "5125.50"
+                  ],
+                  [
+                    "0.3300",
+                    "9445.11"
+                  ],
+                  [
+                    "0.3400",
+                    "8070.56"
+                  ],
+                  [
+                    "0.3500",
+                    "4272.88"
+                  ],
+                  [
+                    "0.3600",
+                    "1499.17"
+                  ],
+                  [
+                    "0.3700",
+                    "2767.73"
+                  ],
+                  [
+                    "0.3800",
+                    "7035.12"
+                  ]
+                ]
+              },
+              "yes": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.5200",
+                    "5095.01"
+                  ],
+                  [
+                    "0.5300",
+                    "4777.33"
+                  ],
+                  [
+                    "0.5400",
+                    "5344.63"
+                  ],
+                  [
+                    "0.5500",
+                    "4225.01"
+                  ],
+                  [
+                    "0.5600",
+                    "5106.01"
+                  ],
+                  [
+                    "0.5700",
+                    "6274.00"
+                  ],
+                  [
+                    "0.5800",
+                    "8134.30"
+                  ],
+                  [
+                    "0.5900",
+                    "5053.40"
+                  ],
+                  [
+                    "0.6000",
+                    "7311.52"
+                  ],
+                  [
+                    "0.6100",
+                    "10689.42"
+                  ]
+                ]
+              }
+            }
+          }
+        },
+        "entries": {
+          "directional": {
+            "side": "yes",
+            "limitCents": null,
+            "signalEdge": null,
+            "state": "no_fill",
+            "askCents": 59,
+            "costCents": 60,
+            "visibleDepth": 0,
+            "reason": "insufficient_depth"
+          },
+          "moderate": {
+            "state": "no_signal"
+          },
+          "conservative": {
+            "state": "no_signal"
+          }
+        }
       }
     },
     "summary": {
-      "asOf": 1796294962,
-      "elapsedEligibleWindows": 43,
-      "evaluated": 35,
+      "asOf": 1796295271,
+      "elapsedEligibleWindows": 44,
+      "evaluated": 36,
       "missed": 8,
-      "liveQuoteWindows": 35,
+      "liveQuoteWindows": 36,
       "commonPredictionScore": {
         "settled": 35,
         "modelCorrect": 23,
@@ -6927,7 +7097,7 @@
         "modelBrier": 0.19626607360139484,
         "marketBrier": 0.19974580714285714
       },
-      "sharedOverheadUsd": 0.397431158750693,
+      "sharedOverheadUsd": 0.40060370849504096,
       "accounts": {
         "directional": {
           "cashCents": 1678,
@@ -6944,7 +7114,7 @@
           "settledFills": 24,
           "pending": 0,
           "decisionCounts": {
-            "insufficient_depth": 11,
+            "insufficient_depth": 12,
             "settled": 24
           },
           "pairedFillWindowPredictionScore": {
@@ -6970,7 +7140,7 @@
           "settledFills": 2,
           "pending": 0,
           "decisionCounts": {
-            "no_signal": 27,
+            "no_signal": 28,
             "insufficient_depth": 4,
             "settled": 2,
             "price_above_limit": 2
@@ -6998,7 +7168,7 @@
           "settledFills": 0,
           "pending": 0,
           "decisionCounts": {
-            "no_signal": 34,
+            "no_signal": 35,
             "insufficient_depth": 1
           },
           "pairedFillWindowPredictionScore": {
@@ -7015,7 +7185,7 @@
   },
   "predictionCoverage": {
     "start": 1796191097,
-    "asOf": 1796294961,
+    "asOf": 1796295271,
     "expected": 115,
     "predicted": 84,
     "missed": 31,
