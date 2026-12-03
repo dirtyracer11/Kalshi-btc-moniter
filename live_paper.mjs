@@ -28,6 +28,21 @@ async function publicKalshi(get,path,params={},accept=()=>true,report=()=>{}){
  throw Error('Both public hosts failed: '+String(firstError)+'; '+String(secondError));
 }
 const kal=(p,q,accept)=>publicKalshi(get,p,q,accept,state=>{const s=ledger.scanStats;s.publicHostFallbacks??={recovered:0,unresolved:0};s.publicHostFallbacks[state]++;});
+
+async function marketWithEventFallback(kal,ticker,accept,report=()=>{}){
+ const eventTicker=ticker.replace(/-\d{2}$/,'');
+ let primaryError;
+ try{const r=await kal('/markets/'+encodeURIComponent(ticker),{},x=>x?.market?.ticker===ticker&&accept(x.market));if(r?.market?.ticker===ticker&&accept(r.market))return r.market;primaryError=Error('Market response not eligible');}catch(e){primaryError=e;}
+ function candidate(r){
+  if(r?.event?.event_ticker!==eventTicker||r.event.series_ticker!=='KXBTC15M')return null;
+  const markets=r.event.markets??r.markets;
+  if(!Array.isArray(markets))return null;
+  const matches=markets.filter(m=>m?.ticker===ticker&&m.event_ticker===eventTicker);
+  return matches.length===1&&accept(matches[0])?matches[0]:null;
+ }
+ try{const r=await kal('/events/'+encodeURIComponent(eventTicker),{with_nested_markets:true},x=>!!candidate(x));const m=candidate(r);if(m){report('recovered');return m;}throw Error('No eligible exact event market');}catch(e){report('unresolved');throw Error('Market and event lookup failed: '+String(primaryError)+'; '+String(e));}
+}
+const eventRecovery=state=>{const s=ledger.scanStats;s.eventLookupFallbacks??={recovered:0,unresolved:0};s.eventLookupFallbacks[state]++;};
 const price=(x,key)=>{const raw=x?.[key+'_dollars']??x?.[key];if(raw==null||String(raw).trim()==='')throw Error('missing quote');const v=x[key+'_dollars']!=null?Number(raw):Number(raw)/100;if(!Number.isFinite(v)||v<0||v>1)throw Error('bad quote');return v};
 async function bankQuote(ticker){
  const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));const quoteAt=now();
@@ -49,7 +64,7 @@ ledger.decisions??={};
 function decision(ticker,state,extra={}){const old=ledger.decisions[ticker]??{};ledger.decisions[ticker]={...old,...extra,state,firstSeen:old.firstSeen??now(),lastSeen:now(),checks:(old.checks??0)+1};}
 for(const [ticker,o] of Object.entries(ledger.observations)){
  if(o.predictionOutcome||now()<o.close||!['pending','settled','no_signal','no_fill'].includes(o.state))continue;
- try{const {market:m}=await kal('/markets/'+encodeURIComponent(ticker),{},x=>x?.market?.ticker===ticker&&['settled','finalized'].includes(x.market.status)&&['yes','no'].includes(x.market.result)&&x.market.is_provisional!==true);
+ try{const m=await marketWithEventFallback(kal,ticker,m=>['settled','finalized'].includes(m.status)&&['yes','no'].includes(m.result)&&m.is_provisional!==true,eventRecovery);
  if(m?.ticker!==ticker)throw Error('Settlement ticker mismatch');
  applyPublicSettlement(o,m,now());
  }catch(e){errors.push({ticker,error:String(e)});}
@@ -61,8 +76,9 @@ try{const response=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',
 // Independent direct lookup if list discovery misses the expected active window.
 const targetClose=Math.floor(now()/900)*900+900,targetTicker=expectedTicker(targetClose);
 if(now()>=targetClose-600&&!ledger.observations[targetTicker]&&!markets.some(m=>Date.parse(m.close_time)/1000===targetClose)){
- try{const {market}=await kal('/markets/'+encodeURIComponent(targetTicker),{},x=>x?.market?.ticker===targetTicker&&selectMarkets([x.market],[],now()).some(m=>Date.parse(m.close_time)/1000===targetClose));const found=selectMarkets([market],[],now()).filter(m=>m.ticker===targetTicker&&Date.parse(m.close_time)/1000===targetClose);if(found.length)markets.push(...found);else decision(targetTicker,'direct_lookup_not_active',{close:targetClose,signal:targetClose-600});}catch(e){decision(targetTicker,'direct_lookup_error',{close:targetClose,signal:targetClose-600,error:String(e)});errors.push({ticker:targetTicker,stage:'expected-market-lookup',error:String(e)});}
+ try{const market=await marketWithEventFallback(kal,targetTicker,m=>selectMarkets([m],[],now()).some(x=>Date.parse(x.close_time)/1000===targetClose),eventRecovery);const found=selectMarkets([market],[],now()).filter(m=>m.ticker===targetTicker&&Date.parse(m.close_time)/1000===targetClose);if(found.length)markets.push(...found);else decision(targetTicker,'direct_lookup_not_active',{close:targetClose,signal:targetClose-600});}catch(e){decision(targetTicker,'direct_lookup_error',{close:targetClose,signal:targetClose-600,error:String(e)});errors.push({ticker:targetTicker,stage:'expected-market-lookup',error:String(e)});}
 }
+ledger.scanStats.activeWindowChecks??={present:0,absent:0};ledger.scanStats.activeWindowChecks[markets.some(m=>Date.parse(m.close_time)/1000===targetClose)?'present':'absent']++;
 ledger.lastScan={at:now(),primaryReturned:primary.length,fallbackReturned:fallback.length,openMarkets:markets.length,markets:markets.filter(m=>m.ticker?.startsWith('KXBTC15M-')).map(m=>({ticker:m.ticker,close:m.close_time,status:m.status,yesAsk:m.yes_ask_dollars??m.yes_ask,noAsk:m.no_ask_dollars??m.no_ask}))};
 for(const m of markets){
  const close=Date.parse(m.close_time)/1000,signal=close-600;
