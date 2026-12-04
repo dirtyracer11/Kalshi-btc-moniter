@@ -6,7 +6,7 @@ function sizedPaperModule(){
  const cents=p=>Math.ceil(100*p-1e-9);
  const valid=p=>typeof p==='number'&&Number.isFinite(p)&&p>=0&&p<=1;
  const integer=Number.isSafeInteger;
- const init=(at,modelSha)=>({version:1,paperOnly:true,startedAt:at,modelSha,startingCents:50000,riskBps:{...riskBps},thresholds:{...thresholds},assumptions:'Independent paper alternatives. Per-window all-in risk cap 5/2/1% of current equity, 10% of displayed depth per price level, maximum one-cent walk plus one-cent adverse price buffer, conservative rounded fee per level. No guaranteed fills; no real orders. Original one-contract accounts unchanged.',accounts:Object.fromEntries(names.map(n=>[n,{cashCents:50000,reservedCents:0,feesCents:0,payoutCents:0,wins:0,losses:0,fills:0,contracts:0,equityCents:50000,peakCents:50000,drawdownCents:0}])),windows:{}});
+ const init=(at,modelSha,startingCents=50000,dailyLossCapCents=10000)=>({version:1,paperOnly:true,startedAt:at,modelSha,startingCents,dailyLossCapCents,riskBps:{...riskBps},thresholds:{...thresholds},assumptions:'Independent paper alternatives. Per-window all-in risk cap 5/2/1% of current equity, 10% of displayed depth per price level, maximum one-cent walk plus one-cent adverse price buffer, conservative rounded fee per level. No guaranteed fills; no real orders. Original one-contract accounts unchanged.',accounts:Object.fromEntries(names.map(n=>[n,{cashCents:startingCents,reservedCents:0,feesCents:0,payoutCents:0,wins:0,losses:0,fills:0,contracts:0,equityCents:startingCents,peakCents:startingCents,drawdownCents:0}])),windows:{}});
  function equity(a){a.equityCents=a.cashCents+a.reservedCents;a.peakCents=Math.max(a.peakCents,a.equityCents);a.drawdownCents=Math.max(a.drawdownCents,a.peakCents-a.equityCents);}
  function plan(q,side,limit,budget){
   const opposite=side==='yes'?'no':'yes',e=q?.depthEvidence,bids=e?.bids?.[opposite],ask=q?.asks?.[side];
@@ -42,7 +42,7 @@ function sizedPaperModule(){
    if(e.state==='settled'&&day(e.settledAt)===day(at))realized+=e.netCents;
    if(e.state==='pending')pending+=e.principalCents+e.feeCents;
   }
-  return {realizedCents:realized,pendingRiskCents:pending,remainingCents:Math.max(0,dailyLossCapCents-Math.max(0,-realized)-pending)};
+  return {realizedCents:realized,pendingRiskCents:pending,remainingCents:Math.max(0,(s.dailyLossCapCents??dailyLossCapCents)-Math.max(0,-realized)-pending)};
  }
  function record(s,ticker,o,q){
   if(s.windows[ticker]||o.signal<s.startedAt||!valid(o.p)||!valid(o.marketProbability)||!integer(o.signal)||o.close!==o.signal+600||!integer(o.observedAt)||o.observedAt<o.signal||o.observedAt>o.signal+240)return false;
@@ -70,7 +70,7 @@ function sizedPaperModule(){
   w.outcome=outcome;w.settledAt=at;
   for(const n of names){const e=w.entries[n],a=s.accounts[n];if(e.state!=='pending')continue;const win=e.side===outcome,payout=win?100*e.quantity:0;a.cashCents+=payout;a.reservedCents-=e.principalCents;a.payoutCents+=payout;a[win?'wins':'losses']++;equity(a);Object.assign(e,{state:'settled',win,payoutCents:payout,netCents:payout-e.principalCents-e.feeCents,settledAt:at});}return true;
  }
- function report(s,at,monthly){const rows=Object.values(s.windows),settled=rows.filter(w=>w.outcome);return {asOf:at,windows:rows.length,settledPredictions:settled.length,correct:settled.filter(w=>(w.p>=.5)===(w.outcome==='yes')).length,marketCorrect:settled.filter(w=>(w.marketProbability>=.5)===(w.outcome==='yes')).length,sharedOverheadUsd:monthly*12*Math.max(0,at-s.startedAt)/86400/365.2425,accounts:Object.fromEntries(names.map(n=>[n,{...s.accounts[n],netPnlCents:s.accounts[n].equityCents-s.startingCents,dailyLossCapCents,dailyRisk:dailyRisk(s,n,at),pending:rows.filter(w=>w.entries[n].state==='pending').length}]))};}
+ function report(s,at,monthly){const rows=Object.values(s.windows),settled=rows.filter(w=>w.outcome);return {asOf:at,windows:rows.length,settledPredictions:settled.length,correct:settled.filter(w=>(w.p>=.5)===(w.outcome==='yes')).length,marketCorrect:settled.filter(w=>(w.marketProbability>=.5)===(w.outcome==='yes')).length,sharedOverheadUsd:monthly*12*Math.max(0,at-s.startedAt)/86400/365.2425,accounts:Object.fromEntries(names.map(n=>[n,{...s.accounts[n],netPnlCents:s.accounts[n].equityCents-s.startingCents,dailyLossCapCents:s.dailyLossCapCents??dailyLossCapCents,dailyRisk:dailyRisk(s,n,at),pending:rows.filter(w=>w.entries[n].state==='pending').length}]))};}
  function test(){
   let count=0;const ok=(x)=>{if(!x)throw Error('sized paper assertion '+(count+1));count++;};
   const t=1800000300,o={signal:t,close:t+600,observedAt:t+1,p:.8,marketProbability:.5,quoteEvidence:{signalYesAsk:.51,signalYesBid:.49}};
@@ -93,6 +93,7 @@ function sizedPaperModule(){
   cap.windows.old.entries.directional.netCents=-10000;
   ok(record(cap,'blocked',o,q));ok(cap.windows.blocked.entries.directional.reason==='daily_loss_limit');
   ok(dailyRisk(cap,'directional',t+86400).remainingCents>0);
+  const large=init(t,'frozen',500000,50000);ok(large.accounts.directional.cashCents===500000);ok(dailyRisk(large,'directional',t).remainingCents===50000);
   return count;
  }
  return {init,record,settle,report,test,plan};
