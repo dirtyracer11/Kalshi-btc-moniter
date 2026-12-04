@@ -1,0 +1,962 @@
+{
+  "paperOnly": true,
+  "asOf": "2026-12-04T15:55:19.000Z",
+  "ledgerCommit": "43984119ccc37c09c4be72edfb0de12a27fdea41",
+  "previousLedger": "da4af79867b612b812c5b215ee9c4acc7e96b9ca",
+  "coverage": {
+    "expected": 231,
+    "predicted": 199,
+    "rollingExpected": 96,
+    "rollingPredicted": 95,
+    "rollingOnTime": 95,
+    "streak": 94,
+    "openPredictions": 1
+  },
+  "predictionScore": {
+    "settled": 199,
+    "correct": 142,
+    "market": 138
+  },
+  "banks": [
+    {
+      "startingCents": 2000,
+      "quantity": 1,
+      "accounts": {
+        "directional": {
+          "equityCents": 1781,
+          "pnlCents": -219,
+          "feesCents": 166,
+          "wins": 71,
+          "losses": 26,
+          "pending": 0
+        },
+        "moderate": {
+          "equityCents": 2222,
+          "pnlCents": 222,
+          "feesCents": 48,
+          "wins": 18,
+          "losses": 7,
+          "pending": 0
+        },
+        "conservative": {
+          "equityCents": 2106,
+          "pnlCents": 106,
+          "feesCents": 16,
+          "wins": 6,
+          "losses": 2,
+          "pending": 0
+        }
+      },
+      "pnl": 1.09,
+      "overhead": 1.4729871249922994,
+      "net": -0.38298712499229937,
+      "netIfFullAccruedOverhead": -1.0823135998685804
+    },
+    {
+      "startingCents": 50000,
+      "quantity": 1,
+      "accounts": {
+        "directional": {
+          "equityCents": 50289,
+          "pnlCents": 289,
+          "feesCents": 84,
+          "wins": 38,
+          "losses": 9,
+          "pending": 0
+        },
+        "moderate": {
+          "equityCents": 50132,
+          "pnlCents": 132,
+          "feesCents": 27,
+          "wins": 10,
+          "losses": 4,
+          "pending": 0
+        },
+        "conservative": {
+          "equityCents": 50044,
+          "pnlCents": 44,
+          "feesCents": 6,
+          "wins": 2,
+          "losses": 1,
+          "pending": 0
+        }
+      },
+      "pnl": 4.65,
+      "overhead": 0.6941826320869011,
+      "net": 3.9558173679130992,
+      "netIfFullAccruedOverhead": 2.47768640013142
+    }
+  ],
+  "monthlyOverhead": 27,
+  "totalAccruedProjectOverhead": 2.1723135998685805,
+  "originalMissedWindows": {
+    "count": 32,
+    "investigatedCauses": {
+      "workflow_gap": 17,
+      "legacy_entry_deadline": 7,
+      "api_404": 8
+    },
+    "method": "For all 17 previously no-record windows, compare the entire signal-to-close interval with GitHub Actions run start/end metadata. No overlapping live sampler, with preceding and following runs documented. Seven legacy deadline states and eight HTTP 404 decisions retained; those labels are observed failure modes, not proof of deeper upstream causes.",
+    "windows": [
+      {
+        "ticker": "KXBTC15M-26DEC020115-15",
+        "close": 1796192100,
+        "signal": 1796191500,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T06:15:00.000Z",
+        "signalUtc": "2026-12-02T06:05:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46820998556,
+          "start": "2026-12-02T05:58:06Z",
+          "end": "2026-12-02T06:00:36Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46820998556"
+        },
+        "next": {
+          "id": 46829284081,
+          "start": "2026-12-02T07:01:35Z",
+          "end": "2026-12-02T07:09:12Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46829284081"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020130-30",
+        "close": 1796193000,
+        "signal": 1796192400,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T06:30:00.000Z",
+        "signalUtc": "2026-12-02T06:20:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46820998556,
+          "start": "2026-12-02T05:58:06Z",
+          "end": "2026-12-02T06:00:36Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46820998556"
+        },
+        "next": {
+          "id": 46829284081,
+          "start": "2026-12-02T07:01:35Z",
+          "end": "2026-12-02T07:09:12Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46829284081"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020145-45",
+        "close": 1796193900,
+        "signal": 1796193300,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T06:45:00.000Z",
+        "signalUtc": "2026-12-02T06:35:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46820998556,
+          "start": "2026-12-02T05:58:06Z",
+          "end": "2026-12-02T06:00:36Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46820998556"
+        },
+        "next": {
+          "id": 46829284081,
+          "start": "2026-12-02T07:01:35Z",
+          "end": "2026-12-02T07:09:12Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46829284081"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020200-00",
+        "close": 1796194800,
+        "signal": 1796194200,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T07:00:00.000Z",
+        "signalUtc": "2026-12-02T06:50:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46820998556,
+          "start": "2026-12-02T05:58:06Z",
+          "end": "2026-12-02T06:00:36Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46820998556"
+        },
+        "next": {
+          "id": 46829284081,
+          "start": "2026-12-02T07:01:35Z",
+          "end": "2026-12-02T07:09:12Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46829284081"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020230-30",
+        "close": 1796196600,
+        "signal": 1796196000,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T07:30:00.000Z",
+        "signalUtc": "2026-12-02T07:20:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46829284081,
+          "start": "2026-12-02T07:01:35Z",
+          "end": "2026-12-02T07:09:12Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46829284081"
+        },
+        "next": {
+          "id": 46836838053,
+          "start": "2026-12-02T07:56:31Z",
+          "end": "2026-12-02T08:11:27Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46836838053"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020245-45",
+        "close": 1796197500,
+        "signal": 1796196900,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T07:45:00.000Z",
+        "signalUtc": "2026-12-02T07:35:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46829284081,
+          "start": "2026-12-02T07:01:35Z",
+          "end": "2026-12-02T07:09:12Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46829284081"
+        },
+        "next": {
+          "id": 46836838053,
+          "start": "2026-12-02T07:56:31Z",
+          "end": "2026-12-02T08:11:27Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46836838053"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020300-00",
+        "close": 1796198400,
+        "signal": 1796197800,
+        "state": "missed",
+        "cause": "missed_entry_window",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T08:00:00.000Z",
+        "signalUtc": "2026-12-02T07:50:00.000Z",
+        "decision": {
+          "close": 1796198400,
+          "signal": 1796197800,
+          "state": "missed_entry_window",
+          "firstSeen": 1796198198,
+          "lastSeen": 1796198399,
+          "checks": 6
+        },
+        "investigatedCause": "legacy_entry_deadline"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020330-30",
+        "close": 1796200200,
+        "signal": 1796199600,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T08:30:00.000Z",
+        "signalUtc": "2026-12-02T08:20:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46836838053,
+          "start": "2026-12-02T07:56:31Z",
+          "end": "2026-12-02T08:11:27Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46836838053"
+        },
+        "next": {
+          "id": 46847105809,
+          "start": "2026-12-02T09:03:03Z",
+          "end": "2026-12-02T09:18:07Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46847105809"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020345-45",
+        "close": 1796201100,
+        "signal": 1796200500,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T08:45:00.000Z",
+        "signalUtc": "2026-12-02T08:35:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46836838053,
+          "start": "2026-12-02T07:56:31Z",
+          "end": "2026-12-02T08:11:27Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46836838053"
+        },
+        "next": {
+          "id": 46847105809,
+          "start": "2026-12-02T09:03:03Z",
+          "end": "2026-12-02T09:18:07Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46847105809"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020400-00",
+        "close": 1796202000,
+        "signal": 1796201400,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T09:00:00.000Z",
+        "signalUtc": "2026-12-02T08:50:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46836838053,
+          "start": "2026-12-02T07:56:31Z",
+          "end": "2026-12-02T08:11:27Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46836838053"
+        },
+        "next": {
+          "id": 46847105809,
+          "start": "2026-12-02T09:03:03Z",
+          "end": "2026-12-02T09:18:07Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46847105809"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020430-30",
+        "close": 1796203800,
+        "signal": 1796203200,
+        "state": "missed",
+        "cause": "missed_entry_window",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T09:30:00.000Z",
+        "signalUtc": "2026-12-02T09:20:00.000Z",
+        "decision": {
+          "close": 1796203800,
+          "signal": 1796203200,
+          "state": "missed_entry_window",
+          "firstSeen": 1796202920,
+          "lastSeen": 1796205810,
+          "checks": 6
+        },
+        "investigatedCause": "legacy_entry_deadline"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020445-45",
+        "close": 1796204700,
+        "signal": 1796204100,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T09:45:00.000Z",
+        "signalUtc": "2026-12-02T09:35:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46847105809,
+          "start": "2026-12-02T09:03:03Z",
+          "end": "2026-12-02T09:18:07Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46847105809"
+        },
+        "next": {
+          "id": 46857239345,
+          "start": "2026-12-02T10:03:22Z",
+          "end": "2026-12-02T10:18:18Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46857239345"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020500-00",
+        "close": 1796205600,
+        "signal": 1796205000,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T10:00:00.000Z",
+        "signalUtc": "2026-12-02T09:50:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46847105809,
+          "start": "2026-12-02T09:03:03Z",
+          "end": "2026-12-02T09:18:07Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46847105809"
+        },
+        "next": {
+          "id": 46857239345,
+          "start": "2026-12-02T10:03:22Z",
+          "end": "2026-12-02T10:18:18Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46857239345"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020530-30",
+        "close": 1796207400,
+        "signal": 1796206800,
+        "state": "missed",
+        "cause": "missed_entry_window",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T10:30:00.000Z",
+        "signalUtc": "2026-12-02T10:20:00.000Z",
+        "decision": {
+          "close": 1796207400,
+          "signal": 1796206800,
+          "state": "missed_entry_window",
+          "firstSeen": 1796206533,
+          "lastSeen": 1796209515,
+          "checks": 6
+        },
+        "investigatedCause": "legacy_entry_deadline"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020545-45",
+        "close": 1796208300,
+        "signal": 1796207700,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T10:45:00.000Z",
+        "signalUtc": "2026-12-02T10:35:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46857239345,
+          "start": "2026-12-02T10:03:22Z",
+          "end": "2026-12-02T10:18:18Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46857239345"
+        },
+        "next": {
+          "id": 46867662028,
+          "start": "2026-12-02T11:05:08Z",
+          "end": "2026-12-02T11:20:04Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46867662028"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020600-00",
+        "close": 1796209200,
+        "signal": 1796208600,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T11:00:00.000Z",
+        "signalUtc": "2026-12-02T10:50:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46857239345,
+          "start": "2026-12-02T10:03:22Z",
+          "end": "2026-12-02T10:18:18Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46857239345"
+        },
+        "next": {
+          "id": 46867662028,
+          "start": "2026-12-02T11:05:08Z",
+          "end": "2026-12-02T11:20:04Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46867662028"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020630-30",
+        "close": 1796211000,
+        "signal": 1796210400,
+        "state": "missed",
+        "cause": "missed_entry_window",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T11:30:00.000Z",
+        "signalUtc": "2026-12-02T11:20:00.000Z",
+        "decision": {
+          "close": 1796211000,
+          "signal": 1796210400,
+          "state": "missed_entry_window",
+          "firstSeen": 1796210118,
+          "lastSeen": 1796212831,
+          "checks": 9
+        },
+        "investigatedCause": "legacy_entry_deadline"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020645-45",
+        "close": 1796211900,
+        "signal": 1796211300,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T11:45:00.000Z",
+        "signalUtc": "2026-12-02T11:35:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46867662028,
+          "start": "2026-12-02T11:05:08Z",
+          "end": "2026-12-02T11:20:04Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46867662028"
+        },
+        "next": {
+          "id": 46876769413,
+          "start": "2026-12-02T12:00:23Z",
+          "end": "2026-12-02T12:30:09Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46876769413"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020700-00",
+        "close": 1796212800,
+        "signal": 1796212200,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T12:00:00.000Z",
+        "signalUtc": "2026-12-02T11:50:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46867662028,
+          "start": "2026-12-02T11:05:08Z",
+          "end": "2026-12-02T11:20:04Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46867662028"
+        },
+        "next": {
+          "id": 46876769413,
+          "start": "2026-12-02T12:00:23Z",
+          "end": "2026-12-02T12:30:09Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46876769413"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020745-45",
+        "close": 1796215500,
+        "signal": 1796214900,
+        "state": "missed",
+        "cause": "missed_entry_window",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T12:45:00.000Z",
+        "signalUtc": "2026-12-02T12:35:00.000Z",
+        "decision": {
+          "close": 1796215500,
+          "signal": 1796214900,
+          "state": "missed_entry_window",
+          "firstSeen": 1796214604,
+          "lastSeen": 1796216683,
+          "checks": 2
+        },
+        "investigatedCause": "legacy_entry_deadline"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020800-00",
+        "close": 1796216400,
+        "signal": 1796215800,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T13:00:00.000Z",
+        "signalUtc": "2026-12-02T12:50:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 46876769413,
+          "start": "2026-12-02T12:00:23Z",
+          "end": "2026-12-02T12:30:09Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46876769413"
+        },
+        "next": {
+          "id": 46887634451,
+          "start": "2026-12-02T13:04:36Z",
+          "end": "2026-12-02T13:34:15Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46887634451"
+        }
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020845-45",
+        "close": 1796219100,
+        "signal": 1796218500,
+        "state": "missed",
+        "cause": "missed_entry_window",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T13:45:00.000Z",
+        "signalUtc": "2026-12-02T13:35:00.000Z",
+        "decision": {
+          "close": 1796219100,
+          "signal": 1796218500,
+          "state": "missed_entry_window",
+          "firstSeen": 1796218209,
+          "lastSeen": 1796219989,
+          "checks": 8
+        },
+        "investigatedCause": "legacy_entry_deadline"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC020900-00",
+        "close": 1796220000,
+        "signal": 1796219400,
+        "state": "missed",
+        "cause": "missed_entry_window",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-02T14:00:00.000Z",
+        "signalUtc": "2026-12-02T13:50:00.000Z",
+        "decision": {
+          "close": 1796220000,
+          "signal": 1796219400,
+          "state": "missed_entry_window",
+          "firstSeen": 1796219989,
+          "lastSeen": 1796219989,
+          "checks": 1
+        },
+        "investigatedCause": "legacy_entry_deadline"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030315-15",
+        "close": 1796285700,
+        "signal": 1796285100,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-03T08:15:00.000Z",
+        "signalUtc": "2026-12-03T08:05:00.000Z",
+        "decision": {
+          "close": 1796285700,
+          "signal": 1796285100,
+          "error": "Error: HTTP 404",
+          "state": "direct_lookup_error",
+          "firstSeen": 1796285105,
+          "lastSeen": 1796285697,
+          "checks": 59
+        },
+        "investigatedCause": "api_404"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030330-30",
+        "close": 1796286600,
+        "signal": 1796286000,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-03T08:30:00.000Z",
+        "signalUtc": "2026-12-03T08:20:00.000Z",
+        "decision": {
+          "close": 1796286600,
+          "signal": 1796286000,
+          "error": "Error: HTTP 404",
+          "state": "direct_lookup_error",
+          "firstSeen": 1796286006,
+          "lastSeen": 1796286596,
+          "checks": 60
+        },
+        "investigatedCause": "api_404"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030345-45",
+        "close": 1796287500,
+        "signal": 1796286900,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-03T08:45:00.000Z",
+        "signalUtc": "2026-12-03T08:35:00.000Z",
+        "decision": {
+          "close": 1796287500,
+          "signal": 1796286900,
+          "error": "Error: HTTP 404",
+          "state": "direct_lookup_error",
+          "firstSeen": 1796286906,
+          "lastSeen": 1796287497,
+          "checks": 60
+        },
+        "investigatedCause": "api_404"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030400-00",
+        "close": 1796288400,
+        "signal": 1796287800,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-03T09:00:00.000Z",
+        "signalUtc": "2026-12-03T08:50:00.000Z",
+        "decision": {
+          "close": 1796288400,
+          "signal": 1796287800,
+          "error": "Error: Both public hosts failed: Error: HTTP 404; Error: HTTP 404",
+          "state": "direct_lookup_error",
+          "firstSeen": 1796287809,
+          "lastSeen": 1796288399,
+          "checks": 60
+        },
+        "investigatedCause": "api_404"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030415-15",
+        "close": 1796289300,
+        "signal": 1796288700,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-03T09:15:00.000Z",
+        "signalUtc": "2026-12-03T09:05:00.000Z",
+        "decision": {
+          "close": 1796289300,
+          "signal": 1796288700,
+          "error": "Error: Both public hosts failed: Error: HTTP 404; Error: HTTP 404",
+          "state": "direct_lookup_error",
+          "firstSeen": 1796288709,
+          "lastSeen": 1796289299,
+          "checks": 60
+        },
+        "investigatedCause": "api_404"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030430-30",
+        "close": 1796290200,
+        "signal": 1796289600,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-03T09:30:00.000Z",
+        "signalUtc": "2026-12-03T09:20:00.000Z",
+        "decision": {
+          "close": 1796290200,
+          "signal": 1796289600,
+          "error": "Error: Both public hosts failed: Error: HTTP 404; Error: HTTP 404",
+          "state": "direct_lookup_error",
+          "firstSeen": 1796289609,
+          "lastSeen": 1796290199,
+          "checks": 60
+        },
+        "investigatedCause": "api_404"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030445-45",
+        "close": 1796291100,
+        "signal": 1796290500,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-03T09:45:00.000Z",
+        "signalUtc": "2026-12-03T09:35:00.000Z",
+        "decision": {
+          "close": 1796291100,
+          "signal": 1796290500,
+          "error": "Error: Both public hosts failed: Error: HTTP 404; Error: HTTP 404",
+          "state": "direct_lookup_error",
+          "firstSeen": 1796290508,
+          "lastSeen": 1796291099,
+          "checks": 60
+        },
+        "investigatedCause": "api_404"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC030500-00",
+        "close": 1796292000,
+        "signal": 1796291400,
+        "state": "missed",
+        "cause": "direct_lookup_error",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-03T10:00:00.000Z",
+        "signalUtc": "2026-12-03T09:50:00.000Z",
+        "decision": {
+          "close": 1796292000,
+          "signal": 1796291400,
+          "error": "Error: Both public hosts failed: Error: HTTP 404; Error: HTTP 404",
+          "state": "direct_lookup_error",
+          "firstSeen": 1796291409,
+          "lastSeen": 1796291999,
+          "checks": 60
+        },
+        "investigatedCause": "api_404"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC031130-30",
+        "close": 1796315400,
+        "signal": 1796314800,
+        "state": "missed",
+        "cause": "not_discovered_or_no_scan_record",
+        "actualTicker": null,
+        "observedAt": null,
+        "late": false,
+        "duplicates": 0,
+        "closeUtc": "2026-12-03T16:30:00.000Z",
+        "signalUtc": "2026-12-03T16:20:00.000Z",
+        "decision": null,
+        "investigatedCause": "workflow_gap",
+        "overlap": [],
+        "prior": {
+          "id": 47123951137,
+          "start": "2026-12-03T14:12:01Z",
+          "end": "2026-12-03T16:07:16Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/47123951137"
+        },
+        "next": {
+          "id": 47152554699,
+          "start": "2026-12-03T16:36:18Z",
+          "end": "2026-12-03T18:31:45Z",
+          "url": "https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/47152554699"
+        }
+      }
+    ]
+  },
+  "rollingMissed": [
+    "2026-12-03T16:30:00.000Z"
+  ],
+  "audit": {
+    "checks": 3995,
+    "failures": [],
+    "previousObservations": 196,
+    "fills": 194,
+    "depthChecks": 416,
+    "missingQuote": 7,
+    "missingDepth": 17,
+    "correction": "Initial independent depth calculation omitted documented one-cent price buffer; corrected and reran entire audit."
+  },
+  "execution": {
+    "run": 47367283515,
+    "job": 145160450179,
+    "status": "in_progress",
+    "scanStats": {
+      "attempted": 17660,
+      "successful": 17660,
+      "failed": 0,
+      "marketErrors": 597,
+      "historyStart": 1796191097,
+      "fallbackRequests": 1063,
+      "emptyActiveScans": 719,
+      "publicHostFallbacks": {
+        "recovered": 0,
+        "unresolved": 1238
+      },
+      "eventLookupFallbacks": {
+        "recovered": 20,
+        "unresolved": 118
+      },
+      "activeWindowChecks": {
+        "present": 10451,
+        "absent": 0
+      }
+    }
+  },
+  "limitations": [
+    "No historical reconstruction performed; no fabricated fills",
+    "No production fault injection or rate-limit test this session",
+    "One contract per fill; overlapping experiments",
+    "Billing not independently verified"
+  ]
+}
