@@ -1093,10 +1093,18 @@
       "KXBTC15M-26DEC022315-15"
     ],
     "retryMockTests": {
-      "checks": [],
-      "issues": [
-        "ReferenceError: URL is not defined"
-      ]
+      "checks": [
+        "5xx exponential retry",
+        "Retry-After honored",
+        "deadline stops retry and preserves cooldown",
+        "serialized cooldown survives restart and alternate host",
+        "404 not repeatedly retried per host",
+        "backoff cannot exceed deadline",
+        "429 exponential cooldown without Retry-After and reset on success",
+        "requests remain GET only"
+      ],
+      "issues": [],
+      "method": "Exact function source from pinned live_paper.mjs; mock clock, transport, URL hostname and timeout; no network requests. First attempt failed because the isolated runtime lacks URL; rerun with minimal URL mock."
     }
   },
   "execution": {
