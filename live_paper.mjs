@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import * as bankroll from './paper_bankrolls.mjs';
+import * as sized from './paper_bankrolls_sized.mjs';
 import {selectMarkets,coverage,expectedTicker,predictionCoverage} from './live_diagnostics.mjs';
 import {scorePredictions,applyPublicSettlement} from './live_prediction_outcomes.mjs';
 import {readFileSync,writeFileSync,existsSync,renameSync} from 'node:fs';
@@ -18,7 +19,12 @@ ledger.bankrollResearch500??=bankroll.init(now(),bank.modelSha,50000);
 const bank500=ledger.bankrollResearch500;
 if(bank500.startingCents!==50000||bank500.paperOnly!==true)throw Error('invalid $500 paper experiment');
 const bank500ModelMatches=bank500.modelSha===modelBlobSha;
-const experiments=[{bank,modelMatches:bankModelMatches},{bank:bank500,modelMatches:bank500ModelMatches}];
+// New prospective experiment; preserve both one-contract controls and their records.
+ledger.bankrollResearch500Sized??=sized.init(now(),bank.modelSha);
+const bankSized=ledger.bankrollResearch500Sized;
+if(bankSized.startingCents!==50000||bankSized.paperOnly!==true)throw Error('invalid sized paper experiment');
+const bankSizedModelMatches=bankSized.modelSha===modelBlobSha;
+const experiments=[{bank,modelMatches:bankModelMatches,api:bankroll},{bank:bank500,modelMatches:bank500ModelMatches,api:bankroll},{bank:bankSized,modelMatches:bankSizedModelMatches,api:sized}];
 // Public GET only. Kalshi fallback hosts share one persistent rate-limit cooldown.
 function makePublicGetter(fetchFn,clock,wait,cooldowns,deadline,timeoutSignal){
  return async function get(base,path,params={}){
@@ -77,14 +83,14 @@ async function marketWithEventFallback(kal,ticker,accept,report=()=>{}){
 const eventRecovery=state=>{const s=ledger.scanStats;s.eventLookupFallbacks??={recovered:0,unresolved:0};s.eventLookupFallbacks[state]++;};
 const price=(x,key)=>{const raw=x?.[key+'_dollars']??x?.[key];if(raw==null||String(raw).trim()==='')throw Error('missing quote');const v=x[key+'_dollars']!=null?Number(raw):Number(raw)/100;if(!Number.isFinite(v)||v<0||v>1)throw Error('bad quote');return v};
 async function bankQuote(ticker){
- const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));const quoteAt=now();
+ const quoteRequestAt=now();const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));const quoteAt=now();
  if(m.ticker!==ticker||!['active','open'].includes(m.status))return {status:'not_active',quoteAt};
  const rawAsks=Object.fromEntries(['yes','no'].map(side=>[side,price(m,side+'_ask')]));
  const asks=Object.fromEntries(['yes','no'].map(side=>[side,Math.ceil(100*rawAsks[side]-1e-9)]));
- const book=await kal('/markets/'+encodeURIComponent(ticker)+'/orderbook',{depth:10}),bookAt=now();
+ const bookRequestAt=now();const book=await kal('/markets/'+encodeURIComponent(ticker)+'/orderbook',{depth:10}),bookAt=now();
  const depthEvidence={requestedDepth:10,bidMultiplier:book.orderbook_fp?100:1,bids:{}};
  const depth=Object.fromEntries(['yes','no'].map(side=>{const opposite=side==='yes'?'no':'yes';const fp=book.orderbook_fp?.[opposite+'_dollars'],legacy=book.orderbook?.[opposite];const levels=fp??legacy??[];depthEvidence.bids[opposite]={source:fp!=null?'orderbook_fp':legacy!=null?'orderbook':'absent',levels};return [side,levels.reduce((sum,l)=>{const bid=Number(l[0])*(book.orderbook_fp?100:1),size=Number(l[1]);return sum+(Number.isFinite(bid)&&Number.isFinite(size)&&100-bid<=asks[side]+1+1e-8?Math.max(0,size):0);},0)];}));
- return {status:'ok',source:'Kalshi public market and orderbook GET',quoteAt,bookAt,rawAsks,asks,depth,depthEvidence};
+ return {status:'ok',source:'Kalshi public market and orderbook GET',ticker,marketStatus:m.status,quoteRequestAt,quoteAt,bookRequestAt,bookAt,rawMarketAsks:{yes:m.yes_ask_dollars??m.yes_ask,no:m.no_ask_dollars??m.no_ask},rawAsks,asks,depth,depthEvidence};
 }
 const fee=p=>Math.ceil(7*p*(100-p)/10000);
 function prediction(x,mid){const z=[1,...x.map((v,j)=>Math.max(-5,Math.min(5,(v-model.mean[j])/model.sd[j])))];const p=clamp(mid);return clamp(1/(1+Math.exp(-Math.log(p/(1-p))-model.w.reduce((s,v,j)=>s+v*z[j],0))));}
@@ -101,7 +107,7 @@ for(const [ticker,o] of Object.entries(ledger.observations)){
  applyPublicSettlement(o,m,now());
  }catch(e){errors.push({ticker,error:String(e)});}
 }
-for(const [ticker,o] of Object.entries(ledger.observations))if(o.predictionOutcome)for(const x of experiments)bankroll.settle(x.bank,ticker,o.predictionOutcome,o.predictionSettledAt);
+for(const [ticker,o] of Object.entries(ledger.observations))if(o.predictionOutcome)for(const x of experiments)x.api.settle(x.bank,ticker,o.predictionOutcome,o.predictionSettledAt);
 let markets=[],primary=[],fallback=[];
 ledger.scanStats.fallbackRequests??=0;ledger.scanStats.emptyActiveScans??=0;
 try{const response=await kal('/markets',{series_ticker:'KXBTC15M',status:'open',limit:100});if(!Array.isArray(response.markets)||response.cursor)throw Error('incomplete market list');primary=response.markets;markets=selectMarkets(primary,[],now());if(!markets.some(m=>Date.parse(m.close_time)/1000===Math.floor(now()/900)*900+900)){ledger.scanStats.fallbackRequests++;const t=now();const q=await kal('/markets',{series_ticker:'KXBTC15M',min_close_ts:t-1,max_close_ts:t+1800,limit:100},x=>Array.isArray(x?.markets)&&!x.cursor&&selectMarkets([],x.markets,t).some(m=>Date.parse(m.close_time)/1000===Math.floor(t/900)*900+900));if(!Array.isArray(q.markets)||q.cursor)throw Error('incomplete close-time list');fallback=q.markets;markets=selectMarkets(primary,fallback,now());}if(!markets.length)ledger.scanStats.emptyActiveScans++;ledger.scanStats.successful++;}catch(e){ledger.scanStats.failed++;errors.push({stage:'market-list',error:String(e)});}
@@ -130,9 +136,10 @@ for(const m of markets){
  if(a.some(c=>!c||!c.every(Number.isFinite)||c[4]<=0)){decision(m.ticker,'missing_spot_data',{missing:a.filter(c=>!c).length});continue;}
  const ret=n=>Math.log(a[60][4]/a[60-n][4])*1000,recent=a.slice(-15),rv=Math.sqrt(recent.slice(1).reduce((s,c,i)=>s+Math.log(c[4]/recent[i][4])**2,0))*1000;
  const v=a.slice(-5).reduce((s,c)=>s+c[5],0),base=a.slice(0,-5).reduce((s,c)=>s+c[5],0)/56*5;
- const p=prediction([100*(mid-(prev.bid+prev.ask)/2),100*(cur.ask-cur.bid),ret(3),ret(15),ret(60),rv,Math.log((v+1)/(base+1))],mid);
+ const signalFeatures=[100*(mid-(prev.bid+prev.ask)/2),100*(cur.ask-cur.bid),ret(3),ret(15),ret(60),rv,Math.log((v+1)/(base+1))];
+ const p=prediction(signalFeatures,mid);
  const choices=['yes','no'].map(side=>{const limit=Math.ceil(100*(side==='yes'?cur.ask:1-cur.bid)-1e-9)+1;return {side,limit,edge:(side==='yes'?p:1-p)-(limit+fee(limit))/100};}).filter(c=>c.limit>0&&c.limit<100&&c.edge>=.03).sort((a,b)=>b.edge-a.edge);
- const o={close,signal,observedAt:now(),p,marketProbability:mid,quoteEvidence:{source:'Kalshi public one-minute quote candles',signalEnd:signal,signalYesBid:cur.bid,signalYesAsk:cur.ask,previousEnd:close-720,previousYesBid:prev.bid,previousYesAsk:prev.ask,spotSource:'Coinbase BTC-USD candles (predictors only)'},regime:ret(15)>2?'rising':ret(15)<-2?'falling':'sideways',state:'no_signal',reason:'edge_below_threshold'};
+ const o={close,signal,observedAt:now(),p,marketProbability:mid,signalFeatures,modelBlobSha,quoteEvidence:{source:'Kalshi public one-minute quote candles',signalEnd:signal,signalYesBid:cur.bid,signalYesAsk:cur.ask,previousEnd:close-720,previousYesBid:prev.bid,previousYesAsk:prev.ask,spotSource:'Coinbase BTC-USD candles (predictors only)'},regime:ret(15)>2?'rising':ret(15)<-2?'falling':'sideways',state:'no_signal',reason:'edge_below_threshold'};
  if(now()>=close){decision(m.ticker,'data_error',{error:'prediction completed after close'});continue;}
  ledger.observations[m.ticker]=o;
  decision(m.ticker,o.state,{reason:o.reason,p:o.p});
@@ -145,7 +152,7 @@ for(const m of markets){
  const eligibleExperiments=experiments.filter(x=>x.modelMatches&&signal>=x.bank.startedAt&&!x.bank.windows[m.ticker]);
  if(eligibleExperiments.length){
   let q;try{q=await bankQuote(m.ticker);}catch(e){q={status:'error',error:String(e),at:now()};errors.push({ticker:m.ticker,stage:'bankroll-quote',error:String(e)});}
-  for(const x of eligibleExperiments)bankroll.record(x.bank,m.ticker,o,q);
+  for(const x of eligibleExperiments)x.api.record(x.bank,m.ticker,o,q);
  }
  ledger.observations[m.ticker]=o;decision(m.ticker,o.state,{reason:o.reason,p:o.p,visibleDepth:o.visibleDepth});
  }catch(e){errors.push({ticker:m.ticker,error:String(e)});decision(m.ticker,'data_error',{error:String(e)});}finally{requestDeadline=Infinity;}
@@ -162,6 +169,9 @@ bank.summary=bankroll.report(bank,now(),monthly);
 bank.summary.modelPinMatches=bankModelMatches;
 bank500.summary=bankroll.report(bank500,now(),monthly);
 bank500.summary.modelPinMatches=bank500ModelMatches;
+bankSized.summary=sized.report(bankSized,now(),monthly);
+bankSized.summary.modelPinMatches=bankSizedModelMatches;
+if(!bankSizedModelMatches)errors.push({stage:'bankroll-sized-model-pin',error:'Frozen model changed; prospective entries disabled'});
 if(!bank500ModelMatches)errors.push({stage:'bankroll-500-model-pin',error:'Frozen model changed; prospective entries disabled'});
 if(!bankModelMatches)errors.push({stage:'bankroll-model-pin',error:'Frozen model changed; prospective entries disabled, existing settlements preserved'});
 ledger.errors=errors;writeFileSync(file+'.tmp',JSON.stringify(ledger,null,2)+'\n');renameSync(file+'.tmp',file);console.log(JSON.stringify(ledger.summary));if(errors.some(e=>e.stage==='market-list'))process.exitCode=2;
