@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - spot_horizons.mjs
+      - spot_forecast.mjs
       - .github/workflows/spot-horizons.yml
 permissions:
   contents: write
@@ -24,9 +25,11 @@ jobs:
       - run: |
           node --check spot_horizons.mjs
           node spot_horizons.mjs
+          node --check spot_forecast.mjs
+          node spot_forecast.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research-status/spot-horizons.json
+          git add research-status/spot-horizons.json research-status/spot-forecast.json
           if ! git diff --cached --quiet; then
             git commit -m "Update descriptive spot research"
             git pull --rebase origin main
