@@ -10,6 +10,7 @@ on:
       - live_prediction_outcomes.mjs
       - live_diagnostics.mjs
       - paper_bankrolls.mjs
+      - paper_bankrolls_sized.mjs
 permissions:
   contents: write
   actions: write
@@ -33,6 +34,7 @@ jobs:
           mkdir -p research-status
           node --check live_paper.mjs
           node paper_bankrolls.mjs --test
+          node paper_bankrolls_sized.mjs --test
           node live_diagnostics.mjs --test
           node live_prediction_outcomes.mjs --test
           checkpoint() {
