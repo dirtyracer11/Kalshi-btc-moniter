@@ -33,6 +33,17 @@ function sizedPaperModule(){
   }
   return quantity?{quantity,principalCents:principal,feeCents:fees,fills}:{reason:'no_affordable_liquidity_within_limit'};
  }
+ const day=at=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Indiana/Indianapolis',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(at*1000));
+ const dailyLossCapCents=10000;
+ function dailyRisk(s,n,at){
+  let realized=0,pending=0;
+  for(const w of Object.values(s.windows)){
+   const e=w.entries?.[n];if(!e)continue;
+   if(e.state==='settled'&&day(e.settledAt)===day(at))realized+=e.netCents;
+   if(e.state==='pending')pending+=e.principalCents+e.feeCents;
+  }
+  return {realizedCents:realized,pendingRiskCents:pending,remainingCents:Math.max(0,dailyLossCapCents-Math.max(0,-realized)-pending)};
+ }
  function record(s,ticker,o,q){
   if(s.windows[ticker]||o.signal<s.startedAt||!valid(o.p)||!valid(o.marketProbability)||!integer(o.signal)||o.close!==o.signal+600||!integer(o.observedAt)||o.observedAt<o.signal||o.observedAt>o.signal+240)return false;
   const w=s.windows[ticker]={signal:o.signal,close:o.close,p:o.p,marketProbability:o.marketProbability,predictionObservedAt:o.observedAt,signalQuote:o.quoteEvidence,execution:q,entries:{}};
@@ -44,8 +55,9 @@ function sizedPaperModule(){
     const x=['yes','no'].map(side=>{const raw=side==='yes'?o.quoteEvidence?.signalYesAsk:1-o.quoteEvidence?.signalYesBid;const limit=valid(raw)?cents(raw)+1:NaN;return {side,limit,edge:(side==='yes'?o.p:1-o.p)-(limit+fee(1,limit))/100};}).filter(x=>x.limit>0&&x.limit<100&&x.edge+1e-12>=thresholds[n]).sort((a,b)=>b.edge-a.edge)[0];
     if(!x){w.entries[n]={state:'no_signal'};continue;}({side,limit,edge}=x);
    }
-   const budget=Math.min(a.cashCents,Math.floor(a.equityCents*riskBps[n]/10000));
+   const risk=dailyRisk(s,n,o.observedAt); const budget=Math.min(a.cashCents,Math.floor(a.equityCents*riskBps[n]/10000),risk.remainingCents);
    const e=w.entries[n]={state:'no_fill',side,limitCents:limit??null,signalEdge:edge??null,budgetCents:budget};
+   if(!risk.remainingCents){e.reason='daily_loss_limit';continue;}
    if(!good){e.reason='missing_or_stale_live_quote';continue;}
    const p=plan(q,side,limit,budget);if(p.reason){e.reason=p.reason;continue;}
    Object.assign(e,p,{state:'pending',entryAt:q.bookAt});
@@ -58,7 +70,7 @@ function sizedPaperModule(){
   w.outcome=outcome;w.settledAt=at;
   for(const n of names){const e=w.entries[n],a=s.accounts[n];if(e.state!=='pending')continue;const win=e.side===outcome,payout=win?100*e.quantity:0;a.cashCents+=payout;a.reservedCents-=e.principalCents;a.payoutCents+=payout;a[win?'wins':'losses']++;equity(a);Object.assign(e,{state:'settled',win,payoutCents:payout,netCents:payout-e.principalCents-e.feeCents,settledAt:at});}return true;
  }
- function report(s,at,monthly){const rows=Object.values(s.windows),settled=rows.filter(w=>w.outcome);return {asOf:at,windows:rows.length,settledPredictions:settled.length,correct:settled.filter(w=>(w.p>=.5)===(w.outcome==='yes')).length,marketCorrect:settled.filter(w=>(w.marketProbability>=.5)===(w.outcome==='yes')).length,sharedOverheadUsd:monthly*12*Math.max(0,at-s.startedAt)/86400/365.2425,accounts:Object.fromEntries(names.map(n=>[n,{...s.accounts[n],netPnlCents:s.accounts[n].equityCents-s.startingCents,pending:rows.filter(w=>w.entries[n].state==='pending').length}]))};}
+ function report(s,at,monthly){const rows=Object.values(s.windows),settled=rows.filter(w=>w.outcome);return {asOf:at,windows:rows.length,settledPredictions:settled.length,correct:settled.filter(w=>(w.p>=.5)===(w.outcome==='yes')).length,marketCorrect:settled.filter(w=>(w.marketProbability>=.5)===(w.outcome==='yes')).length,sharedOverheadUsd:monthly*12*Math.max(0,at-s.startedAt)/86400/365.2425,accounts:Object.fromEntries(names.map(n=>[n,{...s.accounts[n],netPnlCents:s.accounts[n].equityCents-s.startingCents,dailyLossCapCents,dailyRisk:dailyRisk(s,n,at),pending:rows.filter(w=>w.entries[n].state==='pending').length}]))};}
  function test(){
   let count=0;const ok=(x)=>{if(!x)throw Error('sized paper assertion '+(count+1));count++;};
   const t=1800000300,o={signal:t,close:t+600,observedAt:t+1,p:.8,marketProbability:.5,quoteEvidence:{signalYesAsk:.51,signalYesBid:.49}};
@@ -75,6 +87,12 @@ function sizedPaperModule(){
   const l=init(t,'frozen');ok(record(l,'stale',o,{...q,bookAt:t+250}));ok(l.accounts.directional.fills===0);
   ok(record(l,'loss',o,q));ok(settle(l,'loss','no',t+601));ok(names.every(n=>l.accounts[n].equityCents===50000-l.windows.loss.entries[n].principalCents-l.windows.loss.entries[n].feeCents));
   ok(report(l,t+86400,27).sharedOverheadUsd>0);
+  const cap=init(t,'frozen');cap.windows.old={entries:{directional:{state:'settled',settledAt:t,netCents:-9900}}};
+  ok(dailyRisk(cap,'directional',t).remainingCents===100);
+  ok(record(cap,'cap',o,q));ok(cap.windows.cap.entries.directional.budgetCents===100);
+  cap.windows.old.entries.directional.netCents=-10000;
+  ok(record(cap,'blocked',o,q));ok(cap.windows.blocked.entries.directional.reason==='daily_loss_limit');
+  ok(dailyRisk(cap,'directional',t+86400).remainingCents>0);
   return count;
  }
  return {init,record,settle,report,test,plan};
