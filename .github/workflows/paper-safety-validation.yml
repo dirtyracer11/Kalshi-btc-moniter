@@ -1,0 +1,27 @@
+name: Paper safety validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/paper-safety-validation.yml
+      - paper_bankrolls_sized.mjs
+      - paper_bankrolls.mjs
+      - live_paper.mjs
+      - paper-control.json
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check live_paper.mjs
+          node paper_bankrolls.mjs --test
+          node paper_bankrolls_sized.mjs --test
+          node live_diagnostics.mjs --test
+          node live_prediction_outcomes.mjs --test
