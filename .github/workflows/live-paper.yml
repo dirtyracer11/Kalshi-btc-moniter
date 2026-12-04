@@ -4,6 +4,7 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - .github/workflows/live-paper.yml
       - live_paper.mjs
@@ -11,6 +12,8 @@ on:
       - live_diagnostics.mjs
       - paper_bankrolls.mjs
       - paper_bankrolls_sized.mjs
+      - paper_depth.mjs
+      - paper_gate.mjs
 permissions:
   contents: write
   actions: write
@@ -19,6 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sample:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 125
     steps:
@@ -86,8 +90,12 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Update live paper ledger"
             for attempt in 1 2 3; do
-              git pull --rebase origin main
-              if git push origin HEAD:main; then exit 0; fi
+              if git pull --rebase origin main; then
+                if git push origin HEAD:main; then exit 0; fi
+              else
+                git rebase --abort || true
+              fi
+              sleep 2
             done
             exit 1
           fi

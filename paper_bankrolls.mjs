@@ -7,7 +7,7 @@ function bankrollModule(){
  function init(at,modelSha,startingCents=2000){if(!Number.isSafeInteger(startingCents)||startingCents<=0)throw Error('invalid paper bankroll');return {version:1,paperOnly:true,startedAt:at,modelSha,startingCents,quantity:1,thresholds:{...thresholds},assumptions:'One hypothetical immediate fill at live ask rounded up plus one cent, only if displayed opposite bid depth supports one contract at that price. No actual fill or guarantee; assumed rounded-up taker fee 7% of price times complement. Pending equity at paid principal, not marked to market. No borrowing or replenishment.',accounts:Object.fromEntries(names.map(n=>[n,account(startingCents)])),windows:{}};}
  function equity(a){a.equityCents=a.cashCents+a.reservedCents;a.peakCents=Math.max(a.peakCents,a.equityCents);a.drawdownCents=Math.max(a.drawdownCents,a.peakCents-a.equityCents);}
  function record(s,ticker,o,q){
-  if(s.windows[ticker]||o.signal<s.startedAt||!valid(o.p)||!valid(o.marketProbability)||!Number.isSafeInteger(o.signal)||o.close!==o.signal+600||o.observedAt<o.signal||o.observedAt>o.signal+240)return false;
+  if(s.windows[ticker]||o.signal<s.startedAt||!valid(o.p)||!valid(o.marketProbability)||!Number.isSafeInteger(o.signal)||o.close!==o.signal+600||!Number.isSafeInteger(o.observedAt)||o.observedAt<o.signal||o.observedAt>o.signal+240)return false;
   const w={signal:o.signal,close:o.close,p:o.p,marketProbability:o.marketProbability,predictionObservedAt:o.observedAt,signalQuote:o.quoteEvidence,execution:q,entries:{}};
   s.windows[ticker]=w;
   const good=q&&q.status==='ok'&&Number.isSafeInteger(q.quoteAt)&&Number.isSafeInteger(q.bookAt)&&q.quoteAt>=o.observedAt&&q.bookAt>=q.quoteAt&&q.bookAt-q.quoteAt<=30&&q.bookAt<=o.signal+240;
@@ -15,11 +15,11 @@ function bankrollModule(){
    const a=s.accounts[n];let side,limit,edge;
    if(n==='directional'){side=o.p>=.5?'yes':'no';}
    else{
-    const x=['yes','no'].map(side=>{const lim=cents(side==='yes'?o.quoteEvidence.signalYesAsk:1-o.quoteEvidence.signalYesBid)+1;return {side,limit:lim,edge:(side==='yes'?o.p:1-o.p)-(lim+fee(lim))/100};}).filter(x=>x.limit>0&&x.limit<100&&x.edge+1e-12>=thresholds[n]).sort((a,b)=>b.edge-a.edge)[0];
+    const x=['yes','no'].map(side=>{const lim=cents(side==='yes'?o.quoteEvidence?.signalYesAsk:1-o.quoteEvidence?.signalYesBid)+1;return {side,limit:lim,edge:(side==='yes'?o.p:1-o.p)-(lim+fee(lim))/100};}).filter(x=>x.limit>0&&x.limit<100&&x.edge+1e-12>=thresholds[n]).sort((a,b)=>b.edge-a.edge)[0];
     if(!x){w.entries[n]={state:'no_signal'};continue;}({side,limit,edge}=x);
    }
    const e=w.entries[n]={side,limitCents:limit??null,signalEdge:edge??null,state:'no_fill'};
-   if(!good){e.reason='missing_or_stale_live_quote';continue;}
+   if(!good){e.reason=q?.status==='paper_paused'?q.reason:'missing_or_stale_live_quote';continue;}
    const ask=q.asks[side], cost=ask+1;
    e.askCents=ask;e.costCents=cost;
    if(!Number.isInteger(ask)||ask<=0||cost>=100){e.reason='invalid_ask';continue;}

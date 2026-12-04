@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: '17 * * * *'
   push:
+    branches: [main]
     paths:
       - spot_horizons.mjs
       - spot_forecast.mjs
@@ -15,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

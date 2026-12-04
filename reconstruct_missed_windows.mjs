@@ -1,5 +1,17 @@
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+// The archive docs expose decimal-dollar OHLC values, not legacy integer cents.
+function archiveQuotes(rows){
+ if(!Array.isArray(rows))throw Error('invalid archived candles');
+ return rows.map(row=>({...row,...Object.fromEntries(['yes_bid','yes_ask'].map(side=>{
+  const x=row[side],v=x?.close_dollars??x?.close;
+  return [side,{...x,close_dollars:typeof v==='string'&&/^(?:0(?:\.[0-9]+)?|1(?:\.0+)?)$/.test(v)?v:null,close:null}];
+ }))}));
+}
+async function withArchive(primary,archive){
+ try{return {value:await primary(),archived:false};}
+ catch(e){if(e.status!==404)throw e;return {value:await archive(),archived:true};}
+}
 function historicalModel(){
  const clamp=p=>Math.max(.005,Math.min(.995,p));
  const price=(x,key)=>{const raw=x?.[key+'_dollars']??x?.[key];if(raw==null||String(raw).trim()==='')throw Error('missing quote');const v=x[key+'_dollars']!=null?Number(raw):Number(raw)/100;if(!Number.isFinite(v)||v<0||v>1)throw Error('bad quote');return v;};
@@ -32,7 +44,12 @@ function historicalModel(){
  return {reconstruct,test};
 }
 const {reconstruct,test}=historicalModel();
-const tests=test();
+let tests=test();
+const normalized=archiveQuotes([{yes_bid:{close:'0.4700'},yes_ask:{close:'0.4900'}}])[0];
+if(normalized.yes_bid.close_dollars!=='0.4700'||normalized.yes_bid.close!==null)throw Error('archived quote normalization');
+const fallback=await withArchive(async()=>{throw Object.assign(Error('not found'),{status:404});},async()=>123);
+if(!fallback.archived||fallback.value!==123)throw Error('archived fallback');
+tests+=2;
 if(process.argv.includes('--test')){console.log(JSON.stringify({historicalAssertionsPassed:tests}));process.exit(0);}
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const ledger=read('research-status/live-paper.json');
@@ -51,29 +68,43 @@ async function get(base,path,params={}){
   try{
    const r=await fetch(u,{method:'GET',signal:AbortSignal.timeout(8000)});
    if(r.status===429){rateLimited=true;throw Error('HTTP 429; research halted, Retry-After='+r.headers.get('Retry-After'));}
-   if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{permanent:r.status<500});
+   if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{permanent:r.status<500,status:r.status});
    return await r.json();
   }catch(e){if(rateLimited||e.permanent||i===1)throw e;await wait(1000*2**i);}
  }
 }
 const kal='https://external-api.kalshi.com/trade-api/v2',coin='https://api.exchange.coinbase.com';
+const path='research-status/historical-missed-reconstruction.json';
+const prior=existsSync(path)?read(path):null;
+const priorRows=new Map(prior?.modelBlobSha===sha?prior.rows.map(row=>[row.ticker,row]):[]);
 const rows=[];
 for(const x of original){
  const close=Date.parse(x.close)/1000,signal=close-600,last=signal-120,iso=t=>new Date(t*1000).toISOString();
  const row={...x,signal,classification:'historical_reconstruction_only',retrievedAt:new Date().toISOString(),status:'unavailable',fill:null};
  if(ledger.observations[x.ticker]){row.reason='already present as live record; no duplicate reconstruction';rows.push(row);continue;}
+ const old=priorRows.get(x.ticker);
+ if(old?.status==='reconstructed'&&typeof old.correct==='boolean'&&old.fill===null){rows.push(old);continue;}
  let cs,spot;
- try{const r=await get(kal,'/series/KXBTC15M/markets/'+encodeURIComponent(x.ticker)+'/candlesticks',{start_ts:close-780,end_ts:signal,period_interval:1});cs=r.candlesticks;if(!Array.isArray(cs))throw Error('invalid historical quote response');}
+ const pathTicker=encodeURIComponent(x.ticker);
+ try{
+  const params={start_ts:close-780,end_ts:signal,period_interval:1};
+  const r=await withArchive(()=>get(kal,'/series/KXBTC15M/markets/'+pathTicker+'/candlesticks',params),
+   ()=>get(kal,'/historical/markets/'+pathTicker+'/candlesticks',params));
+  if(r.value.ticker!==x.ticker)throw Error('candle ticker mismatch');
+  cs=r.archived?archiveQuotes(r.value.candlesticks):r.value.candlesticks;
+  row.quoteSource=r.archived?'Kalshi historical archive':'Kalshi recent market candles';
+  if(!Array.isArray(cs))throw Error('invalid historical quote response');
+ }
  catch(e){row.quoteError=String(e);}
  try{spot=await get(coin,'/products/BTC-USD/candles',{granularity:60,start:iso(last-3600),end:iso(last+60)});if(!Array.isArray(spot))throw Error('invalid historical spot response');}
  catch(e){row.spotError=String(e);}
  if(!row.quoteError&&!row.spotError){try{Object.assign(row,reconstruct(close,cs,spot,model),{status:'reconstructed'});}catch(e){row.reason=String(e);}}
  if(row.status==='reconstructed'){
-  try{const {market:m}=await get(kal,'/markets/'+encodeURIComponent(x.ticker));if(m?.ticker!==x.ticker||!['settled','finalized'].includes(m.status)||!['yes','no'].includes(m.result)||m.is_provisional===true)throw Error('settlement not verified');row.outcome=m.result;row.correct=(row.p>=.5)===(m.result==='yes');}
+  try{const {value:{market:m}}=await withArchive(()=>get(kal,'/markets/'+pathTicker),()=>get(kal,'/historical/markets/'+pathTicker));if(m?.ticker!==x.ticker||!['settled','finalized'].includes(m.status)||!['yes','no'].includes(m.result)||m.is_provisional===true)throw Error('settlement not verified');row.outcome=m.result;row.correct=(row.p>=.5)===(m.result==='yes');}
   catch(e){row.outcomeError=String(e);}
  }
- rows.push(row);
+ rows.push(row.status!=='reconstructed'&&old?.status==='reconstructed'?old:row);
 }
 const reconstructed=rows.filter(r=>r.status==='reconstructed'),scored=reconstructed.filter(r=>typeof r.correct==='boolean');
 const report={paperOnly:true,modelBlobSha:sha,generatedAt:new Date().toISOString(),originalWindows:32,reconstructed:reconstructed.length,unavailable:32-reconstructed.length,scored:scored.length,correct:scored.filter(r=>r.correct).length,rateLimited,tests,limitations:'Retrospective API candles, not proof of live availability. Only original pre-signal inputs used; no fills, no changes to live coverage or ledger. Missing evidence remains unavailable.',rows};
-writeFileSync('research-status/historical-missed-reconstruction.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({...report,rows:undefined}));
+writeFileSync(path,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({...report,rows:undefined}));

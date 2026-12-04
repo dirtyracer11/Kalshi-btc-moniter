@@ -7,15 +7,25 @@ function sizedPaperModule(){
  const valid=p=>typeof p==='number'&&Number.isFinite(p)&&p>=0&&p<=1;
  const integer=Number.isSafeInteger;
  const init=(at,modelSha,startingCents=50000,dailyLossCapCents=10000)=>({version:1,paperOnly:true,startedAt:at,modelSha,startingCents,dailyLossCapCents,riskBps:{...riskBps},thresholds:{...thresholds},assumptions:'Independent paper alternatives. Per-window all-in risk cap 5/2/1% of current equity, 10% of displayed depth per price level, maximum one-cent walk plus one-cent adverse price buffer, conservative rounded fee per level. No guaranteed fills; no real orders. Original one-contract accounts unchanged.',accounts:Object.fromEntries(names.map(n=>[n,{cashCents:startingCents,reservedCents:0,feesCents:0,payoutCents:0,wins:0,losses:0,fills:0,contracts:0,equityCents:startingCents,peakCents:startingCents,drawdownCents:0}])),windows:{}});
+ const largeTicketRules=Object.freeze({minPrincipalCents:50000,maxAllInCents:100000});
+ function initLargeTicket(at,modelSha) {
+  const s=init(at,modelSha,500000,largeTicketRules.maxAllInCents);
+  s.ticketRules={...largeTicketRules};
+  s.riskBps={};
+  s.assumptions='Three independent large-only paper accounts. Minimum $500 principal; maximum $1,000 including fees and $1,000 daily risk cap. Smaller fills are discarded. Same visible-depth and price constraints as the sized controls. No real orders.';
+  return s;
+ }
+ const accountNames=s=>Object.keys(s.accounts);
  function equity(a){a.equityCents=a.cashCents+a.reservedCents;a.peakCents=Math.max(a.peakCents,a.equityCents);a.drawdownCents=Math.max(a.drawdownCents,a.peakCents-a.equityCents);}
  function plan(q,side,limit,budget){
   const opposite=side==='yes'?'no':'yes',e=q?.depthEvidence,bids=e?.bids?.[opposite],ask=q?.asks?.[side];
   if(!integer(ask)||ask<1||ask>=99||!integer(budget)||budget<1)return {reason:'invalid_ask_or_budget'};
-  if(![1,100].includes(e?.bidMultiplier)||!Array.isArray(bids?.levels)||!['orderbook','orderbook_fp'].includes(bids.source)||((bids.source==='orderbook_fp')!==(e.bidMultiplier===100)))return {reason:'missing_raw_depth'};
+  const multiplier=bids?.bidMultiplier??e?.bidMultiplier;
+  if(![1,100].includes(multiplier)||!Array.isArray(bids?.levels)||!['orderbook','orderbook_fp'].includes(bids.source)||((bids.source==='orderbook_fp')!==(multiplier===100)))return {reason:'missing_raw_depth'};
   const rows=[],seen=new Set();
   for(const row of bids.levels){
    if(!Array.isArray(row)||row.length!==2||row.some(v=>v===null||typeof v==='boolean'||String(v).trim()===''))return {reason:'invalid_depth'};
-   const bid=Number(row[0])*e.bidMultiplier,size=Number(row[1]);
+   const bid=Number(row[0])*multiplier,size=Number(row[1]);
    if(!Number.isFinite(bid)||!Number.isFinite(size)||bid<0||bid>100||size<0)return {reason:'invalid_depth'};
    const key=bid.toFixed(8);if(seen.has(key))return {reason:'duplicate_depth_level'};seen.add(key);
    if(size>0)rows.push({bookAsk:Math.ceil(100-bid-1e-8),size});
@@ -48,18 +58,20 @@ function sizedPaperModule(){
   if(s.windows[ticker]||o.signal<s.startedAt||!valid(o.p)||!valid(o.marketProbability)||!integer(o.signal)||o.close!==o.signal+600||!integer(o.observedAt)||o.observedAt<o.signal||o.observedAt>o.signal+240)return false;
   const w=s.windows[ticker]={signal:o.signal,close:o.close,p:o.p,marketProbability:o.marketProbability,predictionObservedAt:o.observedAt,signalQuote:o.quoteEvidence,execution:q,entries:{}};
   const good=q?.status==='ok'&&integer(q.quoteAt)&&integer(q.bookAt)&&q.quoteAt>=o.observedAt&&q.bookAt>=q.quoteAt&&q.bookAt-q.quoteAt<=30&&q.bookAt<=o.signal+240;
-  for(const n of names){
+  for(const n of accountNames(s)){
    const a=s.accounts[n];let side,limit,edge;
    if(n==='directional')side=o.p>=.5?'yes':'no';
    else{
     const x=['yes','no'].map(side=>{const raw=side==='yes'?o.quoteEvidence?.signalYesAsk:1-o.quoteEvidence?.signalYesBid;const limit=valid(raw)?cents(raw)+1:NaN;return {side,limit,edge:(side==='yes'?o.p:1-o.p)-(limit+fee(1,limit))/100};}).filter(x=>x.limit>0&&x.limit<100&&x.edge+1e-12>=thresholds[n]).sort((a,b)=>b.edge-a.edge)[0];
     if(!x){w.entries[n]={state:'no_signal'};continue;}({side,limit,edge}=x);
    }
-   const risk=dailyRisk(s,n,o.observedAt); const budget=Math.min(a.cashCents,Math.floor(a.equityCents*riskBps[n]/10000),risk.remainingCents);
+   const risk=dailyRisk(s,n,o.observedAt); const budget=Math.min(a.cashCents,(s.ticketRules?.maxAllInCents??Math.floor(a.equityCents*riskBps[n]/10000)),risk.remainingCents);
    const e=w.entries[n]={state:'no_fill',side,limitCents:limit??null,signalEdge:edge??null,budgetCents:budget};
    if(!risk.remainingCents){e.reason='daily_loss_limit';continue;}
-   if(!good){e.reason='missing_or_stale_live_quote';continue;}
+   if(!good){e.reason=q?.status==='paper_paused'?q.reason:'missing_or_stale_live_quote';continue;}
+   if(s.ticketRules&&budget<=s.ticketRules.minPrincipalCents){e.reason='large_ticket_budget_below_minimum';continue;}
    const p=plan(q,side,limit,budget);if(p.reason){e.reason=p.reason;continue;}
+   if(s.ticketRules&&p.principalCents<s.ticketRules.minPrincipalCents){e.reason='large_ticket_depth_below_minimum';continue;}
    Object.assign(e,p,{state:'pending',entryAt:q.bookAt});
    a.cashCents-=p.principalCents+p.feeCents;a.reservedCents+=p.principalCents;a.feesCents+=p.feeCents;a.fills++;a.contracts+=p.quantity;equity(a);
   }
@@ -68,9 +80,9 @@ function sizedPaperModule(){
  function settle(s,ticker,outcome,at){
   const w=s.windows[ticker];if(!w||w.outcome||!['yes','no'].includes(outcome)||!integer(at)||at<w.close)return false;
   w.outcome=outcome;w.settledAt=at;
-  for(const n of names){const e=w.entries[n],a=s.accounts[n];if(e.state!=='pending')continue;const win=e.side===outcome,payout=win?100*e.quantity:0;a.cashCents+=payout;a.reservedCents-=e.principalCents;a.payoutCents+=payout;a[win?'wins':'losses']++;equity(a);Object.assign(e,{state:'settled',win,payoutCents:payout,netCents:payout-e.principalCents-e.feeCents,settledAt:at});}return true;
+  for(const n of accountNames(s)){const e=w.entries[n],a=s.accounts[n];if(e.state!=='pending')continue;const win=e.side===outcome,payout=win?100*e.quantity:0;a.cashCents+=payout;a.reservedCents-=e.principalCents;a.payoutCents+=payout;a[win?'wins':'losses']++;equity(a);Object.assign(e,{state:'settled',win,payoutCents:payout,netCents:payout-e.principalCents-e.feeCents,settledAt:at});}return true;
  }
- function report(s,at,monthly){const rows=Object.values(s.windows),settled=rows.filter(w=>w.outcome);return {asOf:at,windows:rows.length,settledPredictions:settled.length,correct:settled.filter(w=>(w.p>=.5)===(w.outcome==='yes')).length,marketCorrect:settled.filter(w=>(w.marketProbability>=.5)===(w.outcome==='yes')).length,sharedOverheadUsd:monthly*12*Math.max(0,at-s.startedAt)/86400/365.2425,accounts:Object.fromEntries(names.map(n=>[n,{...s.accounts[n],netPnlCents:s.accounts[n].equityCents-s.startingCents,dailyLossCapCents:s.dailyLossCapCents??dailyLossCapCents,dailyRisk:dailyRisk(s,n,at),pending:rows.filter(w=>w.entries[n].state==='pending').length}]))};}
+ function report(s,at,monthly){const rows=Object.values(s.windows),settled=rows.filter(w=>w.outcome);return {asOf:at,windows:rows.length,settledPredictions:settled.length,correct:settled.filter(w=>(w.p>=.5)===(w.outcome==='yes')).length,marketCorrect:settled.filter(w=>(w.marketProbability>=.5)===(w.outcome==='yes')).length,sharedOverheadUsd:monthly*12*Math.max(0,at-s.startedAt)/86400/365.2425,accounts:Object.fromEntries(accountNames(s).map(n=>[n,{...s.accounts[n],netPnlCents:s.accounts[n].equityCents-s.startingCents,dailyLossCapCents:s.dailyLossCapCents??dailyLossCapCents,dailyRisk:dailyRisk(s,n,at),pending:rows.filter(w=>w.entries[n].state==='pending').length}]))};}
  function test(){
   let count=0;const ok=(x)=>{if(!x)throw Error('sized paper assertion '+(count+1));count++;};
   const t=1800000300,o={signal:t,close:t+600,observedAt:t+1,p:.8,marketProbability:.5,quoteEvidence:{signalYesAsk:.51,signalYesBid:.49}};
@@ -94,10 +106,19 @@ function sizedPaperModule(){
   ok(record(cap,'blocked',o,q));ok(cap.windows.blocked.entries.directional.reason==='daily_loss_limit');
   ok(dailyRisk(cap,'directional',t+86400).remainingCents>0);
   const large=init(t,'frozen',500000,50000);ok(large.accounts.directional.cashCents===500000);ok(dailyRisk(large,'directional',t).remainingCents===50000);
+  const ticket=initLargeTicket(t,'frozen');
+  ok(record(ticket,'small',o,q));ok(ticket.windows.small.entries.directional.reason==='large_ticket_depth_below_minimum');
+  const deep=structuredClone(q);deep.depthEvidence.bids.no.levels=[['0.49','30000']];
+  ok(record(ticket,'deep',o,deep));const e=ticket.windows.deep.entries.directional;
+  ok(e.principalCents>=50000&&e.principalCents+e.feeCents<=100000);
+  ok(record(ticket,'over',o,deep));ok(ticket.windows.over.entries.directional.state==='no_fill');
+  ok(settle(ticket,'deep','no',t+601));ok(ticket.accounts.directional.equityCents===500000-e.principalCents-e.feeCents);
+  ok(Object.keys(report(ticket,t+601,27).accounts).length===3);
+  ok(names.every(n=>ticket.windows.deep.entries[n].principalCents>=50000));
   return count;
  }
- return {init,record,settle,report,test,plan};
+ return {init,initLargeTicket,record,settle,report,test,plan};
 }
-const {init,record,settle,report,test,plan}=sizedPaperModule();
-export {init,record,settle,report,plan};
+const {init,initLargeTicket,record,settle,report,test,plan}=sizedPaperModule();
+export {init,initLargeTicket,record,settle,report,plan};
 if(process.argv.includes('--test'))console.log(JSON.stringify({sizedPaperAssertionsPassed:test()}));
