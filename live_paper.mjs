@@ -24,7 +24,11 @@ ledger.bankrollResearch500Sized??=sized.init(now(),bank.modelSha);
 const bankSized=ledger.bankrollResearch500Sized;
 if(bankSized.startingCents!==50000||bankSized.paperOnly!==true)throw Error('invalid sized paper experiment');
 const bankSizedModelMatches=bankSized.modelSha===modelBlobSha;
-const experiments=[{bank,modelMatches:bankModelMatches,api:bankroll},{bank:bank500,modelMatches:bank500ModelMatches,api:bankroll},{bank:bankSized,modelMatches:bankSizedModelMatches,api:sized}];
+ledger.bankrollResearch5000Sized??=sized.init(now(),bank.modelSha,500000,50000);
+const bankLarge=ledger.bankrollResearch5000Sized;
+if(bankLarge.startingCents!==500000||bankLarge.dailyLossCapCents!==50000||bankLarge.paperOnly!==true)throw Error('invalid large paper experiment');
+const bankLargeMatches=bankLarge.modelSha===modelBlobSha;
+const experiments=[{bank:bankLarge,modelMatches:bankLargeMatches,api:sized},{bank,modelMatches:bankModelMatches,api:bankroll},{bank:bank500,modelMatches:bank500ModelMatches,api:bankroll},{bank:bankSized,modelMatches:bankSizedModelMatches,api:sized}];
 // Public GET only. Kalshi fallback hosts share one persistent rate-limit cooldown.
 function makePublicGetter(fetchFn,clock,wait,cooldowns,deadline,timeoutSignal){
  return async function get(base,path,params={}){
@@ -169,6 +173,9 @@ bank.summary=bankroll.report(bank,now(),monthly);
 bank.summary.modelPinMatches=bankModelMatches;
 bank500.summary=bankroll.report(bank500,now(),monthly);
 bank500.summary.modelPinMatches=bank500ModelMatches;
+bankLarge.summary=sized.report(bankLarge,now(),monthly);
+bankLarge.summary.modelPinMatches=bankLargeMatches;
+if(!bankLargeMatches)errors.push({stage:'bankroll-large-model-pin',error:'Frozen model changed; prospective entries disabled'});
 bankSized.summary=sized.report(bankSized,now(),monthly);
 bankSized.summary.modelPinMatches=bankSizedModelMatches;
 if(!bankSizedModelMatches)errors.push({stage:'bankroll-sized-model-pin',error:'Frozen model changed; prospective entries disabled'});
