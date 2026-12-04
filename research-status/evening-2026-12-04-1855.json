@@ -1,0 +1,151 @@
+{
+  "paperOnly": true,
+  "checkpoint": "14be6bc611dce45bd009369e0343244fbc14fb58",
+  "asOf": "2026-12-04T23:55:13Z",
+  "previousCheckpoint": "e1c742ba627d7491c72374c1263b9d17617a6fe1",
+  "independentAudit": {
+    "checks": 4140,
+    "discrepancies": 0,
+    "scope": "Prior observation prediction fields, unique closing timestamps, rolling closed-window coverage, all nine requested accounts' cash/reserves/fees/payouts/wins/losses, sized fills' budget/quantities/principal/fees/displayed liquidity cap, reconstructed quote and spot input cutoff and no historical fills."
+  },
+  "coverage": {
+    "rollingExpected": 96,
+    "rollingCaptured": 96,
+    "rollingBeforeClose": 96,
+    "ledgerRollingLate": 0,
+    "consecutiveIncludingPending": 126,
+    "lifetimeClosedExpected": 263,
+    "lifetimeClosedPredicted": 231,
+    "lifetimeMisses": 32
+  },
+  "prediction": {
+    "correct": 167,
+    "settled": 231,
+    "marketCorrect": 164
+  },
+  "scans": {
+    "successful": 20532,
+    "failed": 0,
+    "marketErrors": 618
+  },
+  "accounts": {
+    "original20": [
+      {
+        "strategy": "directional",
+        "equity": 16.83,
+        "wins": 87,
+        "losses": 32,
+        "fees": 2.04
+      },
+      {
+        "strategy": "moderate",
+        "equity": 21.97,
+        "wins": 22,
+        "losses": 10,
+        "fees": 0.61
+      },
+      {
+        "strategy": "conservative",
+        "equity": 20.28,
+        "wins": 7,
+        "losses": 4,
+        "fees": 0.22
+      }
+    ],
+    "original500": [
+      {
+        "strategy": "directional",
+        "equity": 501.91,
+        "wins": 54,
+        "losses": 15,
+        "fees": 1.22
+      },
+      {
+        "strategy": "moderate",
+        "equity": 501.07,
+        "wins": 14,
+        "losses": 7,
+        "fees": 0.4
+      },
+      {
+        "strategy": "conservative",
+        "equity": 499.66,
+        "wins": 3,
+        "losses": 3,
+        "fees": 0.12
+      }
+    ],
+    "sized500": [
+      {
+        "strategy": "directional",
+        "equity": 559.31,
+        "wins": 9,
+        "losses": 0,
+        "fees": 3.32,
+        "contracts": 292
+      },
+      {
+        "strategy": "moderate",
+        "equity": 491.82,
+        "wins": 1,
+        "losses": 1,
+        "fees": 0.55,
+        "contracts": 40
+      },
+      {
+        "strategy": "conservative",
+        "equity": 495.3,
+        "wins": 0,
+        "losses": 1,
+        "fees": 0.22,
+        "contracts": 14
+      }
+    ]
+  },
+  "overhead": {
+    "monthlyUsd": 27,
+    "accruedUsd": 2.467945953715682,
+    "method": "Each alternative group is shown against the same full accrued overhead, never summed as actual expense.",
+    "groupAfterFeesUsd": [
+      -0.92,
+      2.64,
+      46.43
+    ],
+    "groupAfterOverheadUsd": [
+      -3.39,
+      0.17,
+      43.96
+    ]
+  },
+  "history": {
+    "commit": "91c82700817338f0928573e198eb0d189735e2ff",
+    "reconstructed": 24,
+    "unavailable": 8,
+    "correct": 16,
+    "fillCount": 0,
+    "unavailableCloseEastern": "December 3 03:15 through 05:00 every 15 minutes",
+    "limitations": "Retrospective archived inputs, not evidence of live fills."
+  },
+  "execution": {
+    "newSizedWindows": 4,
+    "newTimestampedDepthRecords": 4,
+    "activeRun": 47446030215,
+    "previousRun": 47428530204,
+    "previousRunResult": "success",
+    "safetyValidationRun": 47448048018,
+    "safetyValidationTestsPassed": 3,
+    "safetyValidationTestsFailed": 0,
+    "reconstructionRun": 47448047948,
+    "reconstructionRunResult": "success",
+    "cancelledRun": 47448047955,
+    "existingSoftwareCommit": "70d9f71d0507e857d0955c1843885a5f392b73ca"
+  },
+  "limitations": [
+    "No new production code changed by this audit; existing software commit and CI results independently inspected.",
+    "Live authenticated WebSocket and production forced-crash/rate-limit tests not verified.",
+    "Eight archived missed windows unavailable. No reconstruction invented.",
+    "Other bankroll experiments excluded from requested scope.",
+    "Market errors are nonzero despite zero failed full scan cycles.",
+    "No real orders placed by this session. Paper fills are hypothetical."
+  ]
+}
