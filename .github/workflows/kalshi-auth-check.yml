@@ -1,0 +1,44 @@
+name: Kalshi read-only authentication
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/kalshi-auth-check.yml
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify account balance endpoint without exposing balance
+        env:
+          KALSHI_API_KEY_ID: ${{ secrets.KALSHI_API_KEY_ID }}
+          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import crypto from 'node:crypto';
+          try {
+            const id = process.env.KALSHI_API_KEY_ID?.trim();
+            const pem = process.env.KALSHI_PRIVATE_KEY?.trim();
+            if (!id || !pem) throw new Error('missing');
+            const key = crypto.createPrivateKey(pem);
+            const path = '/trade-api/v2/portfolio/balance';
+            const ts = String(Date.now());
+            const msg = Buffer.from(ts + 'GET' + path);
+            const sig = key.asymmetricKeyType === 'ed25519'
+              ? crypto.sign(null, msg, key)
+              : crypto.sign('sha256', msg, {key, padding: crypto.constants.RSA_PKCS1_PSS_PADDING, saltLength: 32});
+            const res = await fetch('https://api.elections.kalshi.com' + path, {
+              method: 'GET', redirect: 'error', signal: AbortSignal.timeout(20000),
+              headers: {'KALSHI-ACCESS-KEY': id, 'KALSHI-ACCESS-TIMESTAMP': ts, 'KALSHI-ACCESS-SIGNATURE': sig.toString('base64')}
+            });
+            console.log('Authentication HTTP status:', res.status);
+            if (!res.ok) process.exit(1);
+            const data = await res.json();
+            if (!('balance' in data || 'balance_dollars' in data)) throw new Error('schema');
+            console.log('Authenticated balance retrieval succeeded. No account values logged.');
+          } catch {
+            console.error('Authentication check failed: missing or invalid key, network error, or unexpected response.');
+            process.exit(1);
+          }
+          JS
