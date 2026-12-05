@@ -8,7 +8,7 @@ function bookIntegrityModule(){
   const x=Number(a)*10**places+Number(b.padEnd(places,'0'));if(!Number.isSafeInteger(x))throw Error('unsafe decimal');return s.startsWith('-')?-x:x;
  }
  const init=ticker=>({ticker,generation:0,sid:null,seq:null,clock:null,receivedAt:null,ready:false,reason:'not_connected',yes:{},no:{}});
- function reconnect(s){s.generation++;s.sid=null;s.seq=null;s.clock=null;s.receivedAt=null;s.ready=false;s.reason='awaiting_snapshot';s.yes={};s.no={};return s.generation;}
+ function reconnect(s){s.generation++;s.sid=null;s.seq=null;s.clock=null;s.snapshotClock=null;s.receivedAt=null;s.ready=false;s.reason='awaiting_snapshot';s.yes={};s.no={};return s.generation;}
  function invalidate(s,reason){s.ready=false;s.reason=reason;return false;}
  function apply(s,generation,event,receivedAt){
   if(generation!==s.generation)return false;
@@ -18,6 +18,9 @@ function bookIntegrityModule(){
   if(m?.market_ticker!==s.ticker||!Number.isSafeInteger(event.sid)||!Number.isSafeInteger(event.seq)||!Number.isSafeInteger(m.clock))return invalidate(s,'invalid_identity_or_sequence');
   if(s.sid!==null&&event.sid!==s.sid)return invalidate(s,'subscription_changed');
   if(s.seq!==null&&event.seq<=s.seq)return false;
+  // Do not let a newer sequence silently rewind either accepted clock.
+  if(s.receivedAt!==null&&receivedAt<s.receivedAt)return invalidate(s,'receive_time_regression');
+  if(s.clock!==null&&m.clock<s.clock)return invalidate(s,'clock_regression');
   try{
    if(event.type==='orderbook_snapshot'){
     const sides={};for(const side of ['yes','no']){
@@ -48,6 +51,16 @@ function bookIntegrityModule(){
   ok(!snapshot(s,g,d(6,12),106)&&s.reason==='sequence_gap'&&!usable(s,106));ok(!snapshot(s,g,d(7,13),107));
   ok(snapshot(s,g,ss(8,14),108)&&s.yes[4000]===1000);ok(!usable(s,30109));ok(!snapshot(s,g,d(9,15,'-20.00'),109)&&!s.ready);
   const g2=reconnect(s);ok(!snapshot(s,g,ss(99),110));ok(snapshot(s,g2,ss(2,1),111));ok(snapshot(s,g2,ss(3,2,[],[]),112)&&!usable(s,112)&&Object.keys(s.yes).length===0);
+  
+  // A newer sequence must never make an older snapshot usable.
+  const g3=reconnect(s);ok(s.snapshotClock===null);
+  ok(snapshot(s,g3,ss(1,20),200));
+  ok(!snapshot(s,g3,ss(2,19),201)&&s.reason==='clock_regression'&&!usable(s,201));
+  ok(snapshot(s,g3,ss(3,21),202)&&usable(s,202));
+  ok(!snapshot(s,g3,d(4,22),201)&&s.reason==='receive_time_regression'&&!usable(s,202));
+  ok(snapshot(s,g3,ss(5,22),203)&&usable(s,203));
+  ok(!snapshot(s,g3,ss(4,19),200)&&usable(s,203));
+  const g4=reconnect(s);ok(s.snapshotClock===null&&snapshot(s,g4,ss(1,1),204)&&usable(s,204));
   ok(backoff(0)===1000&&backoff(3)===8000&&backoff(10)===60000&&backoff(2,90000)===90000);return n;
  }
  return {init,reconnect,apply:snapshot,usable,backoff,test};
