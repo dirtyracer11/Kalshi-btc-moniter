@@ -7,17 +7,21 @@ function bookIntegrityModule(){
   const [a,b='']=s.replace(/^-/, '').split('.');if(b.length>places)throw Error('excess precision');
   const x=Number(a)*10**places+Number(b.padEnd(places,'0'));if(!Number.isSafeInteger(x))throw Error('unsafe decimal');return s.startsWith('-')?-x:x;
  }
- const init=ticker=>({ticker,generation:0,sid:null,seq:null,clock:null,receivedAt:null,ready:false,reason:'not_connected',yes:{},no:{}});
- function reconnect(s){s.generation++;s.sid=null;s.seq=null;s.clock=null;s.snapshotClock=null;s.receivedAt=null;s.ready=false;s.reason='awaiting_snapshot';s.yes={};s.no={};return s.generation;}
+ const init=ticker=>({ticker,generation:0,sid:null,seq:null,clock:null,snapshotClock:null,lastPayload:null,receivedAt:null,ready:false,reason:'not_connected',yes:{},no:{}});
+ function reconnect(s){s.generation++;s.sid=null;s.seq=null;s.clock=null;s.snapshotClock=null;s.lastPayload=null;s.receivedAt=null;s.ready=false;s.reason='awaiting_snapshot';s.yes={};s.no={};return s.generation;}
  function invalidate(s,reason){s.ready=false;s.reason=reason;return false;}
+ // Canonicalize object keys so harmless JSON key ordering is not a conflict.
+ function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
  function apply(s,generation,event,receivedAt){
   if(generation!==s.generation)return false;
   if(!Number.isSafeInteger(receivedAt)||receivedAt<0)return invalidate(s,'invalid_receive_time');
   if(!['orderbook_snapshot','orderbook_delta'].includes(event?.type))return false;
   const m=event.msg;
-  if(m?.market_ticker!==s.ticker||!Number.isSafeInteger(event.sid)||!Number.isSafeInteger(event.seq)||!Number.isSafeInteger(m.clock))return invalidate(s,'invalid_identity_or_sequence');
+  if(m?.market_ticker!==s.ticker||!Number.isSafeInteger(event.sid)||!Number.isSafeInteger(event.seq)||!Number.isSafeInteger(m.clock)||event.sid<0||event.seq<0||m.clock<0)return invalidate(s,'invalid_identity_or_sequence');
   if(s.sid!==null&&event.sid!==s.sid)return invalidate(s,'subscription_changed');
-  if(s.seq!==null&&event.seq<=s.seq)return false;
+  const payload=JSON.stringify(canonical([event.type,event.sid,event.seq,m]));
+  if(s.seq!==null&&event.seq<s.seq)return false;
+  if(s.seq!==null&&event.seq===s.seq)return payload===s.lastPayload?false:invalidate(s,'conflicting_duplicate');
   // Do not let a newer sequence silently rewind either accepted clock.
   if(s.receivedAt!==null&&receivedAt<s.receivedAt)return invalidate(s,'receive_time_regression');
   if(s.clock!==null&&m.clock<s.clock)return invalidate(s,'clock_regression');
@@ -28,7 +32,7 @@ function bookIntegrityModule(){
      const levels={};for(const row of rows){if(!Array.isArray(row)||row.length!==2)throw Error('invalid_level');const p=fixed(row[0],4),q=fixed(row[1],2);if(p<0||p>10000||q<=0||Object.hasOwn(levels,p))throw Error('invalid_or_duplicate_level');levels[p]=q;}
      sides[side]=levels;
     }
-    Object.assign(s,sides,{sid:event.sid,seq:event.seq,clock:m.clock,receivedAt,ready:true,reason:null});return true;
+    Object.assign(s,sides,{sid:event.sid,seq:event.seq,clock:m.clock,lastPayload:payload,receivedAt,ready:true,reason:null});return true;
    }
    if(!s.ready)return false;
    if(event.seq!==s.seq+1)return invalidate(s,'sequence_gap');
@@ -37,7 +41,7 @@ function bookIntegrityModule(){
    const p=fixed(m.price_dollars,4),delta=fixed(m.delta_fp,2,true),next=(s[m.side][p]??0)+delta;
    if(p<0||p>10000||!Number.isSafeInteger(next)||next<0)throw Error('negative_or_invalid_level');
    if(next===0)delete s[m.side][p];else s[m.side][p]=next;
-   Object.assign(s,{seq:event.seq,clock:m.clock,receivedAt});return true;
+   Object.assign(s,{seq:event.seq,clock:m.clock,lastPayload:payload,receivedAt});return true;
   }catch(e){return invalidate(s,String(e));}
  }
  function snapshot(s,generation,event,at){const ok=apply(s,generation,event,at);if(ok&&event.type==='orderbook_snapshot')s.snapshotClock=event.msg.clock;return ok;}
@@ -61,6 +65,16 @@ function bookIntegrityModule(){
   ok(snapshot(s,g3,ss(5,22),203)&&usable(s,203));
   ok(!snapshot(s,g3,ss(4,19),200)&&usable(s,203));
   const g4=reconnect(s);ok(s.snapshotClock===null&&snapshot(s,g4,ss(1,1),204)&&usable(s,204));
+  // Exact duplicates are harmless; contradictory same-sequence messages require a fresh snapshot.
+  const g5=reconnect(s);ok(snapshot(s,g5,ss(1,10),300));
+  const reordered=ss(1,10);reordered.msg={clock:10,no_dollars_fp:reordered.msg.no_dollars_fp,yes_dollars_fp:reordered.msg.yes_dollars_fp,market_ticker:'T'};
+  ok(!snapshot(s,g5,reordered,301)&&usable(s,301));
+  ok(!snapshot(s,g5,ss(1,10,[['0.4000','11.00']]),302)&&s.reason==='conflicting_duplicate'&&!usable(s,302));
+  ok(!snapshot(s,g5,d(2),303));ok(snapshot(s,g5,ss(3,12),304)&&usable(s,304));
+  ok(snapshot(s,g5,d(4,13),305));ok(!snapshot(s,g5,d(4,13,'-1.00'),306)&&s.reason==='conflicting_duplicate'&&!usable(s,306));
+  const g6=reconnect(s);ok(s.lastPayload===null);ok(!snapshot(s,g6,ss(-1,10),307)&&!usable(s,307));
+  ok(!snapshot(s,g6,ss(1,-1),308)&&!usable(s,308));ok(!snapshot(s,g6,{...ss(1),sid:-1},309)&&!usable(s,309));
+  ok(snapshot(s,g6,ss(1),310)&&usable(s,310));
   ok(backoff(0)===1000&&backoff(3)===8000&&backoff(10)===60000&&backoff(2,90000)===90000);return n;
  }
  return {init,reconnect,apply:snapshot,usable,backoff,test};
