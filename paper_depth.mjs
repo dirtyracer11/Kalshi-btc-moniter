@@ -37,20 +37,45 @@ export async function samplePaperQuote({read,clock,wait,deadlineMs}){
   if(clock()+delay+5000>=deadlineMs)break;
   if(delay)await wait(delay);
   if(clock()+5000>=deadlineMs)break;
+  const attemptStartedAtMs=clock();
   try{
    const q=await read();
+   const attemptFinishedAtMs=clock();
    const usable=q.status==='ok'&&Number.isInteger(q.quoteAt)&&Number.isInteger(q.bookAt)
     &&q.bookAt>=q.quoteAt&&q.bookAt-q.quoteAt<=30&&clock()+5000<deadlineMs;
    const count=usable?['yes','no'].filter(s=>q.sideAgrees?.[s]===true).length:-1;
-   attempts.push({status:usable?'ok':q.status==='ok'?'stale_or_late':q.status,quoteAt:q.quoteAt,bookAt:q.bookAt,sideAgrees:q.sideAgrees,askGapCents:q.askGapCents,snapshot:structuredClone(q)});
+   attempts.push({attemptStartedAtMs,attemptFinishedAtMs,status:usable?'ok':q.status==='ok'?'stale_or_late':q.status,quoteAt:q.quoteAt,bookAt:q.bookAt,sideAgrees:q.sideAgrees,askGapCents:q.askGapCents,snapshot:structuredClone(q)});
    if(q.status==='not_active'){best=q;break;}
    if(!best||count>bestCount){best=usable||q.status!=='ok'?q:null;bestCount=count;}
    if(count===2)break;
   }catch(e){
-   attempts.push({status:'error',error:String(e)});
+   attempts.push({attemptStartedAtMs,attemptFinishedAtMs:clock(),status:'error',error:String(e)});
    // The public getter manages per-host rate-limit backoff.
    if(e.rateLimited||/HTTP 429/.test(String(e)))break;
   }
  }
  return {...(best??{status:attempts.length?'error':'deadline'}),quoteSampling:{attempts}};
 }
+
+// Offline retry tests; no network calls or orders.
+
+async function testRetryTimestamps(){
+ let n=0;const ok=(v)=>{if(!v)throw Error('retry timestamp assertion '+(n+1));n++;};
+ let t=100000,i=0;const clock=()=>t,wait=async ms=>{t+=ms;};
+ const quote=(sides,tag)=>({status:'ok',quoteAt:100,bookAt:100,sideAgrees:sides,tag,depthEvidence:{tag}});
+ const q1=quote({yes:true,no:false},'first'),q2=quote({yes:true,no:true},'second');
+ const result=await samplePaperQuote({clock,wait,deadlineMs:120000,read:async()=>{t+=20;i++;if(i===1)throw Error('temporary');if(i===2)return q1;return q2;}});
+ const a=result.quoteSampling.attempts;
+ ok(a.length===3);ok(a[0].status==='error');ok(a[0].attemptStartedAtMs===100000);ok(a[0].attemptFinishedAtMs===100020);
+ ok(a[1].attemptStartedAtMs===101270);ok(a[1].attemptFinishedAtMs===101290);ok(a[2].attemptStartedAtMs===104040);ok(a[2].attemptFinishedAtMs===104060);
+ ok(result.tag==='second'&&result.depthEvidence.tag==='second');ok(a[1].snapshot.tag==='first'&&a[2].snapshot.tag==='second');q1.depthEvidence.tag='changed';ok(a[1].snapshot.depthEvidence.tag==='first');
+ t=200000;i=0;const limited=await samplePaperQuote({clock,wait,deadlineMs:220000,read:async()=>{i++;t+=5;throw Error('HTTP 429');}});
+ ok(i===1&&limited.quoteSampling.attempts.length===1);ok(limited.quoteSampling.attempts[0].attemptFinishedAtMs===200005);
+ t=300000;i=0;const expired=await samplePaperQuote({clock,wait,deadlineMs:304000,read:async()=>{i++;return q2;}});
+ ok(i===0&&expired.status==='deadline'&&expired.quoteSampling.attempts.length===0);
+ t=400000;const stale=await samplePaperQuote({clock,wait,deadlineMs:410000,read:async()=>{t+=6000;return q2;}});
+ ok(stale.quoteSampling.attempts[0].status==='stale_or_late');ok(stale.quoteSampling.attempts[0].attemptFinishedAtMs===406000);
+ return n;
+}
+
+export {testRetryTimestamps};
