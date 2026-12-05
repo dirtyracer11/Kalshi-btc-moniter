@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {readDepth} from './paper_depth.mjs';
+import {readDepth,samplePaperQuote} from './paper_depth.mjs';
 import {update} from './spot_forecast.mjs';
 
 test('checks depth per side and rejects mismatches or corrupt rows',()=>{
@@ -15,6 +15,23 @@ test('checks depth per side and rejects mismatches or corrupt rows',()=>{
  assert.equal(readDepth({yes:51},{orderbook:{no:[[42,100]]}}).sideAgrees.yes,false);
  assert.equal(readDepth({yes:51},{orderbook:{no:[[49,200],[49,300]]}}).depth.yes,0);
  assert.equal(readDepth({yes:51},{orderbook:{no:[[48,100]]}}).depth.yes,0);
+});
+
+test('retries paired mismatches, stops on match, and fails closed at cutoff',async()=>{
+ let now=10000,calls=0;
+ const pair=(yes,no)=>({status:'ok',quoteAt:Math.floor(now/1000),bookAt:Math.floor(now/1000),sideAgrees:{yes,no}});
+ const options={clock:()=>now,wait:async ms=>{now+=ms;},deadlineMs:30000};
+ const samples=[[false,false],[true,false],[true,true]];
+ const r=await samplePaperQuote({...options,read:async()=>pair(...samples[calls++])});
+ assert.equal(calls,3);
+ assert.deepEqual(r.sideAgrees,{yes:true,no:true});
+ assert.equal(r.quoteSampling.attempts.length,3);
+ const cutoff=await samplePaperQuote({...options,deadlineMs:now+5900,read:async()=>pair(false,false)});
+ assert.equal(cutoff.quoteSampling.attempts.length,1);
+ assert.deepEqual(cutoff.sideAgrees,{yes:false,no:false});
+ const closed=await samplePaperQuote({...options,read:async()=>({status:'not_active'})});
+ assert.equal(closed.status,'not_active');
+ assert.equal(closed.quoteSampling.attempts.length,1);
 });
 
 test('spot forecasts get their full lead and score only after target close',()=>{
@@ -48,6 +65,7 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
  const at=Number(process.env.SCAN_AT), close=Math.floor(at/900)*900+900, signal=close-600;
  Date.now=()=>at*1000;
  const ticker=expectedTicker(close), active={ticker,status:'active',close_time:new Date(close*1000).toISOString(),yes_ask:51,no_ask:51};
+ let bookReads=0;
  globalThis.fetch=async(u,opts)=>{
   if(opts?.method&&opts.method!=='GET')throw Error('Unexpected non-read request');
   u=new URL(u);let body;
@@ -59,7 +77,8 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
   }else if(u.pathname.endsWith('/candlesticks')){
    body={candlesticks:[close-720,signal].map(end_period_ts=>({end_period_ts,yes_bid:{close:87},yes_ask:{close:88}}))};
   }else if(u.pathname.endsWith('/orderbook')){
-   body={orderbook_fp:{yes_dollars:[['0.49','30000']],no_dollars:[['0.49','30000']]}};
+   const level=process.env.FIXTURE_BOOK==='retry'&&bookReads++===0?'0.40':'0.49';
+   body={orderbook_fp:{yes_dollars:[[level,'30000']],no_dollars:[[level,'30000']]}};
   }else if(u.pathname.endsWith('/markets'))body={markets:[active]};
   else if(u.pathname.endsWith('/markets/'+ticker))body={market:active};
   else if(u.pathname.includes('/markets/'))body={market:{ticker:u.pathname.split('/').at(-1),status:'settled',result:'yes'}};
@@ -67,9 +86,9 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
   return new Response(JSON.stringify(body));
  };`);
  const base=Math.ceil(1800000000/900)*900;
- function run(at,gate){
+ function run(at,gate,book=''){
   const child=spawnSync(process.execPath,['--import',fixture,entry],{cwd:dir,encoding:'utf8',
-   env:{...process.env,SCAN_AT:String(at),FIXTURE_GATE:gate,GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'example/repo'}});
+   env:{...process.env,SCAN_AT:String(at),FIXTURE_GATE:gate,FIXTURE_BOOK:book,GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'example/repo'}});
   assert.equal(child.status,0,child.stdout+child.stderr);
   const l=JSON.parse(readFileSync(join(dir,'research-status/live-paper.json'),'utf8'));
   assert.deepEqual(l.errors,[]);
@@ -77,12 +96,15 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
   return l;
  }
  run(base+1,'open'); // Initialize before first signal.
- let l=run(base+310,'open');
+ let l=run(base+310,'open','retry');
  const group=()=>l.bankrollResearchLargeTicket;
  assert.equal(group().paperOnly,true);
  const first=Object.values(group().windows)[0];
  const active=Object.values(first.entries).find(e=>e.state==='pending');
  assert.ok(active?.principalCents>=50000);
+ assert.equal(first.execution.quoteSampling.attempts.length,2);
+ assert.equal(first.execution.quoteSampling.attempts[0].askGapCents.yes,-9);
+ assert.equal(l.paperCompetition.accounts.find(a=>a.group==='large-ticket-only'&&a.strategy==='directional').decisionCounts.pending,1);
  assert.ok(active.principalCents+active.feeCents<=100000);
  assert.equal(Object.values(l.bankrollResearch500.windows)[0].entries.directional.quantity,1);
  l=run(base+1210,'paused');

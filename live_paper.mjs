@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import * as bankroll from './paper_bankrolls.mjs';
 import * as sized from './paper_bankrolls_sized.mjs';
 import {checkPaperGate,localAllowsEntries} from './paper_gate.mjs';
-import {readDepth} from './paper_depth.mjs';
+import {readDepth,samplePaperQuote} from './paper_depth.mjs';
 import {selectMarkets,coverage,expectedTicker,predictionCoverage} from './live_diagnostics.mjs';
 import {scorePredictions,applyPublicSettlement} from './live_prediction_outcomes.mjs';
 import {readFileSync,writeFileSync,existsSync,renameSync} from 'node:fs';
@@ -99,8 +99,8 @@ async function bankQuote(ticker){
  const rawAsks=Object.fromEntries(['yes','no'].map(side=>[side,price(m,side+'_ask')]));
  const asks=Object.fromEntries(['yes','no'].map(side=>[side,Math.ceil(100*rawAsks[side]-1e-9)]));
  const bookRequestAt=now();const book=await kal('/markets/'+encodeURIComponent(ticker)+'/orderbook',{depth:10}),bookAt=now();
- const {depthEvidence,depth,sideAgrees}=readDepth(asks,book);
- return {status:'ok',source:'Kalshi public market and orderbook GET',ticker,marketStatus:m.status,quoteRequestAt,quoteAt,bookRequestAt,bookAt,rawMarketAsks:{yes:m.yes_ask_dollars??m.yes_ask,no:m.no_ask_dollars??m.no_ask},rawAsks,asks,depth,depthEvidence,sideAgrees};
+ const {depthEvidence,depth,sideAgrees,askGapCents}=readDepth(asks,book);
+ return {status:'ok',source:'Kalshi public market and orderbook GET',ticker,marketStatus:m.status,quoteRequestAt,quoteAt,bookRequestAt,bookAt,rawMarketAsks:{yes:m.yes_ask_dollars??m.yes_ask,no:m.no_ask_dollars??m.no_ask},rawAsks,asks,depth,depthEvidence,sideAgrees,askGapCents};
 }
 const fee=p=>Math.ceil(7*p*(100-p)/10000);
 function prediction(x,mid){const z=[1,...x.map((v,j)=>Math.max(-5,Math.min(5,(v-model.mean[j])/model.sd[j])))];const p=clamp(mid);return clamp(1/(1+Math.exp(-Math.log(p/(1-p))-model.w.reduce((s,v,j)=>s+v*z[j],0))));}
@@ -159,21 +159,13 @@ for(const m of markets){
  if(choices.length||eligibleExperiments.length){
   let q;
   if(!paperPaused()){
-   try{
-    q=await bankQuote(m.ticker);
-    // Try one fresh quote/book pair on disagreement, never mix timestamps.
-    if(q.status==='ok'&&Object.values(q.sideAgrees).some(x=>!x)&&now()+20<=signal+240){
-     try{
-      const fresh=await bankQuote(m.ticker);
-      if(fresh.status==='ok'&&Object.values(fresh.sideAgrees).filter(Boolean).length>
-        Object.values(q.sideAgrees).filter(Boolean).length)q={...fresh,rechecked:true};
-     }catch(e){errors.push({ticker:m.ticker,stage:'bankroll-quote-recheck',error:String(e)});}
-    }
-   }catch(e){q={status:'error',error:String(e),at:now()};errors.push({ticker:m.ticker,stage:'bankroll-quote',error:String(e)});}
+   q=await samplePaperQuote({read:()=>bankQuote(m.ticker),clock:Date.now,
+    wait:ms=>new Promise(r=>setTimeout(r,ms)),deadlineMs:requestDeadline});
+   if(q.status==='error')errors.push({ticker:m.ticker,stage:'bankroll-quote',error:'No usable paired quote snapshot'});
   }
   const gate=now()+5<=signal+240?await checkPaperGate():{allows:false,reason:'execution_deadline'};
   ledger.lastPaperGate={...gate,checkedAt:now()};
-  if(!gate.allows||now()>signal+240)q={status:'paper_paused',reason:gate.allows?'execution_deadline':gate.reason};
+  if(!gate.allows||now()>signal+240)q={status:'paper_paused',reason:gate.allows?'execution_deadline':gate.reason,quoteSampling:q?.quoteSampling};
   q??={status:'paper_paused',reason:'local_paper_pause'};
   if(choices.length){
    const c=choices[0],ask=q.asks?.[c.side],depth=q.depth?.[c.side];
@@ -218,8 +210,10 @@ ledger.paperCompetition={paperOnly:true,startedAt:competitionStart,asOf:competit
   const windows=Object.values(x.bank.windows).filter(w=>w.signal>=competitionStart);
   const entries=windows.map(w=>w.entries[strategy]).filter(Boolean);
   const settled=entries.filter(e=>e.state==='settled');
+  const decisions={};
+  for(const e of entries){const k=e.state==='no_fill'?(e.reason??'no_fill'):e.state;decisions[k]=(decisions[k]??0)+1;}
   const realizedCents=settled.reduce((total,e)=>total+e.netCents,0);
-  return {group:x.key,strategy,initialBankrollUsd:x.bank.startingCents/100,seen:entries.length,
+  return {group:x.key,strategy,initialBankrollUsd:x.bank.startingCents/100,seen:entries.length,decisionCounts:decisions,
    fills:settled.length+entries.filter(e=>e.state==='pending').length,
    settled:settled.length,wins:settled.filter(e=>e.win).length,
    afterFeesUsd:realizedCents/100,afterAllocatedOverheadUsd:realizedCents/100-competitionOverhead,
