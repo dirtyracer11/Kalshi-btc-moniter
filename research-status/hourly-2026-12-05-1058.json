@@ -1,0 +1,175 @@
+{
+  "paperOnly": true,
+  "ledgerRef": "3982566f90dadc886244d1c8751735cd23a69515",
+  "previousRef": "b57df4b62c2f18ee0ddc0141b85fb332d48a6ac6",
+  "asOf": "2026-12-05T15:55:17.000Z",
+  "checks": {
+    "safety": 6,
+    "amount": 463,
+    "chronology": 463,
+    "settlement": 463,
+    "account_totals": 129,
+    "sizing": 176,
+    "fees": 64,
+    "prediction_preservation": 2628,
+    "settled_preservation": 620,
+    "snapshot_identity": 105,
+    "snapshot_chronology": 105,
+    "history": 64,
+    "history_chronology": 1512
+  },
+  "errors": [],
+  "accounts": 15,
+  "settled": 456,
+  "pending": 7,
+  "coverage": {
+    "expected": 96,
+    "predicted": 96,
+    "missed": 0,
+    "missedTickers": [],
+    "latePredictions": 0
+  },
+  "scoring": {
+    "evaluated": 295,
+    "correct": 213,
+    "marketCorrect": 211,
+    "paired": {
+      "bothCorrect": 203,
+      "modelOnly": 10,
+      "marketOnly": 8,
+      "neitherCorrect": 74
+    },
+    "brier": 0.18448488970760338,
+    "marketBrier": 0.18736616440677967
+  },
+  "latest96": {
+    "evaluated": 96,
+    "correct": 71,
+    "marketCorrect": 73,
+    "paired": {
+      "bothCorrect": 70,
+      "modelOnly": 1,
+      "marketOnly": 3,
+      "neitherCorrect": 22
+    },
+    "brier": 0.18214444093640766,
+    "marketBrier": 0.18295104947916663
+  },
+  "scan": {
+    "attempted": 26278,
+    "successful": 26278,
+    "failed": 0,
+    "marketErrors": 677,
+    "historyStart": 1796191097,
+    "fallbackRequests": 1248,
+    "emptyActiveScans": 719,
+    "publicHostFallbacks": {
+      "recovered": 0,
+      "unresolved": 1416
+    },
+    "eventLookupFallbacks": {
+      "recovered": 38,
+      "unresolved": 198
+    },
+    "activeWindowChecks": {
+      "present": 19069,
+      "absent": 0
+    }
+  },
+  "results": {
+    "directional": {
+      "cashCents": 55874,
+      "reservedCents": 2871,
+      "feesCents": 2233,
+      "payoutCents": 138900,
+      "wins": 39,
+      "losses": 9,
+      "fills": 49,
+      "contracts": 1776,
+      "equityCents": 58745,
+      "peakCents": 59765,
+      "drawdownCents": 7776,
+      "netPnlCents": 8745,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": 2260,
+        "pendingRiskCents": 2898,
+        "remainingCents": 7102
+      },
+      "pending": 1,
+      "settledAfterFeesCents": 8772,
+      "pendingFeesCents": 27
+    },
+    "moderate": {
+      "cashCents": 46926,
+      "reservedCents": 870,
+      "feesCents": 232,
+      "payoutCents": 5300,
+      "wins": 4,
+      "losses": 4,
+      "fills": 9,
+      "contracts": 165,
+      "equityCents": 47796,
+      "peakCents": 50155,
+      "drawdownCents": 3364,
+      "netPnlCents": -2204,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -899,
+        "pendingRiskCents": 878,
+        "remainingCents": 8223
+      },
+      "pending": 1,
+      "settledAfterFeesCents": -2196,
+      "pendingFeesCents": 8
+    },
+    "conservative": {
+      "cashCents": 48788,
+      "reservedCents": 0,
+      "feesCents": 57,
+      "payoutCents": 600,
+      "wins": 1,
+      "losses": 3,
+      "fills": 4,
+      "contracts": 38,
+      "equityCents": 48788,
+      "peakCents": 50000,
+      "drawdownCents": 1398,
+      "netPnlCents": -1212,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -742,
+        "pendingRiskCents": 0,
+        "remainingCents": 9258
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -1212,
+      "pendingFeesCents": 0
+    }
+  },
+  "depth": {
+    "depthWindows": 83,
+    "attempts": 116,
+    "snaps": 105,
+    "newAttempts": 8,
+    "newSnaps": 8
+  },
+  "historical": {
+    "reconstructed": 24,
+    "correct": 16,
+    "unavailable": 8
+  },
+  "overhead": 3.0593749358303044,
+  "workflow": {
+    "active": 47532141766,
+    "successorPending": 47539123608,
+    "cancelled": 47534753517
+  },
+  "limitations": [
+    "Historical archive chronology and outcomes checked; no new archive retrieval or full model reproduction",
+    "No live WebSocket or crash/rate-limit fault test",
+    "Older retries without raw snapshots retained",
+    "No production strategy or ledger edits",
+    "First audit attempt aborted on missing legacy sideAgrees; corrected to conditionally validate where present"
+  ]
+}
