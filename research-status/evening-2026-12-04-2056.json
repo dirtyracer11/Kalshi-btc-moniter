@@ -1,0 +1,220 @@
+{
+  "paperOnly": true,
+  "checkpoint": "f51b0f7b61595822762c3bb327a984dd26db288f",
+  "previousCheckpoint": "34c1a353eb1b137cc1cf1011644df98d5a4ed570",
+  "asOf": "2026-12-05T01:55:10.000Z",
+  "validation": {
+    "initialChecks": 3913,
+    "initialApparentDiscrepancies": 6,
+    "initialDiscrepancyCause": "Audit used bookAsk+1 instead of max(quotedAsk,bookAsk)+1; actual simulator conservatively uses higher ask.",
+    "followupChecks": 48,
+    "followupIssues": [],
+    "correctedFillPriceLevels": 15,
+    "depthChecks": 630,
+    "originalMissingDepthWindows": 17,
+    "positionsAudited": 274
+  },
+  "coverage": {
+    "rolling": {
+      "expected": 96,
+      "predicted": 96,
+      "missed": 0,
+      "missedTickers": [],
+      "latePredictions": 0
+    },
+    "streak": 134,
+    "closedExpected": 271,
+    "closedCaptured": 239,
+    "misses": 32
+  },
+  "predictions": {
+    "settled": 239,
+    "correct": 172,
+    "marketCorrect": 168
+  },
+  "groups": {
+    "bankrollResearch": {
+      "directional": {
+        "equityCents": 1692,
+        "pnlCents": -308,
+        "feesCents": 205,
+        "wins": 88,
+        "losses": 32
+      },
+      "moderate": {
+        "equityCents": 2197,
+        "pnlCents": 197,
+        "feesCents": 61,
+        "wins": 22,
+        "losses": 10
+      },
+      "conservative": {
+        "equityCents": 2028,
+        "pnlCents": 28,
+        "feesCents": 22,
+        "wins": 7,
+        "losses": 4
+      }
+    },
+    "bankrollResearch500": {
+      "directional": {
+        "equityCents": 50200,
+        "pnlCents": 200,
+        "feesCents": 123,
+        "wins": 55,
+        "losses": 15
+      },
+      "moderate": {
+        "equityCents": 50107,
+        "pnlCents": 107,
+        "feesCents": 40,
+        "wins": 14,
+        "losses": 7
+      },
+      "conservative": {
+        "equityCents": 49966,
+        "pnlCents": -34,
+        "feesCents": 12,
+        "wins": 3,
+        "losses": 3
+      }
+    },
+    "bankrollResearch500Sized": {
+      "directional": {
+        "equityCents": 56633,
+        "pnlCents": 6633,
+        "feesCents": 378,
+        "wins": 11,
+        "losses": 0
+      },
+      "moderate": {
+        "equityCents": 49182,
+        "pnlCents": -818,
+        "feesCents": 55,
+        "wins": 1,
+        "losses": 1
+      },
+      "conservative": {
+        "equityCents": 49530,
+        "pnlCents": -470,
+        "feesCents": 22,
+        "wins": 0,
+        "losses": 1
+      }
+    }
+  },
+  "overhead": 2.541838641450543,
+  "scans": {
+    "attempted": 21249,
+    "successful": 21249,
+    "failed": 0,
+    "marketErrors": 628,
+    "historyStart": 1796191097,
+    "fallbackRequests": 1125,
+    "emptyActiveScans": 719,
+    "publicHostFallbacks": {
+      "recovered": 0,
+      "unresolved": 1307
+    },
+    "eventLookupFallbacks": {
+      "recovered": 27,
+      "unresolved": 149
+    },
+    "activeWindowChecks": {
+      "present": 14040,
+      "absent": 0
+    }
+  },
+  "historical": {
+    "reconstructed": 24,
+    "correct": 16,
+    "unavailable": 8
+  },
+  "newWindows": [
+    {
+      "close": 1796433300,
+      "entries": {
+        "directional": "quote_book_mismatch",
+        "moderate": "quote_book_mismatch",
+        "conservative": "quote_book_mismatch"
+      }
+    },
+    {
+      "close": 1796434200,
+      "entries": {
+        "directional": "quote_book_mismatch",
+        "moderate": "quote_book_mismatch",
+        "conservative": "quote_book_mismatch"
+      }
+    },
+    {
+      "close": 1796435100,
+      "entries": {
+        "directional": "quote_book_mismatch",
+        "moderate": "quote_book_mismatch",
+        "conservative": "quote_book_mismatch"
+      }
+    },
+    {
+      "close": 1796436000,
+      "entries": {
+        "directional": "quote_book_mismatch",
+        "moderate": "quote_book_mismatch",
+        "conservative": "no_signal"
+      },
+      "quoteSampling": {
+        "attempts": [
+          {
+            "status": "ok",
+            "quoteAt": 1796435400,
+            "bookAt": 1796435400,
+            "sideAgrees": {
+              "yes": false,
+              "no": false
+            },
+            "askGapCents": {
+              "yes": 4,
+              "no": -4
+            }
+          },
+          {
+            "status": "ok",
+            "quoteAt": 1796435402,
+            "bookAt": 1796435402,
+            "sideAgrees": {
+              "yes": false,
+              "no": false
+            },
+            "askGapCents": {
+              "yes": 4,
+              "no": -4
+            }
+          },
+          {
+            "status": "ok",
+            "quoteAt": 1796435404,
+            "bookAt": 1796435404,
+            "sideAgrees": {
+              "yes": false,
+              "no": false
+            },
+            "askGapCents": {
+              "yes": 5,
+              "no": -5
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "workflow": {
+    "active": 47460236072,
+    "safetyPassed": 47462348738,
+    "successorPending": 47462348778
+  },
+  "limitations": [
+    "No production code changed this session; inspected existing retry commit d7809d9.",
+    "Retry metadata does not retain full raw quote and orderbook for rejected attempts; only selected pair has raw levels.",
+    "No new historical retrieval, authenticated WebSocket live validation, forced production crash or live rate-limit test."
+  ]
+}
