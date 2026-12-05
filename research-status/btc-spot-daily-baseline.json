@@ -1,0 +1,871 @@
+{
+  "paperOnly": true,
+  "isContractEvidence": false,
+  "source": "https://github.com/coinmetrics/data/blob/master/README.md",
+  "mode": "daily",
+  "throughUtcDay": "2026-12-04",
+  "quality": {
+    "archiveStart": "2009-01-03T00:00:00+00:00",
+    "archiveEnd": "2026-05-24T00:00:00+00:00",
+    "firstPriceLabel": "2010-07-18T00:00:00+00:00",
+    "lastPriceLabel": "2026-12-04T00:00:00+00:00",
+    "sourceRows": 6351,
+    "unpricedRows": 562,
+    "unfinishedRowsExcluded": 0,
+    "prices": 5984,
+    "archivePricedRows": 5789,
+    "apiPricesAdded": 195,
+    "apiExtensionSha256": "6568ad21b127672efd61d51b8c52e7c63e14101cffcbca325b517559d44213ed",
+    "missingLabelsInsidePriceRange": 0,
+    "inputSha256": "06495ff8e643432e6948b7b4686ce44fc106217287dabdc1b38351d9ddec46c3"
+  },
+  "scenarios": [
+    {
+      "horizonBars": 1,
+      "horizonMinutes": 1440,
+      "holdoutStartsAtUtc": "2022-01-05T00:00:00+00:00",
+      "embargoedCases": 1,
+      "trainSelectedRule": "momentum_30",
+      "train": {
+        "n": 4157,
+        "upCount": 2244,
+        "flatCount": 11,
+        "accuracyCounts": {
+          "always_up": 2244,
+          "always_down": 1902,
+          "momentum_1": 2024,
+          "reversal_1": 2122,
+          "momentum_3": 2123,
+          "reversal_3": 2023,
+          "momentum_7": 2185,
+          "reversal_7": 1961,
+          "momentum_30": 2255,
+          "reversal_30": 1891
+        },
+        "medianAbsoluteMovePct": 1.66947
+      },
+      "holdout": {
+        "n": 1795,
+        "upCount": 899,
+        "flatCount": 0,
+        "accuracyCounts": {
+          "always_up": 899,
+          "always_down": 896,
+          "momentum_1": 867,
+          "reversal_1": 928,
+          "momentum_3": 856,
+          "reversal_3": 939,
+          "momentum_7": 849,
+          "reversal_7": 946,
+          "momentum_30": 900,
+          "reversal_30": 895
+        },
+        "medianAbsoluteMovePct": 1.19985
+      },
+      "holdoutScenarios": {
+        "drawdown:at_least_10_pct": {
+          "n": 580,
+          "upCount": 297,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 297,
+            "always_down": 283,
+            "momentum_1": 268,
+            "reversal_1": 312,
+            "momentum_3": 264,
+            "reversal_3": 316,
+            "momentum_7": 261,
+            "reversal_7": 319,
+            "momentum_30": 284,
+            "reversal_30": 296
+          },
+          "medianAbsoluteMovePct": 1.51581
+        },
+        "drawdown:below_10_pct": {
+          "n": 1215,
+          "upCount": 602,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 602,
+            "always_down": 613,
+            "momentum_1": 599,
+            "reversal_1": 616,
+            "momentum_3": 592,
+            "reversal_3": 623,
+            "momentum_7": 588,
+            "reversal_7": 627,
+            "momentum_30": 616,
+            "reversal_30": 599
+          },
+          "medianAbsoluteMovePct": 1.09405
+        },
+        "trend:falling": {
+          "n": 851,
+          "upCount": 425,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 425,
+            "always_down": 426,
+            "momentum_1": 398,
+            "reversal_1": 453,
+            "momentum_3": 398,
+            "reversal_3": 453,
+            "momentum_7": 409,
+            "reversal_7": 442,
+            "momentum_30": 426,
+            "reversal_30": 425
+          },
+          "medianAbsoluteMovePct": 1.30181
+        },
+        "trend:rising": {
+          "n": 944,
+          "upCount": 474,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 474,
+            "always_down": 470,
+            "momentum_1": 469,
+            "reversal_1": 475,
+            "momentum_3": 458,
+            "reversal_3": 486,
+            "momentum_7": 440,
+            "reversal_7": 504,
+            "momentum_30": 474,
+            "reversal_30": 470
+          },
+          "medianAbsoluteMovePct": 1.13799
+        },
+        "volatility:higher": {
+          "n": 218,
+          "upCount": 110,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 110,
+            "always_down": 108,
+            "momentum_1": 93,
+            "reversal_1": 125,
+            "momentum_3": 101,
+            "reversal_3": 117,
+            "momentum_7": 100,
+            "reversal_7": 118,
+            "momentum_30": 116,
+            "reversal_30": 102
+          },
+          "medianAbsoluteMovePct": 1.68662
+        },
+        "volatility:lower": {
+          "n": 1577,
+          "upCount": 789,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 789,
+            "always_down": 788,
+            "momentum_1": 774,
+            "reversal_1": 803,
+            "momentum_3": 755,
+            "reversal_3": 822,
+            "momentum_7": 749,
+            "reversal_7": 828,
+            "momentum_30": 784,
+            "reversal_30": 793
+          },
+          "medianAbsoluteMovePct": 1.14669
+        },
+        "weekday:0": {
+          "n": 256,
+          "upCount": 137,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 137,
+            "always_down": 119,
+            "momentum_1": 117,
+            "reversal_1": 139,
+            "momentum_3": 123,
+            "reversal_3": 133,
+            "momentum_7": 114,
+            "reversal_7": 142,
+            "momentum_30": 121,
+            "reversal_30": 135
+          },
+          "medianAbsoluteMovePct": 1.43413
+        },
+        "weekday:1": {
+          "n": 256,
+          "upCount": 122,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 122,
+            "always_down": 134,
+            "momentum_1": 115,
+            "reversal_1": 141,
+            "momentum_3": 109,
+            "reversal_3": 147,
+            "momentum_7": 119,
+            "reversal_7": 137,
+            "momentum_30": 119,
+            "reversal_30": 137
+          },
+          "medianAbsoluteMovePct": 1.44161
+        },
+        "weekday:2": {
+          "n": 257,
+          "upCount": 126,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 126,
+            "always_down": 131,
+            "momentum_1": 121,
+            "reversal_1": 136,
+            "momentum_3": 116,
+            "reversal_3": 141,
+            "momentum_7": 119,
+            "reversal_7": 138,
+            "momentum_30": 140,
+            "reversal_30": 117
+          },
+          "medianAbsoluteMovePct": 1.54448
+        },
+        "weekday:3": {
+          "n": 257,
+          "upCount": 115,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 115,
+            "always_down": 142,
+            "momentum_1": 114,
+            "reversal_1": 143,
+            "momentum_3": 120,
+            "reversal_3": 137,
+            "momentum_7": 113,
+            "reversal_7": 144,
+            "momentum_30": 127,
+            "reversal_30": 130
+          },
+          "medianAbsoluteMovePct": 1.49932
+        },
+        "weekday:4": {
+          "n": 257,
+          "upCount": 126,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 126,
+            "always_down": 131,
+            "momentum_1": 128,
+            "reversal_1": 129,
+            "momentum_3": 139,
+            "reversal_3": 118,
+            "momentum_7": 139,
+            "reversal_7": 118,
+            "momentum_30": 136,
+            "reversal_30": 121
+          },
+          "medianAbsoluteMovePct": 1.41622
+        },
+        "weekday:5": {
+          "n": 256,
+          "upCount": 141,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 141,
+            "always_down": 115,
+            "momentum_1": 137,
+            "reversal_1": 119,
+            "momentum_3": 129,
+            "reversal_3": 127,
+            "momentum_7": 123,
+            "reversal_7": 133,
+            "momentum_30": 124,
+            "reversal_30": 132
+          },
+          "medianAbsoluteMovePct": 0.50966
+        },
+        "weekday:6": {
+          "n": 256,
+          "upCount": 132,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 132,
+            "always_down": 124,
+            "momentum_1": 135,
+            "reversal_1": 121,
+            "momentum_3": 120,
+            "reversal_3": 136,
+            "momentum_7": 122,
+            "reversal_7": 134,
+            "momentum_30": 133,
+            "reversal_30": 123
+          },
+          "medianAbsoluteMovePct": 0.96559
+        }
+      },
+      "trainingVolatilityMedian": 0.03506607960296485
+    },
+    {
+      "horizonBars": 7,
+      "horizonMinutes": 10080,
+      "holdoutStartsAtUtc": "2022-01-05T00:00:00+00:00",
+      "embargoedCases": 7,
+      "trainSelectedRule": "momentum_30",
+      "train": {
+        "n": 4151,
+        "upCount": 2362,
+        "flatCount": 0,
+        "accuracyCounts": {
+          "always_up": 2362,
+          "always_down": 1789,
+          "momentum_1": 2167,
+          "reversal_1": 1984,
+          "momentum_3": 2197,
+          "reversal_3": 1954,
+          "momentum_7": 2217,
+          "reversal_7": 1934,
+          "momentum_30": 2369,
+          "reversal_30": 1782
+        },
+        "medianAbsoluteMovePct": 5.96052
+      },
+      "holdout": {
+        "n": 1789,
+        "upCount": 897,
+        "flatCount": 0,
+        "accuracyCounts": {
+          "always_up": 897,
+          "always_down": 892,
+          "momentum_1": 865,
+          "reversal_1": 924,
+          "momentum_3": 885,
+          "reversal_3": 904,
+          "momentum_7": 875,
+          "reversal_7": 914,
+          "momentum_30": 924,
+          "reversal_30": 865
+        },
+        "medianAbsoluteMovePct": 3.56449
+      },
+      "holdoutScenarios": {
+        "drawdown:at_least_10_pct": {
+          "n": 574,
+          "upCount": 281,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 281,
+            "always_down": 293,
+            "momentum_1": 264,
+            "reversal_1": 310,
+            "momentum_3": 273,
+            "reversal_3": 301,
+            "momentum_7": 267,
+            "reversal_7": 307,
+            "momentum_30": 294,
+            "reversal_30": 280
+          },
+          "medianAbsoluteMovePct": 3.82295
+        },
+        "drawdown:below_10_pct": {
+          "n": 1215,
+          "upCount": 616,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 616,
+            "always_down": 599,
+            "momentum_1": 601,
+            "reversal_1": 614,
+            "momentum_3": 612,
+            "reversal_3": 603,
+            "momentum_7": 608,
+            "reversal_7": 607,
+            "momentum_30": 630,
+            "reversal_30": 585
+          },
+          "medianAbsoluteMovePct": 3.43963
+        },
+        "trend:falling": {
+          "n": 845,
+          "upCount": 409,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 409,
+            "always_down": 436,
+            "momentum_1": 400,
+            "reversal_1": 445,
+            "momentum_3": 425,
+            "reversal_3": 420,
+            "momentum_7": 423,
+            "reversal_7": 422,
+            "momentum_30": 436,
+            "reversal_30": 409
+          },
+          "medianAbsoluteMovePct": 3.83903
+        },
+        "trend:rising": {
+          "n": 944,
+          "upCount": 488,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 488,
+            "always_down": 456,
+            "momentum_1": 465,
+            "reversal_1": 479,
+            "momentum_3": 460,
+            "reversal_3": 484,
+            "momentum_7": 452,
+            "reversal_7": 492,
+            "momentum_30": 488,
+            "reversal_30": 456
+          },
+          "medianAbsoluteMovePct": 3.34587
+        },
+        "volatility:higher": {
+          "n": 217,
+          "upCount": 104,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 104,
+            "always_down": 113,
+            "momentum_1": 91,
+            "reversal_1": 126,
+            "momentum_3": 93,
+            "reversal_3": 124,
+            "momentum_7": 93,
+            "reversal_7": 124,
+            "momentum_30": 111,
+            "reversal_30": 106
+          },
+          "medianAbsoluteMovePct": 3.34528
+        },
+        "volatility:lower": {
+          "n": 1572,
+          "upCount": 793,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 793,
+            "always_down": 779,
+            "momentum_1": 774,
+            "reversal_1": 798,
+            "momentum_3": 792,
+            "reversal_3": 780,
+            "momentum_7": 782,
+            "reversal_7": 790,
+            "momentum_30": 813,
+            "reversal_30": 759
+          },
+          "medianAbsoluteMovePct": 3.57038
+        },
+        "weekday:0": {
+          "n": 255,
+          "upCount": 121,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 121,
+            "always_down": 134,
+            "momentum_1": 115,
+            "reversal_1": 140,
+            "momentum_3": 134,
+            "reversal_3": 121,
+            "momentum_7": 131,
+            "reversal_7": 124,
+            "momentum_30": 140,
+            "reversal_30": 115
+          },
+          "medianAbsoluteMovePct": 3.42891
+        },
+        "weekday:1": {
+          "n": 255,
+          "upCount": 125,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 125,
+            "always_down": 130,
+            "momentum_1": 111,
+            "reversal_1": 144,
+            "momentum_3": 103,
+            "reversal_3": 152,
+            "momentum_7": 117,
+            "reversal_7": 138,
+            "momentum_30": 133,
+            "reversal_30": 122
+          },
+          "medianAbsoluteMovePct": 3.45474
+        },
+        "weekday:2": {
+          "n": 256,
+          "upCount": 134,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 134,
+            "always_down": 122,
+            "momentum_1": 129,
+            "reversal_1": 127,
+            "momentum_3": 124,
+            "reversal_3": 132,
+            "momentum_7": 130,
+            "reversal_7": 126,
+            "momentum_30": 137,
+            "reversal_30": 119
+          },
+          "medianAbsoluteMovePct": 4.27574
+        },
+        "weekday:3": {
+          "n": 256,
+          "upCount": 127,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 127,
+            "always_down": 129,
+            "momentum_1": 127,
+            "reversal_1": 129,
+            "momentum_3": 123,
+            "reversal_3": 133,
+            "momentum_7": 120,
+            "reversal_7": 136,
+            "momentum_30": 120,
+            "reversal_30": 136
+          },
+          "medianAbsoluteMovePct": 3.62486
+        },
+        "weekday:4": {
+          "n": 256,
+          "upCount": 134,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 134,
+            "always_down": 122,
+            "momentum_1": 127,
+            "reversal_1": 129,
+            "momentum_3": 140,
+            "reversal_3": 116,
+            "momentum_7": 134,
+            "reversal_7": 122,
+            "momentum_30": 129,
+            "reversal_30": 127
+          },
+          "medianAbsoluteMovePct": 3.64903
+        },
+        "weekday:5": {
+          "n": 256,
+          "upCount": 126,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 126,
+            "always_down": 130,
+            "momentum_1": 128,
+            "reversal_1": 128,
+            "momentum_3": 132,
+            "reversal_3": 124,
+            "momentum_7": 124,
+            "reversal_7": 132,
+            "momentum_30": 131,
+            "reversal_30": 125
+          },
+          "medianAbsoluteMovePct": 3.1113
+        },
+        "weekday:6": {
+          "n": 255,
+          "upCount": 130,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 130,
+            "always_down": 125,
+            "momentum_1": 128,
+            "reversal_1": 127,
+            "momentum_3": 129,
+            "reversal_3": 126,
+            "momentum_7": 119,
+            "reversal_7": 136,
+            "momentum_30": 134,
+            "reversal_30": 121
+          },
+          "medianAbsoluteMovePct": 3.31
+        }
+      },
+      "trainingVolatilityMedian": 0.03510292259895144
+    },
+    {
+      "horizonBars": 30,
+      "horizonMinutes": 43200,
+      "holdoutStartsAtUtc": "2022-01-05T00:00:00+00:00",
+      "embargoedCases": 30,
+      "trainSelectedRule": "always_up",
+      "train": {
+        "n": 4128,
+        "upCount": 2413,
+        "flatCount": 0,
+        "accuracyCounts": {
+          "always_up": 2413,
+          "always_down": 1715,
+          "momentum_1": 2208,
+          "reversal_1": 1920,
+          "momentum_3": 2289,
+          "reversal_3": 1839,
+          "momentum_7": 2324,
+          "reversal_7": 1804,
+          "momentum_30": 2309,
+          "reversal_30": 1819
+        },
+        "medianAbsoluteMovePct": 16.67688
+      },
+      "holdout": {
+        "n": 1766,
+        "upCount": 944,
+        "flatCount": 0,
+        "accuracyCounts": {
+          "always_up": 944,
+          "always_down": 822,
+          "momentum_1": 886,
+          "reversal_1": 880,
+          "momentum_3": 912,
+          "reversal_3": 854,
+          "momentum_7": 890,
+          "reversal_7": 876,
+          "momentum_30": 872,
+          "reversal_30": 894
+        },
+        "medianAbsoluteMovePct": 8.7505
+      },
+      "holdoutScenarios": {
+        "drawdown:at_least_10_pct": {
+          "n": 552,
+          "upCount": 318,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 318,
+            "always_down": 234,
+            "momentum_1": 251,
+            "reversal_1": 301,
+            "momentum_3": 259,
+            "reversal_3": 293,
+            "momentum_7": 249,
+            "reversal_7": 303,
+            "momentum_30": 235,
+            "reversal_30": 317
+          },
+          "medianAbsoluteMovePct": 6.55014
+        },
+        "drawdown:below_10_pct": {
+          "n": 1214,
+          "upCount": 626,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 626,
+            "always_down": 588,
+            "momentum_1": 635,
+            "reversal_1": 579,
+            "momentum_3": 653,
+            "reversal_3": 561,
+            "momentum_7": 641,
+            "reversal_7": 573,
+            "momentum_30": 637,
+            "reversal_30": 577
+          },
+          "medianAbsoluteMovePct": 9.78779
+        },
+        "trend:falling": {
+          "n": 822,
+          "upCount": 447,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 447,
+            "always_down": 375,
+            "momentum_1": 386,
+            "reversal_1": 436,
+            "momentum_3": 397,
+            "reversal_3": 425,
+            "momentum_7": 387,
+            "reversal_7": 435,
+            "momentum_30": 375,
+            "reversal_30": 447
+          },
+          "medianAbsoluteMovePct": 7.77298
+        },
+        "trend:rising": {
+          "n": 944,
+          "upCount": 497,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 497,
+            "always_down": 447,
+            "momentum_1": 500,
+            "reversal_1": 444,
+            "momentum_3": 515,
+            "reversal_3": 429,
+            "momentum_7": 503,
+            "reversal_7": 441,
+            "momentum_30": 497,
+            "reversal_30": 447
+          },
+          "medianAbsoluteMovePct": 9.53401
+        },
+        "volatility:higher": {
+          "n": 219,
+          "upCount": 122,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 122,
+            "always_down": 97,
+            "momentum_1": 85,
+            "reversal_1": 134,
+            "momentum_3": 91,
+            "reversal_3": 128,
+            "momentum_7": 87,
+            "reversal_7": 132,
+            "momentum_30": 87,
+            "reversal_30": 132
+          },
+          "medianAbsoluteMovePct": 6.23506
+        },
+        "volatility:lower": {
+          "n": 1547,
+          "upCount": 822,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 822,
+            "always_down": 725,
+            "momentum_1": 801,
+            "reversal_1": 746,
+            "momentum_3": 821,
+            "reversal_3": 726,
+            "momentum_7": 803,
+            "reversal_7": 744,
+            "momentum_30": 785,
+            "reversal_30": 762
+          },
+          "medianAbsoluteMovePct": 9.27638
+        },
+        "weekday:0": {
+          "n": 252,
+          "upCount": 137,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 137,
+            "always_down": 115,
+            "momentum_1": 112,
+            "reversal_1": 140,
+            "momentum_3": 129,
+            "reversal_3": 123,
+            "momentum_7": 128,
+            "reversal_7": 124,
+            "momentum_30": 123,
+            "reversal_30": 129
+          },
+          "medianAbsoluteMovePct": 9.08326
+        },
+        "weekday:1": {
+          "n": 252,
+          "upCount": 141,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 141,
+            "always_down": 111,
+            "momentum_1": 132,
+            "reversal_1": 120,
+            "momentum_3": 129,
+            "reversal_3": 123,
+            "momentum_7": 128,
+            "reversal_7": 124,
+            "momentum_30": 118,
+            "reversal_30": 134
+          },
+          "medianAbsoluteMovePct": 9.11957
+        },
+        "weekday:2": {
+          "n": 253,
+          "upCount": 135,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 135,
+            "always_down": 118,
+            "momentum_1": 129,
+            "reversal_1": 124,
+            "momentum_3": 127,
+            "reversal_3": 126,
+            "momentum_7": 124,
+            "reversal_7": 129,
+            "momentum_30": 129,
+            "reversal_30": 124
+          },
+          "medianAbsoluteMovePct": 8.88148
+        },
+        "weekday:3": {
+          "n": 253,
+          "upCount": 127,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 127,
+            "always_down": 126,
+            "momentum_1": 122,
+            "reversal_1": 131,
+            "momentum_3": 134,
+            "reversal_3": 119,
+            "momentum_7": 131,
+            "reversal_7": 122,
+            "momentum_30": 127,
+            "reversal_30": 126
+          },
+          "medianAbsoluteMovePct": 8.57573
+        },
+        "weekday:4": {
+          "n": 252,
+          "upCount": 133,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 133,
+            "always_down": 119,
+            "momentum_1": 131,
+            "reversal_1": 121,
+            "momentum_3": 133,
+            "reversal_3": 119,
+            "momentum_7": 125,
+            "reversal_7": 127,
+            "momentum_30": 126,
+            "reversal_30": 126
+          },
+          "medianAbsoluteMovePct": 8.71876
+        },
+        "weekday:5": {
+          "n": 252,
+          "upCount": 134,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 134,
+            "always_down": 118,
+            "momentum_1": 131,
+            "reversal_1": 121,
+            "momentum_3": 125,
+            "reversal_3": 127,
+            "momentum_7": 125,
+            "reversal_7": 127,
+            "momentum_30": 121,
+            "reversal_30": 131
+          },
+          "medianAbsoluteMovePct": 8.27913
+        },
+        "weekday:6": {
+          "n": 252,
+          "upCount": 137,
+          "flatCount": 0,
+          "accuracyCounts": {
+            "always_up": 137,
+            "always_down": 115,
+            "momentum_1": 129,
+            "reversal_1": 123,
+            "momentum_3": 135,
+            "reversal_3": 117,
+            "momentum_7": 129,
+            "reversal_7": 123,
+            "momentum_30": 128,
+            "reversal_30": 124
+          },
+          "medianAbsoluteMovePct": 8.92459
+        }
+      },
+      "trainingVolatilityMedian": 0.03506396691050055
+    }
+  ],
+  "limitations": [
+    "Spot direction, not a contract forecast, fill, edge, or P&L.",
+    "Holdout dates remain chronological; cases for longer horizons overlap.",
+    "Scenarios are descriptive strata, not validated standalone strategies.",
+    "No filling missing timestamps, and no retroactive use in the live model.",
+    "Flat outcomes are counted separately and excluded from accuracy denominators."
+  ]
+}
