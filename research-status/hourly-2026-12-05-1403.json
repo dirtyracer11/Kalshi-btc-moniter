@@ -1,0 +1,206 @@
+{
+  "ledgerRef": "7db0b28f6157c65b524a3198515b6b029ce64cc4",
+  "priorRef": "b5449fa13123b22459def9e704b689f473e9eafe",
+  "paperOnly": true,
+  "checks": 10391,
+  "issues": [],
+  "accounts": 15,
+  "settled": 497,
+  "pending": 0,
+  "correct": 223,
+  "market": 221,
+  "depthWindows": 95,
+  "attempts": 136,
+  "snapshots": 125,
+  "software": {
+    "ws_book_integrity.mjs": 35,
+    "paper_bankrolls_sized.mjs": 48
+  },
+  "latest": [
+    {
+      "ticker": "KXBTC15M-26DEC051315-15",
+      "outcome": "no",
+      "entries": {
+        "directional": {
+          "state": "settled",
+          "quantity": 42,
+          "netCents": 1280
+        },
+        "moderate": {
+          "state": "settled",
+          "quantity": 14,
+          "netCents": 426
+        },
+        "conservative": {
+          "state": "no_signal"
+        }
+      }
+    },
+    {
+      "ticker": "KXBTC15M-26DEC051330-30",
+      "outcome": "no",
+      "entries": {
+        "directional": {
+          "state": "settled",
+          "quantity": 33,
+          "netCents": 340
+        },
+        "moderate": {
+          "state": "no_fill",
+          "reason": "no_affordable_liquidity_within_limit"
+        },
+        "conservative": {
+          "state": "no_signal"
+        }
+      }
+    },
+    {
+      "ticker": "KXBTC15M-26DEC051345-45",
+      "outcome": "no",
+      "entries": {
+        "directional": {
+          "state": "settled",
+          "quantity": 31,
+          "netCents": 115
+        },
+        "moderate": {
+          "state": "no_signal"
+        },
+        "conservative": {
+          "state": "no_signal"
+        }
+      }
+    },
+    {
+      "ticker": "KXBTC15M-26DEC051400-00",
+      "outcome": "yes",
+      "entries": {
+        "directional": {
+          "state": "settled",
+          "quantity": 40,
+          "netCents": 1063
+        },
+        "moderate": {
+          "state": "settled",
+          "quantity": 29,
+          "netCents": -973
+        },
+        "conservative": {
+          "state": "settled",
+          "quantity": 14,
+          "netCents": -470
+        }
+      }
+    }
+  ],
+  "accounts500": {
+    "directional": {
+      "cashCents": 61219,
+      "reservedCents": 0,
+      "feesCents": 2788,
+      "payoutCents": 174100,
+      "wins": 48,
+      "losses": 11,
+      "fills": 59,
+      "contracts": 2189,
+      "equityCents": 61219,
+      "peakCents": 62573,
+      "drawdownCents": 7776,
+      "netPnlCents": 11219,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": 4707,
+        "pendingRiskCents": 0,
+        "remainingCents": 10000
+      },
+      "pending": 0,
+      "settledAfterFeesCents": 11219,
+      "pendingFeesCents": 0
+    },
+    "moderate": {
+      "cashCents": 48229,
+      "reservedCents": 0,
+      "feesCents": 331,
+      "payoutCents": 9500,
+      "wins": 7,
+      "losses": 5,
+      "fills": 12,
+      "contracts": 226,
+      "equityCents": 48229,
+      "peakCents": 50155,
+      "drawdownCents": 3364,
+      "netPnlCents": -1771,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -474,
+        "pendingRiskCents": 0,
+        "remainingCents": 9526
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -1771,
+      "pendingFeesCents": 0
+    },
+    "conservative": {
+      "cashCents": 48318,
+      "reservedCents": 0,
+      "feesCents": 79,
+      "payoutCents": 600,
+      "wins": 1,
+      "losses": 4,
+      "fills": 5,
+      "contracts": 52,
+      "equityCents": 48318,
+      "peakCents": 50000,
+      "drawdownCents": 1682,
+      "netPnlCents": -1682,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -1212,
+        "pendingRiskCents": 0,
+        "remainingCents": 8788
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -1682,
+      "pendingFeesCents": 0
+    }
+  },
+  "overhead": 3.173330047844925,
+  "coverage": {
+    "expected": 96,
+    "predicted": 96,
+    "missed": 0,
+    "missedTickers": [],
+    "latePredictions": 0
+  },
+  "historical": {
+    "reconstructed": 24,
+    "unavailable": 8,
+    "correct": 16
+  },
+  "scans": {
+    "attempted": 27384,
+    "successful": 27384,
+    "failed": 0,
+    "marketErrors": 685,
+    "historyStart": 1796191097,
+    "fallbackRequests": 1262,
+    "emptyActiveScans": 719,
+    "publicHostFallbacks": {
+      "recovered": 0,
+      "unresolved": 1436
+    },
+    "eventLookupFallbacks": {
+      "recovered": 42,
+      "unresolved": 206
+    },
+    "activeWindowChecks": {
+      "present": 20175,
+      "absent": 0
+    }
+  },
+  "limitations": [
+    "No live authenticated WebSocket test or new historical request",
+    "Offline module tests use JSON clone substitute",
+    "Ledger is pinned to 19:00 UTC checkpoint"
+  ]
+}
