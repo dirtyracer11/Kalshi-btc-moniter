@@ -25,3 +25,14 @@ Run the isolated entry-point fixture with `node --test paper_integration.test.mj
 - Compare strategies on their own. The directional large-only account may simulate an entry on a window where the selective readout says pass. Results from one are not evidence for the other. Neither the ledger nor the recorded Practice display confirms real-time quote freshness on a phone.
 
 The sampler reconciles all 15 paper balances, including the three historical $20 controls, before replacing the published ledger. A mismatched cash balance, inconsistent payout, or invalid fill leaves the last verified ledger intact; a stale timestamp is not a fresh signal.
+
+## Check sampler health
+
+A queued or superseded Actions run can coexist with a sampler that's publishing new checkpoints. Conversely an in-progress run can be unhealthy if the ledger stops changing. Check the **current ledger**, not a saved research snapshot or an individual queued run:
+
+```sh
+node paper_readiness.mjs research-status/live-paper.json
+node --test paper_readiness.test.mjs
+```
+
+The read-only check distinguishes a stale checkpoint, missing or late predictions, scan errors and unverified reconciliation. The last remote gate result belongs to an entry attempt, not to the current market. The ledger cannot verify Android quote freshness or certify real-money readiness. The fixed operating-cost assumption remains separate from settled paper results after simulated transaction fees.
