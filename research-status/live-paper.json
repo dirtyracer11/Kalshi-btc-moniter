@@ -8356,20 +8356,62 @@
       "reason": "edge_below_threshold",
       "predictionOutcome": "no",
       "predictionSettledAt": 1796499006
+    },
+    "KXBTC15M-26DEC051445-45": {
+      "close": 1796499900,
+      "signal": 1796499300,
+      "observedAt": 1796499307,
+      "p": 0.349485857088593,
+      "marketProbability": 0.415,
+      "signalFeatures": [
+        -34,
+        1.0000000000000009,
+        -0.48735170652387433,
+        -3.0834027857709807,
+        -9.960150904642038,
+        7.714574588340456,
+        0.028475964140063474
+      ],
+      "modelBlobSha": "9acbc6758ded8bc020579e1fc98fe6acc05c240e",
+      "quoteEvidence": {
+        "source": "Kalshi public one-minute quote candles",
+        "signalEnd": 1796499300,
+        "signalYesBid": 0.41,
+        "signalYesAsk": 0.42,
+        "previousEnd": 1796499180,
+        "previousYesBid": 0.75,
+        "previousYesAsk": 0.76,
+        "spotSource": "Coinbase BTC-USD candles (predictors only)"
+      },
+      "regime": "falling",
+      "state": "no_fill",
+      "reason": "quote_book_mismatch",
+      "visibleDepth": 0,
+      "executionEvidence": {
+        "source": "Kalshi public market and orderbook GET",
+        "observedAt": 1796499307,
+        "side": "no",
+        "askCents": 58,
+        "depth": 0,
+        "limitCents": 60
+      },
+      "side": "no",
+      "limit": 60,
+      "observedAsk": 58
     }
   },
   "paperOnly": true,
   "summary": {
     "paperEntriesPaused": false,
-    "observed": 310,
+    "observed": 311,
     "pending": 0,
     "settled": 14,
     "wins": 8,
     "winRate": 0.5714285714285714,
     "afterFeesUsd": -0.8,
-    "allocatedOverheadUsd": 3.191708248629335,
-    "afterOverheadUsd": -3.991708248629335,
-    "updatedAt": 1796499006,
+    "allocatedOverheadUsd": 3.194839729768578,
+    "afterOverheadUsd": -3.994839729768578,
+    "updatedAt": 1796499311,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 2.11,
     "regimes": {
@@ -8392,18 +8434,17 @@
     "decisionCounts": {
       "missed_entry_window": 8,
       "no_signal": 264,
-      "no_fill": 32,
+      "no_fill": 33,
       "direct_lookup_error": 8,
-      "settled": 14,
-      "waiting_for_entry_window": 1
+      "settled": 14
     },
     "scans": {
-      "attempted": 27563,
-      "successful": 27563,
+      "attempted": 27593,
+      "successful": 27593,
       "failed": 0,
       "marketErrors": 686,
       "historyStart": 1796191097,
-      "fallbackRequests": 1266,
+      "fallbackRequests": 1268,
       "emptyActiveScans": 719,
       "publicHostFallbacks": {
         "recovered": 0,
@@ -8414,14 +8455,14 @@
         "unresolved": 207
       },
       "activeWindowChecks": {
-        "present": 20354,
+        "present": 20384,
         "absent": 0
       }
     },
     "fills": 14,
     "losses": 6,
     "feesUsd": 0.27,
-    "evaluatedContracts": 310,
+    "evaluatedContracts": 311,
     "knownMissedWindows": 8,
     "elapsedEligibleWindows": 342,
     "unobservedOrMissedWindows": 32,
@@ -8460,28 +8501,28 @@
     }
   },
   "lastScan": {
-    "at": 1796499006,
+    "at": 1796499307,
     "primaryReturned": 1,
-    "fallbackReturned": 2,
+    "fallbackReturned": 0,
     "openMarkets": 1,
     "markets": [
       {
         "ticker": "KXBTC15M-26DEC051445-45",
         "close": "2026-12-05T19:45:00Z",
         "status": "active",
-        "yesAsk": "0.4900",
-        "noAsk": "0.5200"
+        "yesAsk": "0.4800",
+        "noAsk": "0.5300"
       }
     ]
   },
   "errors": [],
   "scanStats": {
-    "attempted": 27563,
-    "successful": 27563,
+    "attempted": 27593,
+    "successful": 27593,
     "failed": 0,
     "marketErrors": 686,
     "historyStart": 1796191097,
-    "fallbackRequests": 1266,
+    "fallbackRequests": 1268,
     "emptyActiveScans": 719,
     "publicHostFallbacks": {
       "recovered": 0,
@@ -8492,7 +8533,7 @@
       "unresolved": 207
     },
     "activeWindowChecks": {
-      "present": 20354,
+      "present": 20384,
       "absent": 0
     }
   },
@@ -9622,8 +9663,8 @@
       "signal": 1796307600,
       "state": "settled",
       "firstSeen": 1796307310,
-      "lastSeen": 1796499006,
-      "checks": 18947,
+      "lastSeen": 1796499311,
+      "checks": 18977,
       "reason": "simulated_fill",
       "p": 0.22969454718023202,
       "visibleDepth": 78164.45
@@ -9653,8 +9694,8 @@
       "signal": 1796310300,
       "state": "settled",
       "firstSeen": 1796310000,
-      "lastSeen": 1796499006,
-      "checks": 18679,
+      "lastSeen": 1796499311,
+      "checks": 18709,
       "reason": "simulated_fill",
       "p": 0.3856319693514845,
       "visibleDepth": 14638.93
@@ -9715,8 +9756,8 @@
       "signal": 1796316600,
       "state": "settled",
       "firstSeen": 1796316308,
-      "lastSeen": 1796499006,
-      "checks": 18226,
+      "lastSeen": 1796499311,
+      "checks": 18256,
       "reason": "simulated_fill",
       "p": 0.22892004542295574,
       "visibleDepth": 45870.34
@@ -9746,8 +9787,8 @@
       "signal": 1796319300,
       "state": "settled",
       "firstSeen": 1796319009,
-      "lastSeen": 1796499006,
-      "checks": 17956,
+      "lastSeen": 1796499311,
+      "checks": 17986,
       "reason": "simulated_fill",
       "p": 0.3492827785701971,
       "visibleDepth": 6690.3099999999995
@@ -9777,8 +9818,8 @@
       "signal": 1796322000,
       "state": "settled",
       "firstSeen": 1796321709,
-      "lastSeen": 1796499006,
-      "checks": 17686,
+      "lastSeen": 1796499311,
+      "checks": 17716,
       "reason": "simulated_fill",
       "p": 0.14659448480494613,
       "visibleDepth": 20770.5
@@ -9913,8 +9954,8 @@
       "signal": 1796333700,
       "state": "settled",
       "firstSeen": 1796333408,
-      "lastSeen": 1796499006,
-      "checks": 16519,
+      "lastSeen": 1796499311,
+      "checks": 16549,
       "reason": "simulated_fill",
       "p": 0.4487924355673645,
       "visibleDepth": 33654.81
@@ -9957,8 +9998,8 @@
       "signal": 1796337300,
       "state": "settled",
       "firstSeen": 1796337007,
-      "lastSeen": 1796499006,
-      "checks": 16160,
+      "lastSeen": 1796499311,
+      "checks": 16190,
       "reason": "simulated_fill",
       "p": 0.25633656459486437,
       "visibleDepth": 6751.57
@@ -10752,8 +10793,8 @@
       "signal": 1796408400,
       "state": "settled",
       "firstSeen": 1796408107,
-      "lastSeen": 1796499006,
-      "checks": 9069,
+      "lastSeen": 1796499311,
+      "checks": 9099,
       "reason": "simulated_fill",
       "p": 0.217213069296426,
       "visibleDepth": 32918.67
@@ -10763,8 +10804,8 @@
       "signal": 1796409300,
       "state": "settled",
       "firstSeen": 1796409008,
-      "lastSeen": 1796499006,
-      "checks": 8978,
+      "lastSeen": 1796499311,
+      "checks": 9008,
       "reason": "simulated_fill",
       "p": 0.23242989733272332,
       "visibleDepth": 8258.77
@@ -10965,8 +11006,8 @@
       "signal": 1796427300,
       "state": "settled",
       "firstSeen": 1796427002,
-      "lastSeen": 1796499006,
-      "checks": 7184,
+      "lastSeen": 1796499311,
+      "checks": 7214,
       "reason": "simulated_fill",
       "p": 0.625948480301591,
       "visibleDepth": 10110.66
@@ -11335,8 +11376,8 @@
       "signal": 1796459700,
       "state": "settled",
       "firstSeen": 1796459407,
-      "lastSeen": 1796499006,
-      "checks": 3952,
+      "lastSeen": 1796499311,
+      "checks": 3982,
       "reason": "simulated_fill",
       "p": 0.5123327255389905,
       "visibleDepth": 9823.82
@@ -11436,8 +11477,8 @@
       "signal": 1796468700,
       "state": "settled",
       "firstSeen": 1796468403,
-      "lastSeen": 1796499006,
-      "checks": 3055,
+      "lastSeen": 1796499311,
+      "checks": 3085,
       "reason": "simulated_fill",
       "p": 0.1087590315314202,
       "visibleDepth": 9848.19
@@ -11600,8 +11641,8 @@
       "signal": 1796483100,
       "state": "settled",
       "firstSeen": 1796482806,
-      "lastSeen": 1796499006,
-      "checks": 1618,
+      "lastSeen": 1796499311,
+      "checks": 1648,
       "reason": "simulated_fill",
       "p": 0.24057247496742443,
       "visibleDepth": 11397.44
@@ -11753,8 +11794,8 @@
       "signal": 1796496600,
       "state": "settled",
       "firstSeen": 1796496306,
-      "lastSeen": 1796499006,
-      "checks": 272,
+      "lastSeen": 1796499311,
+      "checks": 302,
       "reason": "simulated_fill",
       "p": 0.6133098521766748,
       "visibleDepth": 9533.34
@@ -11782,10 +11823,13 @@
     "KXBTC15M-26DEC051445-45": {
       "close": 1796499900,
       "signal": 1796499300,
-      "state": "waiting_for_entry_window",
+      "state": "no_fill",
       "firstSeen": 1796499006,
-      "lastSeen": 1796499006,
-      "checks": 1
+      "lastSeen": 1796499311,
+      "checks": 33,
+      "reason": "quote_book_mismatch",
+      "p": 0.349485857088593,
+      "visibleDepth": 0
     }
   },
   "bankrollResearch": {
@@ -73296,14 +73340,631 @@
         },
         "outcome": "no",
         "settledAt": 1796499006
+      },
+      "KXBTC15M-26DEC051445-45": {
+        "signal": 1796499300,
+        "close": 1796499900,
+        "p": 0.349485857088593,
+        "marketProbability": 0.415,
+        "predictionObservedAt": 1796499307,
+        "signalQuote": {
+          "source": "Kalshi public one-minute quote candles",
+          "signalEnd": 1796499300,
+          "signalYesBid": 0.41,
+          "signalYesAsk": 0.42,
+          "previousEnd": 1796499180,
+          "previousYesBid": 0.75,
+          "previousYesAsk": 0.76,
+          "spotSource": "Coinbase BTC-USD candles (predictors only)"
+        },
+        "execution": {
+          "status": "ok",
+          "source": "Kalshi public market and orderbook GET",
+          "ticker": "KXBTC15M-26DEC051445-45",
+          "marketStatus": "active",
+          "quoteRequestAt": 1796499307,
+          "quoteAt": 1796499307,
+          "bookRequestAt": 1796499307,
+          "bookAt": 1796499307,
+          "rawMarketAsks": {
+            "yes": "0.4300",
+            "no": "0.5800"
+          },
+          "rawAsks": {
+            "yes": 0.43,
+            "no": 0.58
+          },
+          "asks": {
+            "yes": 43,
+            "no": 58
+          },
+          "depth": {
+            "yes": 0,
+            "no": 0
+          },
+          "depthEvidence": {
+            "requestedDepth": 10,
+            "bids": {
+              "no": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.4600",
+                    "3430.38"
+                  ],
+                  [
+                    "0.4700",
+                    "3575.68"
+                  ],
+                  [
+                    "0.4800",
+                    "5535.67"
+                  ],
+                  [
+                    "0.4900",
+                    "3408.80"
+                  ],
+                  [
+                    "0.5000",
+                    "2960.63"
+                  ],
+                  [
+                    "0.5100",
+                    "7057.44"
+                  ],
+                  [
+                    "0.5200",
+                    "2012.11"
+                  ],
+                  [
+                    "0.5300",
+                    "5306.64"
+                  ],
+                  [
+                    "0.5400",
+                    "5135.20"
+                  ],
+                  [
+                    "0.5500",
+                    "3280.13"
+                  ]
+                ],
+                "bidMultiplier": 100
+              },
+              "yes": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.3500",
+                    "8037.32"
+                  ],
+                  [
+                    "0.3600",
+                    "4487.22"
+                  ],
+                  [
+                    "0.3700",
+                    "4458.49"
+                  ],
+                  [
+                    "0.3800",
+                    "6114.76"
+                  ],
+                  [
+                    "0.3900",
+                    "3378.68"
+                  ],
+                  [
+                    "0.4000",
+                    "2505.20"
+                  ],
+                  [
+                    "0.4100",
+                    "2457.12"
+                  ],
+                  [
+                    "0.4200",
+                    "2325.11"
+                  ],
+                  [
+                    "0.4300",
+                    "4043.43"
+                  ],
+                  [
+                    "0.4400",
+                    "2097.11"
+                  ]
+                ],
+                "bidMultiplier": 100
+              }
+            },
+            "bidMultiplier": 100
+          },
+          "sideAgrees": {
+            "yes": false,
+            "no": false
+          },
+          "askGapCents": {
+            "yes": -2,
+            "no": 2
+          },
+          "quoteSampling": {
+            "attempts": [
+              {
+                "attemptStartedAtMs": 1796499307391,
+                "attemptFinishedAtMs": 1796499307514,
+                "status": "ok",
+                "quoteAt": 1796499307,
+                "bookAt": 1796499307,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -2,
+                  "no": 2
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499307,
+                  "quoteAt": 1796499307,
+                  "bookRequestAt": 1796499307,
+                  "bookAt": 1796499307,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4600",
+                            "3430.38"
+                          ],
+                          [
+                            "0.4700",
+                            "3575.68"
+                          ],
+                          [
+                            "0.4800",
+                            "5535.67"
+                          ],
+                          [
+                            "0.4900",
+                            "3408.80"
+                          ],
+                          [
+                            "0.5000",
+                            "2960.63"
+                          ],
+                          [
+                            "0.5100",
+                            "7057.44"
+                          ],
+                          [
+                            "0.5200",
+                            "2012.11"
+                          ],
+                          [
+                            "0.5300",
+                            "5306.64"
+                          ],
+                          [
+                            "0.5400",
+                            "5135.20"
+                          ],
+                          [
+                            "0.5500",
+                            "3280.13"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3500",
+                            "8037.32"
+                          ],
+                          [
+                            "0.3600",
+                            "4487.22"
+                          ],
+                          [
+                            "0.3700",
+                            "4458.49"
+                          ],
+                          [
+                            "0.3800",
+                            "6114.76"
+                          ],
+                          [
+                            "0.3900",
+                            "3378.68"
+                          ],
+                          [
+                            "0.4000",
+                            "2505.20"
+                          ],
+                          [
+                            "0.4100",
+                            "2457.12"
+                          ],
+                          [
+                            "0.4200",
+                            "2325.11"
+                          ],
+                          [
+                            "0.4300",
+                            "4043.43"
+                          ],
+                          [
+                            "0.4400",
+                            "2097.11"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -2,
+                    "no": 2
+                  }
+                }
+              },
+              {
+                "attemptStartedAtMs": 1796499308766,
+                "attemptFinishedAtMs": 1796499308889,
+                "status": "ok",
+                "quoteAt": 1796499308,
+                "bookAt": 1796499308,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -3,
+                  "no": 3
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499308,
+                  "quoteAt": 1796499308,
+                  "bookRequestAt": 1796499308,
+                  "bookAt": 1796499308,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4500",
+                            "3485.98"
+                          ],
+                          [
+                            "0.4600",
+                            "3727.91"
+                          ],
+                          [
+                            "0.4700",
+                            "4535.68"
+                          ],
+                          [
+                            "0.4800",
+                            "5545.77"
+                          ],
+                          [
+                            "0.4900",
+                            "3359.76"
+                          ],
+                          [
+                            "0.5000",
+                            "2904.22"
+                          ],
+                          [
+                            "0.5100",
+                            "3522.10"
+                          ],
+                          [
+                            "0.5200",
+                            "1819.15"
+                          ],
+                          [
+                            "0.5300",
+                            "5657.54"
+                          ],
+                          [
+                            "0.5400",
+                            "516.15"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3600",
+                            "4462.22"
+                          ],
+                          [
+                            "0.3700",
+                            "4273.49"
+                          ],
+                          [
+                            "0.3800",
+                            "6428.76"
+                          ],
+                          [
+                            "0.3900",
+                            "3808.01"
+                          ],
+                          [
+                            "0.4000",
+                            "3106.67"
+                          ],
+                          [
+                            "0.4100",
+                            "11461.00"
+                          ],
+                          [
+                            "0.4200",
+                            "2655.41"
+                          ],
+                          [
+                            "0.4300",
+                            "3883.16"
+                          ],
+                          [
+                            "0.4400",
+                            "4488.61"
+                          ],
+                          [
+                            "0.4500",
+                            "9595.02"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -3,
+                    "no": 3
+                  }
+                }
+              },
+              {
+                "attemptStartedAtMs": 1796499311639,
+                "attemptFinishedAtMs": 1796499311762,
+                "status": "ok",
+                "quoteAt": 1796499311,
+                "bookAt": 1796499311,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -5,
+                  "no": 5
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499311,
+                  "quoteAt": 1796499311,
+                  "bookRequestAt": 1796499311,
+                  "bookAt": 1796499311,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4300",
+                            "3435.37"
+                          ],
+                          [
+                            "0.4400",
+                            "2940.21"
+                          ],
+                          [
+                            "0.4500",
+                            "3669.98"
+                          ],
+                          [
+                            "0.4600",
+                            "5403.01"
+                          ],
+                          [
+                            "0.4700",
+                            "3528.20"
+                          ],
+                          [
+                            "0.4800",
+                            "2983.10"
+                          ],
+                          [
+                            "0.4900",
+                            "3191.42"
+                          ],
+                          [
+                            "0.5000",
+                            "3669.22"
+                          ],
+                          [
+                            "0.5100",
+                            "4156.67"
+                          ],
+                          [
+                            "0.5200",
+                            "652.01"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3800",
+                            "6372.68"
+                          ],
+                          [
+                            "0.3900",
+                            "3858.05"
+                          ],
+                          [
+                            "0.4000",
+                            "3278.80"
+                          ],
+                          [
+                            "0.4100",
+                            "3668.67"
+                          ],
+                          [
+                            "0.4200",
+                            "3442.00"
+                          ],
+                          [
+                            "0.4300",
+                            "4565.64"
+                          ],
+                          [
+                            "0.4400",
+                            "3271.88"
+                          ],
+                          [
+                            "0.4500",
+                            "3700.11"
+                          ],
+                          [
+                            "0.4600",
+                            "3167.55"
+                          ],
+                          [
+                            "0.4700",
+                            "3824.10"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -5,
+                    "no": 5
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "entries": {
+          "directional": {
+            "side": "no",
+            "limitCents": null,
+            "signalEdge": null,
+            "state": "no_fill",
+            "reason": "quote_book_mismatch"
+          },
+          "moderate": {
+            "side": "no",
+            "limitCents": 60,
+            "signalEdge": 0.030514142911406972,
+            "state": "no_fill",
+            "reason": "quote_book_mismatch"
+          },
+          "conservative": {
+            "side": "no",
+            "limitCents": 60,
+            "signalEdge": 0.030514142911406972,
+            "state": "no_fill",
+            "reason": "quote_book_mismatch"
+          }
+        }
       }
     },
     "summary": {
-      "asOf": 1796499006,
+      "asOf": 1796499311,
       "elapsedEligibleWindows": 270,
-      "evaluated": 260,
+      "evaluated": 261,
       "missed": 10,
-      "liveQuoteWindows": 260,
+      "liveQuoteWindows": 261,
       "commonPredictionScore": {
         "settled": 260,
         "modelCorrect": 190,
@@ -73311,7 +73972,7 @@
         "modelBrier": 0.17998055081002254,
         "marketBrier": 0.18287904038461528
       },
-      "sharedOverheadUsd": 2.4923817737530545,
+      "sharedOverheadUsd": 2.4955132548922974,
       "accounts": {
         "directional": {
           "cashCents": 1567,
@@ -73331,7 +73992,7 @@
             "insufficient_depth": 87,
             "settled": 154,
             "invalid_ask": 2,
-            "quote_book_mismatch": 17
+            "quote_book_mismatch": 18
           },
           "pairedFillWindowPredictionScore": {
             "settled": 154,
@@ -73362,7 +74023,7 @@
             "insufficient_depth": 35,
             "settled": 41,
             "price_above_limit": 42,
-            "quote_book_mismatch": 7
+            "quote_book_mismatch": 8
           },
           "pairedFillWindowPredictionScore": {
             "settled": 41,
@@ -73393,7 +74054,7 @@
             "insufficient_depth": 13,
             "price_above_limit": 17,
             "settled": 15,
-            "quote_book_mismatch": 1
+            "quote_book_mismatch": 2
           },
           "pairedFillWindowPredictionScore": {
             "settled": 15,
@@ -73418,7 +74079,7 @@
       "latePredictions": 0
     },
     "start": 1796191097,
-    "asOf": 1796499006,
+    "asOf": 1796499311,
     "expected": 342,
     "predicted": 310,
     "missed": 32,
@@ -128047,14 +128708,631 @@
         },
         "outcome": "no",
         "settledAt": 1796499006
+      },
+      "KXBTC15M-26DEC051445-45": {
+        "signal": 1796499300,
+        "close": 1796499900,
+        "p": 0.349485857088593,
+        "marketProbability": 0.415,
+        "predictionObservedAt": 1796499307,
+        "signalQuote": {
+          "source": "Kalshi public one-minute quote candles",
+          "signalEnd": 1796499300,
+          "signalYesBid": 0.41,
+          "signalYesAsk": 0.42,
+          "previousEnd": 1796499180,
+          "previousYesBid": 0.75,
+          "previousYesAsk": 0.76,
+          "spotSource": "Coinbase BTC-USD candles (predictors only)"
+        },
+        "execution": {
+          "status": "ok",
+          "source": "Kalshi public market and orderbook GET",
+          "ticker": "KXBTC15M-26DEC051445-45",
+          "marketStatus": "active",
+          "quoteRequestAt": 1796499307,
+          "quoteAt": 1796499307,
+          "bookRequestAt": 1796499307,
+          "bookAt": 1796499307,
+          "rawMarketAsks": {
+            "yes": "0.4300",
+            "no": "0.5800"
+          },
+          "rawAsks": {
+            "yes": 0.43,
+            "no": 0.58
+          },
+          "asks": {
+            "yes": 43,
+            "no": 58
+          },
+          "depth": {
+            "yes": 0,
+            "no": 0
+          },
+          "depthEvidence": {
+            "requestedDepth": 10,
+            "bids": {
+              "no": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.4600",
+                    "3430.38"
+                  ],
+                  [
+                    "0.4700",
+                    "3575.68"
+                  ],
+                  [
+                    "0.4800",
+                    "5535.67"
+                  ],
+                  [
+                    "0.4900",
+                    "3408.80"
+                  ],
+                  [
+                    "0.5000",
+                    "2960.63"
+                  ],
+                  [
+                    "0.5100",
+                    "7057.44"
+                  ],
+                  [
+                    "0.5200",
+                    "2012.11"
+                  ],
+                  [
+                    "0.5300",
+                    "5306.64"
+                  ],
+                  [
+                    "0.5400",
+                    "5135.20"
+                  ],
+                  [
+                    "0.5500",
+                    "3280.13"
+                  ]
+                ],
+                "bidMultiplier": 100
+              },
+              "yes": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.3500",
+                    "8037.32"
+                  ],
+                  [
+                    "0.3600",
+                    "4487.22"
+                  ],
+                  [
+                    "0.3700",
+                    "4458.49"
+                  ],
+                  [
+                    "0.3800",
+                    "6114.76"
+                  ],
+                  [
+                    "0.3900",
+                    "3378.68"
+                  ],
+                  [
+                    "0.4000",
+                    "2505.20"
+                  ],
+                  [
+                    "0.4100",
+                    "2457.12"
+                  ],
+                  [
+                    "0.4200",
+                    "2325.11"
+                  ],
+                  [
+                    "0.4300",
+                    "4043.43"
+                  ],
+                  [
+                    "0.4400",
+                    "2097.11"
+                  ]
+                ],
+                "bidMultiplier": 100
+              }
+            },
+            "bidMultiplier": 100
+          },
+          "sideAgrees": {
+            "yes": false,
+            "no": false
+          },
+          "askGapCents": {
+            "yes": -2,
+            "no": 2
+          },
+          "quoteSampling": {
+            "attempts": [
+              {
+                "attemptStartedAtMs": 1796499307391,
+                "attemptFinishedAtMs": 1796499307514,
+                "status": "ok",
+                "quoteAt": 1796499307,
+                "bookAt": 1796499307,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -2,
+                  "no": 2
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499307,
+                  "quoteAt": 1796499307,
+                  "bookRequestAt": 1796499307,
+                  "bookAt": 1796499307,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4600",
+                            "3430.38"
+                          ],
+                          [
+                            "0.4700",
+                            "3575.68"
+                          ],
+                          [
+                            "0.4800",
+                            "5535.67"
+                          ],
+                          [
+                            "0.4900",
+                            "3408.80"
+                          ],
+                          [
+                            "0.5000",
+                            "2960.63"
+                          ],
+                          [
+                            "0.5100",
+                            "7057.44"
+                          ],
+                          [
+                            "0.5200",
+                            "2012.11"
+                          ],
+                          [
+                            "0.5300",
+                            "5306.64"
+                          ],
+                          [
+                            "0.5400",
+                            "5135.20"
+                          ],
+                          [
+                            "0.5500",
+                            "3280.13"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3500",
+                            "8037.32"
+                          ],
+                          [
+                            "0.3600",
+                            "4487.22"
+                          ],
+                          [
+                            "0.3700",
+                            "4458.49"
+                          ],
+                          [
+                            "0.3800",
+                            "6114.76"
+                          ],
+                          [
+                            "0.3900",
+                            "3378.68"
+                          ],
+                          [
+                            "0.4000",
+                            "2505.20"
+                          ],
+                          [
+                            "0.4100",
+                            "2457.12"
+                          ],
+                          [
+                            "0.4200",
+                            "2325.11"
+                          ],
+                          [
+                            "0.4300",
+                            "4043.43"
+                          ],
+                          [
+                            "0.4400",
+                            "2097.11"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -2,
+                    "no": 2
+                  }
+                }
+              },
+              {
+                "attemptStartedAtMs": 1796499308766,
+                "attemptFinishedAtMs": 1796499308889,
+                "status": "ok",
+                "quoteAt": 1796499308,
+                "bookAt": 1796499308,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -3,
+                  "no": 3
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499308,
+                  "quoteAt": 1796499308,
+                  "bookRequestAt": 1796499308,
+                  "bookAt": 1796499308,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4500",
+                            "3485.98"
+                          ],
+                          [
+                            "0.4600",
+                            "3727.91"
+                          ],
+                          [
+                            "0.4700",
+                            "4535.68"
+                          ],
+                          [
+                            "0.4800",
+                            "5545.77"
+                          ],
+                          [
+                            "0.4900",
+                            "3359.76"
+                          ],
+                          [
+                            "0.5000",
+                            "2904.22"
+                          ],
+                          [
+                            "0.5100",
+                            "3522.10"
+                          ],
+                          [
+                            "0.5200",
+                            "1819.15"
+                          ],
+                          [
+                            "0.5300",
+                            "5657.54"
+                          ],
+                          [
+                            "0.5400",
+                            "516.15"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3600",
+                            "4462.22"
+                          ],
+                          [
+                            "0.3700",
+                            "4273.49"
+                          ],
+                          [
+                            "0.3800",
+                            "6428.76"
+                          ],
+                          [
+                            "0.3900",
+                            "3808.01"
+                          ],
+                          [
+                            "0.4000",
+                            "3106.67"
+                          ],
+                          [
+                            "0.4100",
+                            "11461.00"
+                          ],
+                          [
+                            "0.4200",
+                            "2655.41"
+                          ],
+                          [
+                            "0.4300",
+                            "3883.16"
+                          ],
+                          [
+                            "0.4400",
+                            "4488.61"
+                          ],
+                          [
+                            "0.4500",
+                            "9595.02"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -3,
+                    "no": 3
+                  }
+                }
+              },
+              {
+                "attemptStartedAtMs": 1796499311639,
+                "attemptFinishedAtMs": 1796499311762,
+                "status": "ok",
+                "quoteAt": 1796499311,
+                "bookAt": 1796499311,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -5,
+                  "no": 5
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499311,
+                  "quoteAt": 1796499311,
+                  "bookRequestAt": 1796499311,
+                  "bookAt": 1796499311,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4300",
+                            "3435.37"
+                          ],
+                          [
+                            "0.4400",
+                            "2940.21"
+                          ],
+                          [
+                            "0.4500",
+                            "3669.98"
+                          ],
+                          [
+                            "0.4600",
+                            "5403.01"
+                          ],
+                          [
+                            "0.4700",
+                            "3528.20"
+                          ],
+                          [
+                            "0.4800",
+                            "2983.10"
+                          ],
+                          [
+                            "0.4900",
+                            "3191.42"
+                          ],
+                          [
+                            "0.5000",
+                            "3669.22"
+                          ],
+                          [
+                            "0.5100",
+                            "4156.67"
+                          ],
+                          [
+                            "0.5200",
+                            "652.01"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3800",
+                            "6372.68"
+                          ],
+                          [
+                            "0.3900",
+                            "3858.05"
+                          ],
+                          [
+                            "0.4000",
+                            "3278.80"
+                          ],
+                          [
+                            "0.4100",
+                            "3668.67"
+                          ],
+                          [
+                            "0.4200",
+                            "3442.00"
+                          ],
+                          [
+                            "0.4300",
+                            "4565.64"
+                          ],
+                          [
+                            "0.4400",
+                            "3271.88"
+                          ],
+                          [
+                            "0.4500",
+                            "3700.11"
+                          ],
+                          [
+                            "0.4600",
+                            "3167.55"
+                          ],
+                          [
+                            "0.4700",
+                            "3824.10"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -5,
+                    "no": 5
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "entries": {
+          "directional": {
+            "side": "no",
+            "limitCents": null,
+            "signalEdge": null,
+            "state": "no_fill",
+            "reason": "quote_book_mismatch"
+          },
+          "moderate": {
+            "side": "no",
+            "limitCents": 60,
+            "signalEdge": 0.030514142911406972,
+            "state": "no_fill",
+            "reason": "quote_book_mismatch"
+          },
+          "conservative": {
+            "side": "no",
+            "limitCents": 60,
+            "signalEdge": 0.030514142911406972,
+            "state": "no_fill",
+            "reason": "quote_book_mismatch"
+          }
+        }
       }
     },
     "summary": {
-      "asOf": 1796499006,
+      "asOf": 1796499311,
       "elapsedEligibleWindows": 185,
-      "evaluated": 185,
+      "evaluated": 186,
       "missed": 0,
-      "liveQuoteWindows": 185,
+      "liveQuoteWindows": 186,
       "commonPredictionScore": {
         "settled": 185,
         "modelCorrect": 142,
@@ -128062,7 +129340,7 @@
         "modelBrier": 0.1693949066299892,
         "marketBrier": 0.1714903256756758
       },
-      "sharedOverheadUsd": 1.7135772808476561,
+      "sharedOverheadUsd": 1.716708761986899,
       "accounts": {
         "directional": {
           "cashCents": 50075,
@@ -128082,7 +129360,7 @@
             "settled": 104,
             "insufficient_depth": 62,
             "invalid_ask": 2,
-            "quote_book_mismatch": 17
+            "quote_book_mismatch": 18
           },
           "pairedFillWindowPredictionScore": {
             "settled": 104,
@@ -128113,7 +129391,7 @@
             "settled": 30,
             "price_above_limit": 32,
             "insufficient_depth": 25,
-            "quote_book_mismatch": 7
+            "quote_book_mismatch": 8
           },
           "pairedFillWindowPredictionScore": {
             "settled": 30,
@@ -128144,7 +129422,7 @@
             "settled": 10,
             "price_above_limit": 10,
             "insufficient_depth": 10,
-            "quote_book_mismatch": 1
+            "quote_book_mismatch": 2
           },
           "pairedFillWindowPredictionScore": {
             "settled": 10,
@@ -164945,15 +166223,635 @@
         },
         "outcome": "no",
         "settledAt": 1796499006
+      },
+      "KXBTC15M-26DEC051445-45": {
+        "signal": 1796499300,
+        "close": 1796499900,
+        "p": 0.349485857088593,
+        "marketProbability": 0.415,
+        "predictionObservedAt": 1796499307,
+        "signalQuote": {
+          "source": "Kalshi public one-minute quote candles",
+          "signalEnd": 1796499300,
+          "signalYesBid": 0.41,
+          "signalYesAsk": 0.42,
+          "previousEnd": 1796499180,
+          "previousYesBid": 0.75,
+          "previousYesAsk": 0.76,
+          "spotSource": "Coinbase BTC-USD candles (predictors only)"
+        },
+        "execution": {
+          "status": "ok",
+          "source": "Kalshi public market and orderbook GET",
+          "ticker": "KXBTC15M-26DEC051445-45",
+          "marketStatus": "active",
+          "quoteRequestAt": 1796499307,
+          "quoteAt": 1796499307,
+          "bookRequestAt": 1796499307,
+          "bookAt": 1796499307,
+          "rawMarketAsks": {
+            "yes": "0.4300",
+            "no": "0.5800"
+          },
+          "rawAsks": {
+            "yes": 0.43,
+            "no": 0.58
+          },
+          "asks": {
+            "yes": 43,
+            "no": 58
+          },
+          "depth": {
+            "yes": 0,
+            "no": 0
+          },
+          "depthEvidence": {
+            "requestedDepth": 10,
+            "bids": {
+              "no": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.4600",
+                    "3430.38"
+                  ],
+                  [
+                    "0.4700",
+                    "3575.68"
+                  ],
+                  [
+                    "0.4800",
+                    "5535.67"
+                  ],
+                  [
+                    "0.4900",
+                    "3408.80"
+                  ],
+                  [
+                    "0.5000",
+                    "2960.63"
+                  ],
+                  [
+                    "0.5100",
+                    "7057.44"
+                  ],
+                  [
+                    "0.5200",
+                    "2012.11"
+                  ],
+                  [
+                    "0.5300",
+                    "5306.64"
+                  ],
+                  [
+                    "0.5400",
+                    "5135.20"
+                  ],
+                  [
+                    "0.5500",
+                    "3280.13"
+                  ]
+                ],
+                "bidMultiplier": 100
+              },
+              "yes": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.3500",
+                    "8037.32"
+                  ],
+                  [
+                    "0.3600",
+                    "4487.22"
+                  ],
+                  [
+                    "0.3700",
+                    "4458.49"
+                  ],
+                  [
+                    "0.3800",
+                    "6114.76"
+                  ],
+                  [
+                    "0.3900",
+                    "3378.68"
+                  ],
+                  [
+                    "0.4000",
+                    "2505.20"
+                  ],
+                  [
+                    "0.4100",
+                    "2457.12"
+                  ],
+                  [
+                    "0.4200",
+                    "2325.11"
+                  ],
+                  [
+                    "0.4300",
+                    "4043.43"
+                  ],
+                  [
+                    "0.4400",
+                    "2097.11"
+                  ]
+                ],
+                "bidMultiplier": 100
+              }
+            },
+            "bidMultiplier": 100
+          },
+          "sideAgrees": {
+            "yes": false,
+            "no": false
+          },
+          "askGapCents": {
+            "yes": -2,
+            "no": 2
+          },
+          "quoteSampling": {
+            "attempts": [
+              {
+                "attemptStartedAtMs": 1796499307391,
+                "attemptFinishedAtMs": 1796499307514,
+                "status": "ok",
+                "quoteAt": 1796499307,
+                "bookAt": 1796499307,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -2,
+                  "no": 2
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499307,
+                  "quoteAt": 1796499307,
+                  "bookRequestAt": 1796499307,
+                  "bookAt": 1796499307,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4600",
+                            "3430.38"
+                          ],
+                          [
+                            "0.4700",
+                            "3575.68"
+                          ],
+                          [
+                            "0.4800",
+                            "5535.67"
+                          ],
+                          [
+                            "0.4900",
+                            "3408.80"
+                          ],
+                          [
+                            "0.5000",
+                            "2960.63"
+                          ],
+                          [
+                            "0.5100",
+                            "7057.44"
+                          ],
+                          [
+                            "0.5200",
+                            "2012.11"
+                          ],
+                          [
+                            "0.5300",
+                            "5306.64"
+                          ],
+                          [
+                            "0.5400",
+                            "5135.20"
+                          ],
+                          [
+                            "0.5500",
+                            "3280.13"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3500",
+                            "8037.32"
+                          ],
+                          [
+                            "0.3600",
+                            "4487.22"
+                          ],
+                          [
+                            "0.3700",
+                            "4458.49"
+                          ],
+                          [
+                            "0.3800",
+                            "6114.76"
+                          ],
+                          [
+                            "0.3900",
+                            "3378.68"
+                          ],
+                          [
+                            "0.4000",
+                            "2505.20"
+                          ],
+                          [
+                            "0.4100",
+                            "2457.12"
+                          ],
+                          [
+                            "0.4200",
+                            "2325.11"
+                          ],
+                          [
+                            "0.4300",
+                            "4043.43"
+                          ],
+                          [
+                            "0.4400",
+                            "2097.11"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -2,
+                    "no": 2
+                  }
+                }
+              },
+              {
+                "attemptStartedAtMs": 1796499308766,
+                "attemptFinishedAtMs": 1796499308889,
+                "status": "ok",
+                "quoteAt": 1796499308,
+                "bookAt": 1796499308,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -3,
+                  "no": 3
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499308,
+                  "quoteAt": 1796499308,
+                  "bookRequestAt": 1796499308,
+                  "bookAt": 1796499308,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4500",
+                            "3485.98"
+                          ],
+                          [
+                            "0.4600",
+                            "3727.91"
+                          ],
+                          [
+                            "0.4700",
+                            "4535.68"
+                          ],
+                          [
+                            "0.4800",
+                            "5545.77"
+                          ],
+                          [
+                            "0.4900",
+                            "3359.76"
+                          ],
+                          [
+                            "0.5000",
+                            "2904.22"
+                          ],
+                          [
+                            "0.5100",
+                            "3522.10"
+                          ],
+                          [
+                            "0.5200",
+                            "1819.15"
+                          ],
+                          [
+                            "0.5300",
+                            "5657.54"
+                          ],
+                          [
+                            "0.5400",
+                            "516.15"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3600",
+                            "4462.22"
+                          ],
+                          [
+                            "0.3700",
+                            "4273.49"
+                          ],
+                          [
+                            "0.3800",
+                            "6428.76"
+                          ],
+                          [
+                            "0.3900",
+                            "3808.01"
+                          ],
+                          [
+                            "0.4000",
+                            "3106.67"
+                          ],
+                          [
+                            "0.4100",
+                            "11461.00"
+                          ],
+                          [
+                            "0.4200",
+                            "2655.41"
+                          ],
+                          [
+                            "0.4300",
+                            "3883.16"
+                          ],
+                          [
+                            "0.4400",
+                            "4488.61"
+                          ],
+                          [
+                            "0.4500",
+                            "9595.02"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -3,
+                    "no": 3
+                  }
+                }
+              },
+              {
+                "attemptStartedAtMs": 1796499311639,
+                "attemptFinishedAtMs": 1796499311762,
+                "status": "ok",
+                "quoteAt": 1796499311,
+                "bookAt": 1796499311,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -5,
+                  "no": 5
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499311,
+                  "quoteAt": 1796499311,
+                  "bookRequestAt": 1796499311,
+                  "bookAt": 1796499311,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4300",
+                            "3435.37"
+                          ],
+                          [
+                            "0.4400",
+                            "2940.21"
+                          ],
+                          [
+                            "0.4500",
+                            "3669.98"
+                          ],
+                          [
+                            "0.4600",
+                            "5403.01"
+                          ],
+                          [
+                            "0.4700",
+                            "3528.20"
+                          ],
+                          [
+                            "0.4800",
+                            "2983.10"
+                          ],
+                          [
+                            "0.4900",
+                            "3191.42"
+                          ],
+                          [
+                            "0.5000",
+                            "3669.22"
+                          ],
+                          [
+                            "0.5100",
+                            "4156.67"
+                          ],
+                          [
+                            "0.5200",
+                            "652.01"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3800",
+                            "6372.68"
+                          ],
+                          [
+                            "0.3900",
+                            "3858.05"
+                          ],
+                          [
+                            "0.4000",
+                            "3278.80"
+                          ],
+                          [
+                            "0.4100",
+                            "3668.67"
+                          ],
+                          [
+                            "0.4200",
+                            "3442.00"
+                          ],
+                          [
+                            "0.4300",
+                            "4565.64"
+                          ],
+                          [
+                            "0.4400",
+                            "3271.88"
+                          ],
+                          [
+                            "0.4500",
+                            "3700.11"
+                          ],
+                          [
+                            "0.4600",
+                            "3167.55"
+                          ],
+                          [
+                            "0.4700",
+                            "3824.10"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -5,
+                    "no": 5
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "entries": {
+          "directional": {
+            "state": "no_fill",
+            "side": "no",
+            "limitCents": null,
+            "signalEdge": null,
+            "budgetCents": 3118,
+            "reason": "quote_book_mismatch"
+          },
+          "moderate": {
+            "state": "no_fill",
+            "side": "no",
+            "limitCents": 60,
+            "signalEdge": 0.030514142911406972,
+            "budgetCents": 964,
+            "reason": "quote_book_mismatch"
+          },
+          "conservative": {
+            "state": "no_fill",
+            "side": "no",
+            "limitCents": 60,
+            "signalEdge": 0.030514142911406972,
+            "budgetCents": 483,
+            "reason": "quote_book_mismatch"
+          }
+        }
       }
     },
     "summary": {
-      "asOf": 1796499006,
-      "windows": 97,
+      "asOf": 1796499311,
+      "windows": 98,
       "settledPredictions": 97,
       "correct": 74,
       "marketCorrect": 75,
-      "sharedOverheadUsd": 0.9023491242119962,
+      "sharedOverheadUsd": 0.9054806053512393,
       "accounts": {
         "directional": {
           "cashCents": 62376,
@@ -200301,15 +202199,635 @@
         },
         "outcome": "no",
         "settledAt": 1796499006
+      },
+      "KXBTC15M-26DEC051445-45": {
+        "signal": 1796499300,
+        "close": 1796499900,
+        "p": 0.349485857088593,
+        "marketProbability": 0.415,
+        "predictionObservedAt": 1796499307,
+        "signalQuote": {
+          "source": "Kalshi public one-minute quote candles",
+          "signalEnd": 1796499300,
+          "signalYesBid": 0.41,
+          "signalYesAsk": 0.42,
+          "previousEnd": 1796499180,
+          "previousYesBid": 0.75,
+          "previousYesAsk": 0.76,
+          "spotSource": "Coinbase BTC-USD candles (predictors only)"
+        },
+        "execution": {
+          "status": "ok",
+          "source": "Kalshi public market and orderbook GET",
+          "ticker": "KXBTC15M-26DEC051445-45",
+          "marketStatus": "active",
+          "quoteRequestAt": 1796499307,
+          "quoteAt": 1796499307,
+          "bookRequestAt": 1796499307,
+          "bookAt": 1796499307,
+          "rawMarketAsks": {
+            "yes": "0.4300",
+            "no": "0.5800"
+          },
+          "rawAsks": {
+            "yes": 0.43,
+            "no": 0.58
+          },
+          "asks": {
+            "yes": 43,
+            "no": 58
+          },
+          "depth": {
+            "yes": 0,
+            "no": 0
+          },
+          "depthEvidence": {
+            "requestedDepth": 10,
+            "bids": {
+              "no": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.4600",
+                    "3430.38"
+                  ],
+                  [
+                    "0.4700",
+                    "3575.68"
+                  ],
+                  [
+                    "0.4800",
+                    "5535.67"
+                  ],
+                  [
+                    "0.4900",
+                    "3408.80"
+                  ],
+                  [
+                    "0.5000",
+                    "2960.63"
+                  ],
+                  [
+                    "0.5100",
+                    "7057.44"
+                  ],
+                  [
+                    "0.5200",
+                    "2012.11"
+                  ],
+                  [
+                    "0.5300",
+                    "5306.64"
+                  ],
+                  [
+                    "0.5400",
+                    "5135.20"
+                  ],
+                  [
+                    "0.5500",
+                    "3280.13"
+                  ]
+                ],
+                "bidMultiplier": 100
+              },
+              "yes": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.3500",
+                    "8037.32"
+                  ],
+                  [
+                    "0.3600",
+                    "4487.22"
+                  ],
+                  [
+                    "0.3700",
+                    "4458.49"
+                  ],
+                  [
+                    "0.3800",
+                    "6114.76"
+                  ],
+                  [
+                    "0.3900",
+                    "3378.68"
+                  ],
+                  [
+                    "0.4000",
+                    "2505.20"
+                  ],
+                  [
+                    "0.4100",
+                    "2457.12"
+                  ],
+                  [
+                    "0.4200",
+                    "2325.11"
+                  ],
+                  [
+                    "0.4300",
+                    "4043.43"
+                  ],
+                  [
+                    "0.4400",
+                    "2097.11"
+                  ]
+                ],
+                "bidMultiplier": 100
+              }
+            },
+            "bidMultiplier": 100
+          },
+          "sideAgrees": {
+            "yes": false,
+            "no": false
+          },
+          "askGapCents": {
+            "yes": -2,
+            "no": 2
+          },
+          "quoteSampling": {
+            "attempts": [
+              {
+                "attemptStartedAtMs": 1796499307391,
+                "attemptFinishedAtMs": 1796499307514,
+                "status": "ok",
+                "quoteAt": 1796499307,
+                "bookAt": 1796499307,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -2,
+                  "no": 2
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499307,
+                  "quoteAt": 1796499307,
+                  "bookRequestAt": 1796499307,
+                  "bookAt": 1796499307,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4600",
+                            "3430.38"
+                          ],
+                          [
+                            "0.4700",
+                            "3575.68"
+                          ],
+                          [
+                            "0.4800",
+                            "5535.67"
+                          ],
+                          [
+                            "0.4900",
+                            "3408.80"
+                          ],
+                          [
+                            "0.5000",
+                            "2960.63"
+                          ],
+                          [
+                            "0.5100",
+                            "7057.44"
+                          ],
+                          [
+                            "0.5200",
+                            "2012.11"
+                          ],
+                          [
+                            "0.5300",
+                            "5306.64"
+                          ],
+                          [
+                            "0.5400",
+                            "5135.20"
+                          ],
+                          [
+                            "0.5500",
+                            "3280.13"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3500",
+                            "8037.32"
+                          ],
+                          [
+                            "0.3600",
+                            "4487.22"
+                          ],
+                          [
+                            "0.3700",
+                            "4458.49"
+                          ],
+                          [
+                            "0.3800",
+                            "6114.76"
+                          ],
+                          [
+                            "0.3900",
+                            "3378.68"
+                          ],
+                          [
+                            "0.4000",
+                            "2505.20"
+                          ],
+                          [
+                            "0.4100",
+                            "2457.12"
+                          ],
+                          [
+                            "0.4200",
+                            "2325.11"
+                          ],
+                          [
+                            "0.4300",
+                            "4043.43"
+                          ],
+                          [
+                            "0.4400",
+                            "2097.11"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -2,
+                    "no": 2
+                  }
+                }
+              },
+              {
+                "attemptStartedAtMs": 1796499308766,
+                "attemptFinishedAtMs": 1796499308889,
+                "status": "ok",
+                "quoteAt": 1796499308,
+                "bookAt": 1796499308,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -3,
+                  "no": 3
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499308,
+                  "quoteAt": 1796499308,
+                  "bookRequestAt": 1796499308,
+                  "bookAt": 1796499308,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4500",
+                            "3485.98"
+                          ],
+                          [
+                            "0.4600",
+                            "3727.91"
+                          ],
+                          [
+                            "0.4700",
+                            "4535.68"
+                          ],
+                          [
+                            "0.4800",
+                            "5545.77"
+                          ],
+                          [
+                            "0.4900",
+                            "3359.76"
+                          ],
+                          [
+                            "0.5000",
+                            "2904.22"
+                          ],
+                          [
+                            "0.5100",
+                            "3522.10"
+                          ],
+                          [
+                            "0.5200",
+                            "1819.15"
+                          ],
+                          [
+                            "0.5300",
+                            "5657.54"
+                          ],
+                          [
+                            "0.5400",
+                            "516.15"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3600",
+                            "4462.22"
+                          ],
+                          [
+                            "0.3700",
+                            "4273.49"
+                          ],
+                          [
+                            "0.3800",
+                            "6428.76"
+                          ],
+                          [
+                            "0.3900",
+                            "3808.01"
+                          ],
+                          [
+                            "0.4000",
+                            "3106.67"
+                          ],
+                          [
+                            "0.4100",
+                            "11461.00"
+                          ],
+                          [
+                            "0.4200",
+                            "2655.41"
+                          ],
+                          [
+                            "0.4300",
+                            "3883.16"
+                          ],
+                          [
+                            "0.4400",
+                            "4488.61"
+                          ],
+                          [
+                            "0.4500",
+                            "9595.02"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -3,
+                    "no": 3
+                  }
+                }
+              },
+              {
+                "attemptStartedAtMs": 1796499311639,
+                "attemptFinishedAtMs": 1796499311762,
+                "status": "ok",
+                "quoteAt": 1796499311,
+                "bookAt": 1796499311,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -5,
+                  "no": 5
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499311,
+                  "quoteAt": 1796499311,
+                  "bookRequestAt": 1796499311,
+                  "bookAt": 1796499311,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4300",
+                            "3435.37"
+                          ],
+                          [
+                            "0.4400",
+                            "2940.21"
+                          ],
+                          [
+                            "0.4500",
+                            "3669.98"
+                          ],
+                          [
+                            "0.4600",
+                            "5403.01"
+                          ],
+                          [
+                            "0.4700",
+                            "3528.20"
+                          ],
+                          [
+                            "0.4800",
+                            "2983.10"
+                          ],
+                          [
+                            "0.4900",
+                            "3191.42"
+                          ],
+                          [
+                            "0.5000",
+                            "3669.22"
+                          ],
+                          [
+                            "0.5100",
+                            "4156.67"
+                          ],
+                          [
+                            "0.5200",
+                            "652.01"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3800",
+                            "6372.68"
+                          ],
+                          [
+                            "0.3900",
+                            "3858.05"
+                          ],
+                          [
+                            "0.4000",
+                            "3278.80"
+                          ],
+                          [
+                            "0.4100",
+                            "3668.67"
+                          ],
+                          [
+                            "0.4200",
+                            "3442.00"
+                          ],
+                          [
+                            "0.4300",
+                            "4565.64"
+                          ],
+                          [
+                            "0.4400",
+                            "3271.88"
+                          ],
+                          [
+                            "0.4500",
+                            "3700.11"
+                          ],
+                          [
+                            "0.4600",
+                            "3167.55"
+                          ],
+                          [
+                            "0.4700",
+                            "3824.10"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -5,
+                    "no": 5
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "entries": {
+          "directional": {
+            "state": "no_fill",
+            "side": "no",
+            "limitCents": null,
+            "signalEdge": null,
+            "budgetCents": 3,
+            "reason": "quote_book_mismatch"
+          },
+          "moderate": {
+            "state": "no_fill",
+            "side": "no",
+            "limitCents": 60,
+            "signalEdge": 0.030514142911406972,
+            "budgetCents": 9561,
+            "reason": "quote_book_mismatch"
+          },
+          "conservative": {
+            "state": "no_fill",
+            "side": "no",
+            "limitCents": 60,
+            "signalEdge": 0.030514142911406972,
+            "budgetCents": 4823,
+            "reason": "quote_book_mismatch"
+          }
+        }
       }
     },
     "summary": {
-      "asOf": 1796499006,
-      "windows": 89,
+      "asOf": 1796499311,
+      "windows": 90,
       "settledPredictions": 89,
       "correct": 66,
       "marketCorrect": 67,
-      "sharedOverheadUsd": 0.8252838867327871,
+      "sharedOverheadUsd": 0.8284153678720302,
       "accounts": {
         "directional": {
           "cashCents": 485955,
@@ -233344,6 +235862,626 @@
         },
         "outcome": "no",
         "settledAt": 1796499006
+      },
+      "KXBTC15M-26DEC051445-45": {
+        "signal": 1796499300,
+        "close": 1796499900,
+        "p": 0.349485857088593,
+        "marketProbability": 0.415,
+        "predictionObservedAt": 1796499307,
+        "signalQuote": {
+          "source": "Kalshi public one-minute quote candles",
+          "signalEnd": 1796499300,
+          "signalYesBid": 0.41,
+          "signalYesAsk": 0.42,
+          "previousEnd": 1796499180,
+          "previousYesBid": 0.75,
+          "previousYesAsk": 0.76,
+          "spotSource": "Coinbase BTC-USD candles (predictors only)"
+        },
+        "execution": {
+          "status": "ok",
+          "source": "Kalshi public market and orderbook GET",
+          "ticker": "KXBTC15M-26DEC051445-45",
+          "marketStatus": "active",
+          "quoteRequestAt": 1796499307,
+          "quoteAt": 1796499307,
+          "bookRequestAt": 1796499307,
+          "bookAt": 1796499307,
+          "rawMarketAsks": {
+            "yes": "0.4300",
+            "no": "0.5800"
+          },
+          "rawAsks": {
+            "yes": 0.43,
+            "no": 0.58
+          },
+          "asks": {
+            "yes": 43,
+            "no": 58
+          },
+          "depth": {
+            "yes": 0,
+            "no": 0
+          },
+          "depthEvidence": {
+            "requestedDepth": 10,
+            "bids": {
+              "no": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.4600",
+                    "3430.38"
+                  ],
+                  [
+                    "0.4700",
+                    "3575.68"
+                  ],
+                  [
+                    "0.4800",
+                    "5535.67"
+                  ],
+                  [
+                    "0.4900",
+                    "3408.80"
+                  ],
+                  [
+                    "0.5000",
+                    "2960.63"
+                  ],
+                  [
+                    "0.5100",
+                    "7057.44"
+                  ],
+                  [
+                    "0.5200",
+                    "2012.11"
+                  ],
+                  [
+                    "0.5300",
+                    "5306.64"
+                  ],
+                  [
+                    "0.5400",
+                    "5135.20"
+                  ],
+                  [
+                    "0.5500",
+                    "3280.13"
+                  ]
+                ],
+                "bidMultiplier": 100
+              },
+              "yes": {
+                "source": "orderbook_fp",
+                "levels": [
+                  [
+                    "0.3500",
+                    "8037.32"
+                  ],
+                  [
+                    "0.3600",
+                    "4487.22"
+                  ],
+                  [
+                    "0.3700",
+                    "4458.49"
+                  ],
+                  [
+                    "0.3800",
+                    "6114.76"
+                  ],
+                  [
+                    "0.3900",
+                    "3378.68"
+                  ],
+                  [
+                    "0.4000",
+                    "2505.20"
+                  ],
+                  [
+                    "0.4100",
+                    "2457.12"
+                  ],
+                  [
+                    "0.4200",
+                    "2325.11"
+                  ],
+                  [
+                    "0.4300",
+                    "4043.43"
+                  ],
+                  [
+                    "0.4400",
+                    "2097.11"
+                  ]
+                ],
+                "bidMultiplier": 100
+              }
+            },
+            "bidMultiplier": 100
+          },
+          "sideAgrees": {
+            "yes": false,
+            "no": false
+          },
+          "askGapCents": {
+            "yes": -2,
+            "no": 2
+          },
+          "quoteSampling": {
+            "attempts": [
+              {
+                "attemptStartedAtMs": 1796499307391,
+                "attemptFinishedAtMs": 1796499307514,
+                "status": "ok",
+                "quoteAt": 1796499307,
+                "bookAt": 1796499307,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -2,
+                  "no": 2
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499307,
+                  "quoteAt": 1796499307,
+                  "bookRequestAt": 1796499307,
+                  "bookAt": 1796499307,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4600",
+                            "3430.38"
+                          ],
+                          [
+                            "0.4700",
+                            "3575.68"
+                          ],
+                          [
+                            "0.4800",
+                            "5535.67"
+                          ],
+                          [
+                            "0.4900",
+                            "3408.80"
+                          ],
+                          [
+                            "0.5000",
+                            "2960.63"
+                          ],
+                          [
+                            "0.5100",
+                            "7057.44"
+                          ],
+                          [
+                            "0.5200",
+                            "2012.11"
+                          ],
+                          [
+                            "0.5300",
+                            "5306.64"
+                          ],
+                          [
+                            "0.5400",
+                            "5135.20"
+                          ],
+                          [
+                            "0.5500",
+                            "3280.13"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3500",
+                            "8037.32"
+                          ],
+                          [
+                            "0.3600",
+                            "4487.22"
+                          ],
+                          [
+                            "0.3700",
+                            "4458.49"
+                          ],
+                          [
+                            "0.3800",
+                            "6114.76"
+                          ],
+                          [
+                            "0.3900",
+                            "3378.68"
+                          ],
+                          [
+                            "0.4000",
+                            "2505.20"
+                          ],
+                          [
+                            "0.4100",
+                            "2457.12"
+                          ],
+                          [
+                            "0.4200",
+                            "2325.11"
+                          ],
+                          [
+                            "0.4300",
+                            "4043.43"
+                          ],
+                          [
+                            "0.4400",
+                            "2097.11"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -2,
+                    "no": 2
+                  }
+                }
+              },
+              {
+                "attemptStartedAtMs": 1796499308766,
+                "attemptFinishedAtMs": 1796499308889,
+                "status": "ok",
+                "quoteAt": 1796499308,
+                "bookAt": 1796499308,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -3,
+                  "no": 3
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499308,
+                  "quoteAt": 1796499308,
+                  "bookRequestAt": 1796499308,
+                  "bookAt": 1796499308,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4500",
+                            "3485.98"
+                          ],
+                          [
+                            "0.4600",
+                            "3727.91"
+                          ],
+                          [
+                            "0.4700",
+                            "4535.68"
+                          ],
+                          [
+                            "0.4800",
+                            "5545.77"
+                          ],
+                          [
+                            "0.4900",
+                            "3359.76"
+                          ],
+                          [
+                            "0.5000",
+                            "2904.22"
+                          ],
+                          [
+                            "0.5100",
+                            "3522.10"
+                          ],
+                          [
+                            "0.5200",
+                            "1819.15"
+                          ],
+                          [
+                            "0.5300",
+                            "5657.54"
+                          ],
+                          [
+                            "0.5400",
+                            "516.15"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3600",
+                            "4462.22"
+                          ],
+                          [
+                            "0.3700",
+                            "4273.49"
+                          ],
+                          [
+                            "0.3800",
+                            "6428.76"
+                          ],
+                          [
+                            "0.3900",
+                            "3808.01"
+                          ],
+                          [
+                            "0.4000",
+                            "3106.67"
+                          ],
+                          [
+                            "0.4100",
+                            "11461.00"
+                          ],
+                          [
+                            "0.4200",
+                            "2655.41"
+                          ],
+                          [
+                            "0.4300",
+                            "3883.16"
+                          ],
+                          [
+                            "0.4400",
+                            "4488.61"
+                          ],
+                          [
+                            "0.4500",
+                            "9595.02"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -3,
+                    "no": 3
+                  }
+                }
+              },
+              {
+                "attemptStartedAtMs": 1796499311639,
+                "attemptFinishedAtMs": 1796499311762,
+                "status": "ok",
+                "quoteAt": 1796499311,
+                "bookAt": 1796499311,
+                "sideAgrees": {
+                  "yes": false,
+                  "no": false
+                },
+                "askGapCents": {
+                  "yes": -5,
+                  "no": 5
+                },
+                "snapshot": {
+                  "status": "ok",
+                  "source": "Kalshi public market and orderbook GET",
+                  "ticker": "KXBTC15M-26DEC051445-45",
+                  "marketStatus": "active",
+                  "quoteRequestAt": 1796499311,
+                  "quoteAt": 1796499311,
+                  "bookRequestAt": 1796499311,
+                  "bookAt": 1796499311,
+                  "rawMarketAsks": {
+                    "yes": "0.4300",
+                    "no": "0.5800"
+                  },
+                  "rawAsks": {
+                    "yes": 0.43,
+                    "no": 0.58
+                  },
+                  "asks": {
+                    "yes": 43,
+                    "no": 58
+                  },
+                  "depth": {
+                    "yes": 0,
+                    "no": 0
+                  },
+                  "depthEvidence": {
+                    "requestedDepth": 10,
+                    "bids": {
+                      "no": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.4300",
+                            "3435.37"
+                          ],
+                          [
+                            "0.4400",
+                            "2940.21"
+                          ],
+                          [
+                            "0.4500",
+                            "3669.98"
+                          ],
+                          [
+                            "0.4600",
+                            "5403.01"
+                          ],
+                          [
+                            "0.4700",
+                            "3528.20"
+                          ],
+                          [
+                            "0.4800",
+                            "2983.10"
+                          ],
+                          [
+                            "0.4900",
+                            "3191.42"
+                          ],
+                          [
+                            "0.5000",
+                            "3669.22"
+                          ],
+                          [
+                            "0.5100",
+                            "4156.67"
+                          ],
+                          [
+                            "0.5200",
+                            "652.01"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      },
+                      "yes": {
+                        "source": "orderbook_fp",
+                        "levels": [
+                          [
+                            "0.3800",
+                            "6372.68"
+                          ],
+                          [
+                            "0.3900",
+                            "3858.05"
+                          ],
+                          [
+                            "0.4000",
+                            "3278.80"
+                          ],
+                          [
+                            "0.4100",
+                            "3668.67"
+                          ],
+                          [
+                            "0.4200",
+                            "3442.00"
+                          ],
+                          [
+                            "0.4300",
+                            "4565.64"
+                          ],
+                          [
+                            "0.4400",
+                            "3271.88"
+                          ],
+                          [
+                            "0.4500",
+                            "3700.11"
+                          ],
+                          [
+                            "0.4600",
+                            "3167.55"
+                          ],
+                          [
+                            "0.4700",
+                            "3824.10"
+                          ]
+                        ],
+                        "bidMultiplier": 100
+                      }
+                    },
+                    "bidMultiplier": 100
+                  },
+                  "sideAgrees": {
+                    "yes": false,
+                    "no": false
+                  },
+                  "askGapCents": {
+                    "yes": -5,
+                    "no": 5
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "entries": {
+          "directional": {
+            "state": "no_fill",
+            "side": "no",
+            "limitCents": null,
+            "signalEdge": null,
+            "budgetCents": 26984,
+            "reason": "large_ticket_budget_below_minimum"
+          },
+          "moderate": {
+            "state": "no_fill",
+            "side": "no",
+            "limitCents": 60,
+            "signalEdge": 0.030514142911406972,
+            "budgetCents": 47030,
+            "reason": "large_ticket_budget_below_minimum"
+          },
+          "conservative": {
+            "state": "no_fill",
+            "side": "no",
+            "limitCents": 60,
+            "signalEdge": 0.030514142911406972,
+            "budgetCents": 47030,
+            "reason": "large_ticket_budget_below_minimum"
+          }
+        }
       }
     },
     "ticketRules": {
@@ -233351,12 +236489,12 @@
       "maxAllInCents": 100000
     },
     "summary": {
-      "asOf": 1796499006,
-      "windows": 79,
+      "asOf": 1796499311,
+      "windows": 80,
       "settledPredictions": 79,
       "correct": 58,
       "marketCorrect": 59,
-      "sharedOverheadUsd": 0.7330129982135157,
+      "sharedOverheadUsd": 0.7361444793527587,
       "accounts": {
         "directional": {
           "cashCents": 463140,
@@ -233434,8 +236572,8 @@
   "paperCompetition": {
     "paperOnly": true,
     "startedAt": 1796427612,
-    "asOf": 1796499006,
-    "standaloneOverheadUsd": 0.7330129982135157,
+    "asOf": 1796499311,
+    "standaloneOverheadUsd": 0.7361444793527587,
     "predictionScoring": {
       "evaluated": 79,
       "correct": 58,
@@ -233454,11 +236592,11 @@
         "group": "500-single",
         "strategy": "directional",
         "initialBankrollUsd": 500,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
           "insufficient_depth": 27,
           "settled": 35,
-          "quote_book_mismatch": 17
+          "quote_book_mismatch": 18
         },
         "fills": 35,
         "pending": 0,
@@ -233466,20 +236604,20 @@
         "settled": 35,
         "wins": 25,
         "afterFeesUsd": -1.16,
-        "afterAllocatedOverheadUsd": -1.8930129982135155,
+        "afterAllocatedOverheadUsd": -1.8961444793527586,
         "feesUsd": 0.6
       },
       {
         "group": "500-single",
         "strategy": "moderate",
         "initialBankrollUsd": 500,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
           "insufficient_depth": 13,
           "no_signal": 37,
           "price_above_limit": 13,
           "settled": 9,
-          "quote_book_mismatch": 7
+          "quote_book_mismatch": 8
         },
         "fills": 9,
         "pending": 0,
@@ -233487,20 +236625,20 @@
         "settled": 9,
         "wins": 5,
         "afterFeesUsd": -0.39,
-        "afterAllocatedOverheadUsd": -1.1230129982135157,
+        "afterAllocatedOverheadUsd": -1.1261444793527589,
         "feesUsd": 0.16
       },
       {
         "group": "500-single",
         "strategy": "conservative",
         "initialBankrollUsd": 500,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
           "insufficient_depth": 7,
           "no_signal": 61,
           "price_above_limit": 6,
           "settled": 4,
-          "quote_book_mismatch": 1
+          "quote_book_mismatch": 2
         },
         "fills": 4,
         "pending": 0,
@@ -233508,16 +236646,16 @@
         "settled": 4,
         "wins": 1,
         "afterFeesUsd": -1.29,
-        "afterAllocatedOverheadUsd": -2.023012998213516,
+        "afterAllocatedOverheadUsd": -2.0261444793527588,
         "feesUsd": 0.07
       },
       {
         "group": "500-sized",
         "strategy": "directional",
         "initialBankrollUsd": 500,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
-          "quote_book_mismatch": 28,
+          "quote_book_mismatch": 29,
           "settled": 51
         },
         "fills": 51,
@@ -233526,16 +236664,16 @@
         "settled": 51,
         "wins": 40,
         "afterFeesUsd": 64.45,
-        "afterAllocatedOverheadUsd": 63.716987001786485,
+        "afterAllocatedOverheadUsd": 63.71385552064724,
         "feesUsd": 25.17
       },
       {
         "group": "500-sized",
         "strategy": "moderate",
         "initialBankrollUsd": 500,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
-          "quote_book_mismatch": 17,
+          "quote_book_mismatch": 18,
           "no_signal": 37,
           "no_affordable_liquidity_within_limit": 15,
           "settled": 10
@@ -233546,16 +236684,16 @@
         "settled": 10,
         "wins": 6,
         "afterFeesUsd": -9.53,
-        "afterAllocatedOverheadUsd": -10.263012998213515,
+        "afterAllocatedOverheadUsd": -10.266144479352757,
         "feesUsd": 2.76
       },
       {
         "group": "500-sized",
         "strategy": "conservative",
         "initialBankrollUsd": 500,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
-          "quote_book_mismatch": 8,
+          "quote_book_mismatch": 9,
           "no_signal": 61,
           "no_affordable_liquidity_within_limit": 6,
           "settled": 4
@@ -233566,16 +236704,16 @@
         "settled": 4,
         "wins": 1,
         "afterFeesUsd": -12.12,
-        "afterAllocatedOverheadUsd": -12.853012998213515,
+        "afterAllocatedOverheadUsd": -12.856144479352757,
         "feesUsd": 0.57
       },
       {
         "group": "5000-sized",
         "strategy": "directional",
         "initialBankrollUsd": 5000,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
-          "quote_book_mismatch": 28,
+          "quote_book_mismatch": 29,
           "settled": 34,
           "no_affordable_liquidity_within_limit": 17
         },
@@ -233585,16 +236723,16 @@
         "settled": 34,
         "wins": 25,
         "afterFeesUsd": -409.26,
-        "afterAllocatedOverheadUsd": -409.9930129982135,
+        "afterAllocatedOverheadUsd": -409.9961444793527,
         "feesUsd": 119.21
       },
       {
         "group": "5000-sized",
         "strategy": "moderate",
         "initialBankrollUsd": 5000,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
-          "quote_book_mismatch": 17,
+          "quote_book_mismatch": 18,
           "no_signal": 37,
           "no_affordable_liquidity_within_limit": 15,
           "settled": 10
@@ -233605,16 +236743,16 @@
         "settled": 10,
         "wins": 6,
         "afterFeesUsd": -135.17,
-        "afterAllocatedOverheadUsd": -135.9030129982135,
+        "afterAllocatedOverheadUsd": -135.90614447935275,
         "feesUsd": 25.94
       },
       {
         "group": "5000-sized",
         "strategy": "conservative",
         "initialBankrollUsd": 5000,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
-          "quote_book_mismatch": 8,
+          "quote_book_mismatch": 9,
           "no_signal": 61,
           "no_affordable_liquidity_within_limit": 6,
           "settled": 4
@@ -233625,19 +236763,19 @@
         "settled": 4,
         "wins": 1,
         "afterFeesUsd": -126.79,
-        "afterAllocatedOverheadUsd": -127.52301299821352,
+        "afterAllocatedOverheadUsd": -127.52614447935277,
         "feesUsd": 5.86
       },
       {
         "group": "large-ticket-only",
         "strategy": "directional",
         "initialBankrollUsd": 5000,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
           "quote_book_mismatch": 13,
           "settled": 10,
           "large_ticket_depth_below_minimum": 2,
-          "large_ticket_budget_below_minimum": 54
+          "large_ticket_budget_below_minimum": 55
         },
         "fills": 10,
         "pending": 0,
@@ -233645,21 +236783,21 @@
         "settled": 10,
         "wins": 8,
         "afterFeesUsd": -368.6,
-        "afterAllocatedOverheadUsd": -369.3330129982135,
+        "afterAllocatedOverheadUsd": -369.33614447935275,
         "feesUsd": 120.96
       },
       {
         "group": "large-ticket-only",
         "strategy": "moderate",
         "initialBankrollUsd": 5000,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
           "quote_book_mismatch": 11,
           "no_signal": 37,
           "no_affordable_liquidity_within_limit": 6,
           "large_ticket_depth_below_minimum": 1,
           "settled": 2,
-          "large_ticket_budget_below_minimum": 22
+          "large_ticket_budget_below_minimum": 23
         },
         "fills": 2,
         "pending": 0,
@@ -233667,20 +236805,20 @@
         "settled": 2,
         "wins": 1,
         "afterFeesUsd": -250.09,
-        "afterAllocatedOverheadUsd": -250.82301299821353,
+        "afterAllocatedOverheadUsd": -250.82614447935276,
         "feesUsd": 35.69
       },
       {
         "group": "large-ticket-only",
         "strategy": "conservative",
         "initialBankrollUsd": 5000,
-        "seen": 79,
+        "seen": 80,
         "decisionCounts": {
           "quote_book_mismatch": 7,
           "no_signal": 61,
           "no_affordable_liquidity_within_limit": 2,
           "settled": 1,
-          "large_ticket_budget_below_minimum": 8
+          "large_ticket_budget_below_minimum": 9
         },
         "fills": 1,
         "pending": 0,
@@ -233688,7 +236826,7 @@
         "settled": 1,
         "wins": 0,
         "afterFeesUsd": -529.7,
-        "afterAllocatedOverheadUsd": -530.4330129982136,
+        "afterAllocatedOverheadUsd": -530.4361444793528,
         "feesUsd": 22.62
       }
     ]
@@ -233696,6 +236834,6 @@
   "lastPaperGate": {
     "allows": true,
     "reason": "remote_enabled",
-    "checkedAt": 1796498411
+    "checkedAt": 1796499311
   }
 }
