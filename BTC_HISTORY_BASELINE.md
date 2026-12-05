@@ -11,3 +11,9 @@ Replay with an archived Coin Metrics BTC CSV and the corresponding continuation 
 python btc_spot_baseline.py --mode daily --input btc.csv --extension continuation.json --through 2026-12-04 --output baseline.json
 python -m unittest -v test_btc_spot_baseline.py
 ```
+
+## Verified intraday sample
+
+[Intraday baseline](research-status/btc-spot-intraday-baseline.json) aggregates all 30,360 observed Coinbase minute candles into 2,024 complete 15-minute bars (November 1–22, 2026 UTC). The attempted 365-day direct Coinbase download was blocked in the execution environment, so this report uses the existing [spot artifact](https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46800286863/artifacts/15565058962) and [three archived contract parts](https://github.com/dirtyracer11/Kalshi-btc-moniter/actions/runs/46785840644). Digests of the exact ZIP files are in the report. The separate historical contract comparison uses the same close boundary as the prior model's holdout and only uses spot bars completed before each contract's recorded signal. This sample was previously examined, so neither the historical comparison nor the standalone spot results are a fresh test of a new model.
+
+To replay, pass the downloaded spot ZIP to `btc_intraday_artifact.py --spot`, the part-1, part-2 and part-3 ZIPs in order to `--contracts`, the pinned `contract_spot_research_2026-12-01.json` to `--model-report`, and an output destination with `--output`.
