@@ -104,6 +104,8 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
  assert.ok(active?.principalCents>=50000);
  assert.equal(first.execution.quoteSampling.attempts.length,2);
  assert.equal(first.execution.quoteSampling.attempts[0].askGapCents.yes,-9);
+ assert.deepEqual(first.execution.quoteSampling.attempts[0].snapshot.depthEvidence.bids.no.levels,[['0.40','30000']]);
+ assert.deepEqual(first.execution.quoteSampling.attempts[1].snapshot.depthEvidence,first.execution.depthEvidence);
  assert.equal(l.paperCompetition.accounts.find(a=>a.group==='large-ticket-only'&&a.strategy==='directional').decisionCounts.pending,1);
  assert.ok(active.principalCents+active.feeCents<=100000);
  assert.equal(Object.values(l.bankrollResearch500.windows)[0].entries.directional.quantity,1);
