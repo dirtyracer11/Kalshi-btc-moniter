@@ -1,0 +1,79 @@
+{
+  "paperOnly": true,
+  "ledgerCheckpoint": "1dac46da60c2ab5eb8d276f0189222cbffde2fa0",
+  "asOf": "2026-12-05T02:55:11Z",
+  "coverage": {
+    "rollingExpected": 96,
+    "rollingOnTime": 96,
+    "lifetimeExpected": 275,
+    "lifetimePredicted": 243,
+    "missed": 32
+  },
+  "score": {
+    "settled": 243,
+    "correct": 174,
+    "marketCorrect": 171
+  },
+  "audit": {
+    "checks": 1277,
+    "issues": [],
+    "priorPredictionRecordsPreserved": 240
+  },
+  "experiments": {
+    "original20": {
+      "pnlUsd": -1,
+      "feesUsd": 2.92
+    },
+    "original500": {
+      "pnlUsd": 2.56,
+      "feesUsd": 1.79
+    },
+    "sized500": {
+      "pnlUsd": 35.99,
+      "feesUsd": 6.44,
+      "accounts": {
+        "directional": {
+          "equityUsd": 548.87,
+          "wins": 12,
+          "losses": 1,
+          "pending": 1,
+          "contracts": 483
+        },
+        "moderate": {
+          "equityUsd": 491.82,
+          "wins": 1,
+          "losses": 1
+        },
+        "conservative": {
+          "equityUsd": 495.3,
+          "wins": 0,
+          "losses": 1
+        }
+      }
+    }
+  },
+  "overhead": {
+    "monthlyUsd": 27,
+    "accruedUsd": 2.578810653196164,
+    "chargedOncePerAlternative": true
+  },
+  "historical": {
+    "reconstructed": 24,
+    "correct": 16,
+    "unavailable": 8
+  },
+  "changes": {
+    "capture": "94cf07670266240c74b7e2165b92e654879c9c90",
+    "test": "701347844e9bf740ebb29633e68c5be7f3a6c54f",
+    "ciRun": 47470673192,
+    "ciStatus": "success",
+    "localSamplerTestsPassed": 3
+  },
+  "limitations": [
+    "New snapshot capture not yet verified in prospective ledger",
+    "Earlier rejected retry raw evidence cannot be retroactively invented",
+    "Historical HTTP 404s not requeried",
+    "Authenticated WebSocket, live rate-limit and forced crash tests not run",
+    "Pending principal valued at cost"
+  ]
+}
