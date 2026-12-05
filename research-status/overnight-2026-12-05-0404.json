@@ -1,0 +1,132 @@
+{
+  "paperOnly": true,
+  "checkpoint": "6bf34185c42bee63085312c97b1f0086cbf46084",
+  "checkpointTime": "2026-12-05T09:00:11Z",
+  "priorCheckpoint": "28b5c696daabbdeed530494007c55fcc1ff15bcb",
+  "validation": {
+    "ledgerAssertions": 3699,
+    "historicalAssertions": 1608,
+    "discrepancies": 0,
+    "scope": "Independent JavaScript checks of previous immutable prediction fields, rolling coverage, scores, nine accounts, entry and payout accounting, sized fee and price arithmetic, 10% participation against recorded displayed quantities, depth and retry evidence, historical input chronology. Not an exchange execution test."
+  },
+  "coverage": {
+    "rolling24h": {
+      "expected": 96,
+      "predicted": 96,
+      "late": 0
+    },
+    "overall": {
+      "evaluated": 268,
+      "correct": 193,
+      "marketCorrect": 191
+    },
+    "latest96": {
+      "correct": 72,
+      "marketCorrect": 74
+    }
+  },
+  "scans": {
+    "successful": 23793,
+    "failed": 0,
+    "marketErrors": 651,
+    "fallbackRequests": 1185,
+    "eventLookupRecovered": 33,
+    "eventLookupUnresolved": 172
+  },
+  "sized500": {
+    "directional": {
+      "equityCents": 54757,
+      "wins": 25,
+      "losses": 5,
+      "feesCents": 1342,
+      "contracts": 1072,
+      "drawdownCents": 5218
+    },
+    "moderate": {
+      "equityCents": 47762,
+      "wins": 2,
+      "losses": 3,
+      "feesCents": 168,
+      "contracts": 116,
+      "drawdownCents": 2393
+    },
+    "conservative": {
+      "equityCents": 49041,
+      "wins": 0,
+      "losses": 2,
+      "feesCents": 43,
+      "contracts": 27,
+      "drawdownCents": 959
+    },
+    "windows": 55,
+    "rawDepthWindows": 55,
+    "attempts": 58,
+    "completeRawAttempts": 47,
+    "depthCalculations": 204
+  },
+  "single20": {
+    "directional": {
+      "equityCents": 1580,
+      "wins": 97,
+      "losses": 37
+    },
+    "moderate": {
+      "equityCents": 2167,
+      "wins": 23,
+      "losses": 12
+    },
+    "conservative": {
+      "equityCents": 1990,
+      "wins": 7,
+      "losses": 5
+    }
+  },
+  "single500": {
+    "directional": {
+      "equityCents": 50088,
+      "wins": 64,
+      "losses": 20
+    },
+    "moderate": {
+      "equityCents": 50077,
+      "wins": 15,
+      "losses": 9
+    },
+    "conservative": {
+      "equityCents": 49928,
+      "wins": 3,
+      "losses": 4
+    }
+  },
+  "overhead": {
+    "monthlyUsd": 27,
+    "projectAccruedUsd": 2.8036612661450953,
+    "groupCombinedNetBeforeOverheadUsd": 15.6,
+    "groupCombinedNetAfterProjectOverheadUsd": 12.796338733854904,
+    "note": "Alternative accounts; group aggregate starts with $1500; full project overhead charged once, not once per account."
+  },
+  "historical": {
+    "reconstructed": 24,
+    "correct": 16,
+    "unavailable": 8,
+    "missingEvidence": "HTTP 404 on archived quote requests, Dec 3 03:15 through 05:00 EST",
+    "newRetrievals": 0
+  },
+  "workflow": {
+    "active": 47501732028,
+    "activeJob": 145617078199,
+    "activeStep": "Observe public quotes and settle simulated entries",
+    "previousSuccessful": 47491989454,
+    "cancelled": [
+      47500064494,
+      47495521064
+    ]
+  },
+  "blockers": [
+    "Authenticated WebSocket execution not validated; no fresh CI or production crash/rate-limit tests",
+    "11 incomplete older retry snapshots",
+    "8 historical quote windows unavailable",
+    "Quote/book discrepancies persisted; last window gaps 4,8,-2 cents YES and -4,-8,2 cents NO"
+  ],
+  "changes": "Audit only; no production changes, no changes to live ledger, no real orders."
+}
