@@ -1,0 +1,438 @@
+{
+  "paperOnly": true,
+  "checkpoint": "34c1a353eb1b137cc1cf1011644df98d5a4ed570",
+  "asOf": "2026-12-05T00:55:14.000Z",
+  "previousCheckpoint": "14be6bc611dce45bd009369e0343244fbc14fb58",
+  "validation": {
+    "initialChecks": 9132,
+    "initialDiscrepancies": 21,
+    "initialDiscrepancyCause": "Audit used legacy one-cent-buffer aggregate depth formula on newer sideAgrees guarded evidence. No ledger changes made.",
+    "correctedDepthChecks": 606,
+    "correctedDepthDiscrepancies": 0,
+    "legacyDepthChecks": 576,
+    "guardedDepthChecks": 30,
+    "fixtureTests": 6,
+    "allOtherInitialChecksPassed": true,
+    "distinctOriginalMissingDepthWindows": 17,
+    "auditedFills": 274,
+    "depthAuditCommit": "6fcc0797fdc78a7a78f07e0fcee3dd964862765a"
+  },
+  "coverage": {
+    "rollingCaptured": 96,
+    "rollingExpected": 96,
+    "beforeClose": 96,
+    "beforeEntryDeadline": 96,
+    "consecutiveIncludingPending": 130,
+    "lifetimeClosedPredicted": 235,
+    "lifetimeClosedExpected": 267,
+    "misses": 32
+  },
+  "predictions": {
+    "evaluated": 235,
+    "correct": 171,
+    "marketCorrect": 168,
+    "brier": 0.1761639647183854,
+    "marketBrier": 0.18095850319148943
+  },
+  "scans": {
+    "attempted": 20892,
+    "successful": 20892,
+    "failed": 0,
+    "marketErrors": 623,
+    "historyStart": 1796191097,
+    "fallbackRequests": 1119,
+    "emptyActiveScans": 719,
+    "publicHostFallbacks": {
+      "recovered": 0,
+      "unresolved": 1296
+    },
+    "eventLookupFallbacks": {
+      "recovered": 26,
+      "unresolved": 144
+    },
+    "activeWindowChecks": {
+      "present": 13683,
+      "absent": 0
+    }
+  },
+  "accounts": {
+    "bankrollResearch": {
+      "startingUsd": 20,
+      "accounts": [
+        {
+          "strategy": "directional",
+          "equityUsd": 16.92,
+          "wins": 88,
+          "losses": 32,
+          "feesUsd": 2.05,
+          "contracts": 120,
+          "pending": 0,
+          "pnlUsd": -3.08
+        },
+        {
+          "strategy": "moderate",
+          "equityUsd": 21.97,
+          "wins": 22,
+          "losses": 10,
+          "feesUsd": 0.61,
+          "contracts": 32,
+          "pending": 0,
+          "pnlUsd": 1.97
+        },
+        {
+          "strategy": "conservative",
+          "equityUsd": 20.28,
+          "wins": 7,
+          "losses": 4,
+          "feesUsd": 0.22,
+          "contracts": 11,
+          "pending": 0,
+          "pnlUsd": 0.28
+        }
+      ],
+      "pnlUsd": -0.8300000000000001,
+      "afterAccruedOverheadUsd": -3.3349179654613033,
+      "afterFullMonthlyOverheadUsd": -27.83
+    },
+    "bankrollResearch500": {
+      "startingUsd": 500,
+      "accounts": [
+        {
+          "strategy": "directional",
+          "equityUsd": 502,
+          "wins": 55,
+          "losses": 15,
+          "feesUsd": 1.23,
+          "contracts": 70,
+          "pending": 0,
+          "pnlUsd": 2
+        },
+        {
+          "strategy": "moderate",
+          "equityUsd": 501.07,
+          "wins": 14,
+          "losses": 7,
+          "feesUsd": 0.4,
+          "contracts": 21,
+          "pending": 0,
+          "pnlUsd": 1.07
+        },
+        {
+          "strategy": "conservative",
+          "equityUsd": 499.66,
+          "wins": 3,
+          "losses": 3,
+          "feesUsd": 0.12,
+          "contracts": 6,
+          "pending": 0,
+          "pnlUsd": -0.34
+        }
+      ],
+      "pnlUsd": 2.7300000000000004,
+      "afterAccruedOverheadUsd": 0.22508203453869724,
+      "afterFullMonthlyOverheadUsd": -24.27
+    },
+    "bankrollResearch500Sized": {
+      "startingUsd": 500,
+      "accounts": [
+        {
+          "strategy": "directional",
+          "equityUsd": 566.33,
+          "wins": 11,
+          "losses": 0,
+          "feesUsd": 3.78,
+          "contracts": 354,
+          "pending": 0,
+          "pnlUsd": 66.33
+        },
+        {
+          "strategy": "moderate",
+          "equityUsd": 491.82,
+          "wins": 1,
+          "losses": 1,
+          "feesUsd": 0.55,
+          "contracts": 40,
+          "pending": 0,
+          "pnlUsd": -8.18
+        },
+        {
+          "strategy": "conservative",
+          "equityUsd": 495.3,
+          "wins": 0,
+          "losses": 1,
+          "feesUsd": 0.22,
+          "contracts": 14,
+          "pending": 0,
+          "pnlUsd": -4.7
+        }
+      ],
+      "pnlUsd": 53.449999999999996,
+      "afterAccruedOverheadUsd": 50.94508203453869,
+      "afterFullMonthlyOverheadUsd": 26.449999999999996
+    }
+  },
+  "overhead": {
+    "monthlyUsd": 27,
+    "accruedUsd": 2.504917965461303,
+    "method": "Each alternative group evaluated separately against same project cost; do not sum overhead across groups."
+  },
+  "historical": {
+    "reconstructed": 24,
+    "correct": 16,
+    "unavailable": 8,
+    "windows": [
+      {
+        "close": "2026-12-02T06:15:00.000Z",
+        "ticker": "KXBTC15M-26DEC020115-15",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T06:30:00.000Z",
+        "ticker": "KXBTC15M-26DEC020130-30",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T06:45:00.000Z",
+        "ticker": "KXBTC15M-26DEC020145-45",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T07:00:00.000Z",
+        "ticker": "KXBTC15M-26DEC020200-00",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T07:30:00.000Z",
+        "ticker": "KXBTC15M-26DEC020230-30",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T07:45:00.000Z",
+        "ticker": "KXBTC15M-26DEC020245-45",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T08:00:00.000Z",
+        "ticker": "KXBTC15M-26DEC020300-00",
+        "cause": "missed_entry_window",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T08:30:00.000Z",
+        "ticker": "KXBTC15M-26DEC020330-30",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T08:45:00.000Z",
+        "ticker": "KXBTC15M-26DEC020345-45",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T09:00:00.000Z",
+        "ticker": "KXBTC15M-26DEC020400-00",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T09:30:00.000Z",
+        "ticker": "KXBTC15M-26DEC020430-30",
+        "cause": "missed_entry_window",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T09:45:00.000Z",
+        "ticker": "KXBTC15M-26DEC020445-45",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T10:00:00.000Z",
+        "ticker": "KXBTC15M-26DEC020500-00",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T10:30:00.000Z",
+        "ticker": "KXBTC15M-26DEC020530-30",
+        "cause": "missed_entry_window",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T10:45:00.000Z",
+        "ticker": "KXBTC15M-26DEC020545-45",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T11:00:00.000Z",
+        "ticker": "KXBTC15M-26DEC020600-00",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T11:30:00.000Z",
+        "ticker": "KXBTC15M-26DEC020630-30",
+        "cause": "missed_entry_window",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T11:45:00.000Z",
+        "ticker": "KXBTC15M-26DEC020645-45",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T12:00:00.000Z",
+        "ticker": "KXBTC15M-26DEC020700-00",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T12:45:00.000Z",
+        "ticker": "KXBTC15M-26DEC020745-45",
+        "cause": "missed_entry_window",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T13:00:00.000Z",
+        "ticker": "KXBTC15M-26DEC020800-00",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T13:45:00.000Z",
+        "ticker": "KXBTC15M-26DEC020845-45",
+        "cause": "missed_entry_window",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-02T14:00:00.000Z",
+        "ticker": "KXBTC15M-26DEC020900-00",
+        "cause": "missed_entry_window",
+        "status": "reconstructed",
+        "fill": null
+      },
+      {
+        "close": "2026-12-03T08:15:00.000Z",
+        "ticker": "KXBTC15M-26DEC030315-15",
+        "cause": "direct_lookup_error",
+        "status": "unavailable",
+        "fill": null
+      },
+      {
+        "close": "2026-12-03T08:30:00.000Z",
+        "ticker": "KXBTC15M-26DEC030330-30",
+        "cause": "direct_lookup_error",
+        "status": "unavailable",
+        "fill": null
+      },
+      {
+        "close": "2026-12-03T08:45:00.000Z",
+        "ticker": "KXBTC15M-26DEC030345-45",
+        "cause": "direct_lookup_error",
+        "status": "unavailable",
+        "fill": null
+      },
+      {
+        "close": "2026-12-03T09:00:00.000Z",
+        "ticker": "KXBTC15M-26DEC030400-00",
+        "cause": "direct_lookup_error",
+        "status": "unavailable",
+        "fill": null
+      },
+      {
+        "close": "2026-12-03T09:15:00.000Z",
+        "ticker": "KXBTC15M-26DEC030415-15",
+        "cause": "direct_lookup_error",
+        "status": "unavailable",
+        "fill": null
+      },
+      {
+        "close": "2026-12-03T09:30:00.000Z",
+        "ticker": "KXBTC15M-26DEC030430-30",
+        "cause": "direct_lookup_error",
+        "status": "unavailable",
+        "fill": null
+      },
+      {
+        "close": "2026-12-03T09:45:00.000Z",
+        "ticker": "KXBTC15M-26DEC030445-45",
+        "cause": "direct_lookup_error",
+        "status": "unavailable",
+        "fill": null
+      },
+      {
+        "close": "2026-12-03T10:00:00.000Z",
+        "ticker": "KXBTC15M-26DEC030500-00",
+        "cause": "direct_lookup_error",
+        "status": "unavailable",
+        "fill": null
+      },
+      {
+        "close": "2026-12-03T16:30:00.000Z",
+        "ticker": "KXBTC15M-26DEC031130-30",
+        "cause": "not_discovered_or_no_scan_record",
+        "status": "reconstructed",
+        "fill": null
+      }
+    ],
+    "newRetrieval": false
+  },
+  "workflow": {
+    "active": {
+      "id": 47446030215,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "successor": {
+      "id": 47456374197,
+      "status": "pending",
+      "conclusion": null
+    },
+    "priorSafetyTestRun": 47448048018
+  },
+  "limitations": [
+    "No production strategy, position sizing, model, or ledger changed by this session.",
+    "No new authenticated WebSocket, REST fault injection, forced crash, historical retrieval, or CI tests executed. Six new offline fixture checks were executed in JavaScript.",
+    "No real orders placed by this session.",
+    "Timestamped REST evidence is local receipt time, not exchange-generated timestamps.",
+    "Other bankroll experiments excluded from scope.",
+    "Observed simulated profits do not establish real-world execution or sustainable performance."
+  ],
+  "marketDepth": {
+    "sizedWindows": 23,
+    "rawTimestampedWindows": 23,
+    "quoteBookMismatchRejections": 20,
+    "noAffordableLiquidityRejections": 5
+  }
+}
