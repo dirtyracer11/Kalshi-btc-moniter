@@ -1,0 +1,258 @@
+{
+  "paperOnly": true,
+  "ledgerRef": "ea169b33ca06c971e20569274a527df41f2b0ed1",
+  "previousRef": "e38af5c65224f134264594877909567fcb8ed283",
+  "updatedAt": "2026-12-05T14:00:13.000Z",
+  "checks": {
+    "ledger_module": 1,
+    "original_predictions": 2407,
+    "settled_window_preservation": 580,
+    "settlement": 870,
+    "sized_fill": 707,
+    "retry_evidence": 88,
+    "new_retry_evidence": 8,
+    "historical": 1568,
+    "ws_offline": 1
+  },
+  "totalChecks": 6230,
+  "errors": [],
+  "recon": {
+    "accounts": 15,
+    "settled": 435,
+    "pending": 0
+  },
+  "wsTests": 23,
+  "coverage": {
+    "expected": 96,
+    "predicted": 96,
+    "missed": 0,
+    "missedTickers": [],
+    "latePredictions": 0
+  },
+  "scoring": {
+    "evaluated": 288,
+    "correct": 206,
+    "marketCorrect": 204,
+    "paired": {
+      "bothCorrect": 196,
+      "modelOnly": 10,
+      "marketOnly": 8,
+      "neitherCorrect": 74
+    },
+    "brier": 0.18739876435728448,
+    "marketBrier": 0.1900320954861111
+  },
+  "latest96": {
+    "evaluated": 96,
+    "correct": 70,
+    "marketCorrect": 71,
+    "paired": {
+      "bothCorrect": 68,
+      "modelOnly": 2,
+      "marketOnly": 3,
+      "neitherCorrect": 23
+    },
+    "brier": 0.19449585382084975,
+    "marketBrier": 0.19443646614583332
+  },
+  "scan": {
+    "attempted": 25589,
+    "successful": 25589,
+    "failed": 0,
+    "marketErrors": 671,
+    "historyStart": 1796191097,
+    "fallbackRequests": 1231,
+    "emptyActiveScans": 719,
+    "publicHostFallbacks": {
+      "recovered": 0,
+      "unresolved": 1402
+    },
+    "eventLookupFallbacks": {
+      "recovered": 36,
+      "unresolved": 192
+    },
+    "activeWindowChecks": {
+      "present": 18380,
+      "absent": 0
+    }
+  },
+  "accounts": {
+    "directional": {
+      "cashCents": 55065,
+      "reservedCents": 0,
+      "feesCents": 2027,
+      "payoutCents": 126900,
+      "wins": 36,
+      "losses": 9,
+      "fills": 45,
+      "contracts": 1623,
+      "equityCents": 55065,
+      "peakCents": 59765,
+      "drawdownCents": 7776,
+      "netPnlCents": 5065,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -1447,
+        "pendingRiskCents": 0,
+        "remainingCents": 8553
+      },
+      "pending": 0,
+      "settledAfterFeesCents": 5065,
+      "pendingFeesCents": 0
+    },
+    "moderate": {
+      "cashCents": 46817,
+      "reservedCents": 0,
+      "feesCents": 178,
+      "payoutCents": 2500,
+      "wins": 2,
+      "losses": 4,
+      "fills": 6,
+      "contracts": 127,
+      "equityCents": 46817,
+      "peakCents": 50155,
+      "drawdownCents": 3338,
+      "netPnlCents": -3183,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -1886,
+        "pendingRiskCents": 0,
+        "remainingCents": 8114
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -3183,
+      "pendingFeesCents": 0
+    },
+    "conservative": {
+      "cashCents": 48611,
+      "reservedCents": 0,
+      "feesCents": 48,
+      "payoutCents": 0,
+      "wins": 0,
+      "losses": 3,
+      "fills": 3,
+      "contracts": 32,
+      "equityCents": 48611,
+      "peakCents": 50000,
+      "drawdownCents": 1389,
+      "netPnlCents": -1389,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -919,
+        "pendingRiskCents": 0,
+        "remainingCents": 9081
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -1389,
+      "pendingFeesCents": 0
+    }
+  },
+  "latest": [
+    {
+      "ticker": "KXBTC15M-26DEC050815-15",
+      "p": 0.5308277926131405,
+      "outcome": "yes",
+      "entries": {
+        "directional": {
+          "state": "settled",
+          "qty": 45,
+          "netCents": 1724
+        },
+        "moderate": {
+          "state": "no_fill",
+          "reason": "no_affordable_liquidity_within_limit"
+        },
+        "conservative": {
+          "state": "no_signal"
+        }
+      }
+    },
+    {
+      "ticker": "KXBTC15M-26DEC050830-30",
+      "p": 0.18319413991172082,
+      "outcome": "yes",
+      "entries": {
+        "directional": {
+          "state": "no_fill",
+          "reason": "quote_book_mismatch"
+        },
+        "moderate": {
+          "state": "no_fill",
+          "reason": "quote_book_mismatch"
+        },
+        "conservative": {
+          "state": "no_fill",
+          "reason": "quote_book_mismatch"
+        }
+      }
+    },
+    {
+      "ticker": "KXBTC15M-26DEC050845-45",
+      "p": 0.13250606640394563,
+      "outcome": "yes",
+      "entries": {
+        "directional": {
+          "state": "no_fill",
+          "reason": "quote_book_mismatch"
+        },
+        "moderate": {
+          "state": "no_fill",
+          "reason": "quote_book_mismatch"
+        },
+        "conservative": {
+          "state": "no_signal"
+        }
+      }
+    },
+    {
+      "ticker": "KXBTC15M-26DEC050900-00",
+      "p": 0.24626144317810303,
+      "outcome": "yes",
+      "entries": {
+        "directional": {
+          "state": "settled",
+          "qty": 40,
+          "netCents": -2859
+        },
+        "moderate": {
+          "state": "no_fill",
+          "reason": "no_affordable_liquidity_within_limit"
+        },
+        "conservative": {
+          "state": "no_fill",
+          "reason": "no_affordable_liquidity_within_limit"
+        }
+      }
+    }
+  ],
+  "depth": {
+    "depthWindows": 75,
+    "attempts": 99,
+    "snaps": 88,
+    "newAttempts": 8,
+    "newSnaps": 8
+  },
+  "historical": {
+    "recovered": 24,
+    "correct": 16,
+    "unavailable": 8,
+    "limitations": "Retrospective API candles, not proof of live availability. Only original pre-signal inputs used; no fills, no changes to live coverage or ledger. Missing evidence remains unavailable."
+  },
+  "overhead": 2.9884905234193724,
+  "combinedAfterFees": 4.93,
+  "combinedAfterOverhead": 1.9415094765806273,
+  "workflow": {
+    "active": 47521595446,
+    "successorPending": 47525916583,
+    "researchStatusPassed": 47526902501
+  },
+  "auditCorrection": "Initial raw-level check incorrectly required per-side multiplier for older schema; corrected to use stored shared multiplier where necessary. 24 legacy fill levels checked; no ledger change.",
+  "blockers": [
+    "authenticated WebSocket not tested",
+    "live forced crash and rate-limit fault tests not executed",
+    "eight historical windows unavailable",
+    "older retry evidence incomplete",
+    "older prediction model IDs missing"
+  ],
+  "changes": "Independent audit only; no changes to production or ledger; no new historical retrievals or model reruns."
+}
