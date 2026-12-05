@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {readDepth,samplePaperQuote} from './paper_depth.mjs';
+import {verifyPaperBalances} from './paper_ledger_integrity.mjs';
 import {update} from './spot_forecast.mjs';
 
 test('checks depth per side and rejects mismatches or corrupt rows',()=>{
@@ -93,6 +94,7 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
   const l=JSON.parse(readFileSync(join(dir,'research-status/live-paper.json'),'utf8'));
   assert.deepEqual(l.errors,[]);
   assert.equal(l.paperCompetition.accounts.length,12);
+  assert.equal(l.summary.reconciledPaperAccounts.accounts,15);
   return l;
  }
  run(base+1,'open'); // Initialize before first signal.
@@ -111,6 +113,9 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
  assert.equal(l.paperCompetition.accounts.find(a=>a.group==='large-ticket-only'&&a.strategy==='directional').decisionCounts.pending,1);
  assert.ok(active.principalCents+active.feeCents<=100000);
  assert.equal(Object.values(l.bankrollResearch500.windows)[0].entries.directional.quantity,1);
+ const bad=structuredClone(group());
+ bad.accounts.directional.cashCents++;
+ assert.throws(()=>verifyPaperBalances([{key:'fixture',bank:bad}]),/cashCents does not reconcile/);
  l=run(base+1210,'paused');
  assert.equal(l.lastPaperGate.reason,'remote_paper_pause');
  const firstAfter=Object.values(group().windows)[0];

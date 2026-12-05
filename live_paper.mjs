@@ -3,6 +3,7 @@ import * as bankroll from './paper_bankrolls.mjs';
 import * as sized from './paper_bankrolls_sized.mjs';
 import {checkPaperGate,localAllowsEntries} from './paper_gate.mjs';
 import {readDepth,samplePaperQuote} from './paper_depth.mjs';
+import {verifyPaperBalances} from './paper_ledger_integrity.mjs';
 import {selectMarkets,coverage,expectedTicker,predictionCoverage} from './live_diagnostics.mjs';
 import {scorePredictions,applyPublicSettlement} from './live_prediction_outcomes.mjs';
 import {readFileSync,writeFileSync,existsSync,renameSync} from 'node:fs';
@@ -229,4 +230,5 @@ ledger.paperCompetition={paperOnly:true,startedAt:competitionStart,asOf:competit
    afterFeesUsd:realizedCents/100,afterAllocatedOverheadUsd:realizedCents/100-competitionOverhead,
    feesUsd:entries.filter(e=>['pending','settled'].includes(e.state)).reduce((total,e)=>total+e.feeCents,0)/100};
  }))};
+ledger.summary.reconciledPaperAccounts=verifyPaperBalances(experiments);
 ledger.errors=errors;writeFileSync(file+'.tmp',JSON.stringify(ledger,null,2)+'\n');renameSync(file+'.tmp',file);console.log(JSON.stringify(ledger.summary));if(errors.some(e=>e.stage==='market-list'))process.exitCode=2;
