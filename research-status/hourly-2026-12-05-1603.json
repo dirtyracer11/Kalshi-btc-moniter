@@ -1,0 +1,157 @@
+{
+  "ledgerRef": "551649287b075455461c5b78a8eba9dde79dc8c7",
+  "priorRef": "52b0a1fb56ec1ccc57be2f8a08dc429b576ee779",
+  "paperOnly": true,
+  "checks": {
+    "paper_flags": 6,
+    "preservation": 6475,
+    "entry": 525,
+    "settlement": 525,
+    "account": 129,
+    "sizing": 694,
+    "prediction_preservation": 2807,
+    "scoring": 1,
+    "depth": 138,
+    "retry": 12,
+    "historical": 1736,
+    "coverage": 1
+  },
+  "checkCount": 13049,
+  "issues": [],
+  "accounts": 15,
+  "settled": 525,
+  "pending": 0,
+  "score": {
+    "correct": 230,
+    "market": 228,
+    "total": 316
+  },
+  "coverage": {
+    "expected": 96,
+    "predicted": 96,
+    "missed": 0,
+    "missedTickers": [],
+    "latePredictions": 0
+  },
+  "scans": {
+    "attempted": 28102,
+    "successful": 28102,
+    "failed": 0,
+    "marketErrors": 689,
+    "historyStart": 1796191097,
+    "fallbackRequests": 1275,
+    "emptyActiveScans": 719,
+    "publicHostFallbacks": {
+      "recovered": 0,
+      "unresolved": 1446
+    },
+    "eventLookupFallbacks": {
+      "recovered": 44,
+      "unresolved": 210
+    },
+    "activeWindowChecks": {
+      "present": 20893,
+      "absent": 0
+    }
+  },
+  "depth": {
+    "windows": 103,
+    "attempts": 149,
+    "snapshots": 138,
+    "timed": 12,
+    "newAttempts": 5,
+    "newSnapshots": 5,
+    "newTimed": 5
+  },
+  "accounts500": {
+    "directional": {
+      "cashCents": 66876,
+      "reservedCents": 0,
+      "feesCents": 3264,
+      "payoutCents": 198200,
+      "wins": 53,
+      "losses": 12,
+      "fills": 65,
+      "contracts": 2478,
+      "equityCents": 66876,
+      "peakCents": 66876,
+      "drawdownCents": 7776,
+      "netPnlCents": 16876,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": 10364,
+        "pendingRiskCents": 0,
+        "remainingCents": 10000
+      },
+      "pending": 0,
+      "settledAfterFeesCents": 16876,
+      "pendingFeesCents": 0
+    },
+    "moderate": {
+      "cashCents": 47913,
+      "reservedCents": 0,
+      "feesCents": 380,
+      "payoutCents": 11000,
+      "wins": 8,
+      "losses": 6,
+      "fills": 14,
+      "contracts": 255,
+      "equityCents": 47913,
+      "peakCents": 50155,
+      "drawdownCents": 3364,
+      "netPnlCents": -2087,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -790,
+        "pendingRiskCents": 0,
+        "remainingCents": 9210
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -2087,
+      "pendingFeesCents": 0
+    },
+    "conservative": {
+      "cashCents": 47865,
+      "reservedCents": 0,
+      "feesCents": 91,
+      "payoutCents": 600,
+      "wins": 1,
+      "losses": 5,
+      "fills": 6,
+      "contracts": 59,
+      "equityCents": 47865,
+      "peakCents": 50000,
+      "drawdownCents": 2135,
+      "netPnlCents": -2135,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -1665,
+        "pendingRiskCents": 0,
+        "remainingCents": 8335
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -2135,
+      "pendingFeesCents": 0
+    }
+  },
+  "overhead": 3.2472638041848905,
+  "historical": {
+    "recon": 24,
+    "hcorrect": 16,
+    "unavailable": 8,
+    "modelBlobSha": "9acbc6758ded8bc020579e1fc98fe6acc05c240e"
+  },
+  "workflows": {
+    "active": 47565701676,
+    "successor": 47568820862,
+    "previousCancelled": [
+      47564169203,
+      47559026476
+    ]
+  },
+  "limitations": [
+    "No production changes; no live fault injections, authenticated WS testing or new historical requests.",
+    "Historical reconstruction is not proof of live availability. Older raw retry snapshots remain incomplete.",
+    "Independent audit of pinned ledger, not CI or live exchange execution."
+  ]
+}
