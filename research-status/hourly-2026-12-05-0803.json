@@ -1,0 +1,133 @@
+{
+  "paperOnly": true,
+  "checkpoint": "e38af5c65224f134264594877909567fcb8ed283",
+  "asOf": "2026-12-05T13:00:10Z",
+  "priorCheckpoint": "01b69614b3283e70420e486f10615290e31bbf9a",
+  "validation": {
+    "ledgerAndPreservationAssertions": 7672,
+    "historicalAssertions": 185,
+    "issues": [],
+    "offlineTests": {
+      "websocket": 23,
+      "sized": 48,
+      "historicalCore": 9
+    },
+    "testEnvironment": "Executed extracted pure module functions in JavaScript isolate; structuredClone supplied as JSON round-trip for plain-data fixtures; not Node CI or authenticated network testing."
+  },
+  "coverage": {
+    "expected": 96,
+    "predicted": 96,
+    "missed": 0,
+    "late": 0,
+    "overall": {
+      "settled": 284,
+      "correct": 205,
+      "marketCorrect": 203
+    },
+    "last96": {
+      "modelCorrect": 72,
+      "marketCorrect": 74
+    }
+  },
+  "collector": {
+    "run": 47521595446,
+    "job": 145678967452,
+    "step": "Observe public quotes and settle simulated entries",
+    "status": "in_progress",
+    "previousRun": 47519386244,
+    "previousConclusion": "cancelled",
+    "researchStatusRun": 47520271215,
+    "researchStatusConclusion": "success",
+    "scans": 25229,
+    "failedScans": 0,
+    "marketErrors": 667,
+    "restFallbackRequests": 1219,
+    "eventLookupRecovered": 35,
+    "eventLookupUnresolved": 188
+  },
+  "accounts": {
+    "startingUsd": 500,
+    "directional": {
+      "wins": 35,
+      "losses": 8,
+      "pnl": 62,
+      "fees": 18.92,
+      "contracts": 1538,
+      "meanWin": 8.176285714285715,
+      "meanLoss": -28.02125
+    },
+    "moderate": {
+      "wins": 2,
+      "losses": 4,
+      "pnl": -31.83,
+      "fees": 1.78,
+      "contracts": 127
+    },
+    "conservative": {
+      "wins": 0,
+      "losses": 3,
+      "pnl": -13.89,
+      "fees": 0.48,
+      "contracts": 32
+    },
+    "allAccountsReconciled": 15,
+    "settledPositions": 429,
+    "monthlyOverheadUsd": 27,
+    "projectAccruedOverheadUsd": 2.9514979773711985,
+    "combinedSizedPnlUsd": 16.28,
+    "combinedSizedAfterProjectOverheadUsd": 13.3285020226288,
+    "overheadMethod": "Charge project overhead once for pooled experiment; standalone alternatives each assessed separately, never sum those overhead-adjusted alternatives."
+  },
+  "depth": {
+    "windows": 71,
+    "windowsWithRawDepth": 71,
+    "retryAttempts": 91,
+    "completeSnapshots": 80,
+    "newAttempts": 9,
+    "newSnapshots": 9,
+    "olderIncomplete": 11
+  },
+  "historical": {
+    "original": 32,
+    "reconstructed": 24,
+    "correct": 16,
+    "unavailable": 8,
+    "missingQuoteError": "HTTP 404",
+    "allRecoveredProbabilitiesAndFeaturesReproduced": true,
+    "noNewRequests": true
+  },
+  "provenance": {
+    "olderMissingModelId": 213,
+    "pinnedModelIdCount": 71,
+    "modelBlobSha": "9acbc6758ded8bc020579e1fc98fe6acc05c240e"
+  },
+  "latestAggressive": [
+    {
+      "close": "07:15",
+      "netUsd": 4.96,
+      "qty": 31
+    },
+    {
+      "close": "07:30",
+      "netUsd": 16.09,
+      "qty": 42
+    },
+    {
+      "close": "07:45",
+      "netUsd": 19.44,
+      "qty": 46
+    },
+    {
+      "close": "08:00",
+      "state": "no_fill",
+      "reason": "quote_book_mismatch"
+    }
+  ],
+  "limitations": [
+    "Authenticated WebSocket not tested; REST remains active.",
+    "Production forced-crash and live rate-limit fault tests not run.",
+    "Eight missing historical windows and eleven older incomplete retry snapshots remain unavailable.",
+    "No production code, thresholds or ledger changed; no new CI launched.",
+    "Recorded depth does not guarantee fill."
+  ]
+}
