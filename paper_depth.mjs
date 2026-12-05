@@ -42,7 +42,7 @@ export async function samplePaperQuote({read,clock,wait,deadlineMs}){
    const usable=q.status==='ok'&&Number.isInteger(q.quoteAt)&&Number.isInteger(q.bookAt)
     &&q.bookAt>=q.quoteAt&&q.bookAt-q.quoteAt<=30&&clock()+5000<deadlineMs;
    const count=usable?['yes','no'].filter(s=>q.sideAgrees?.[s]===true).length:-1;
-   attempts.push({status:usable?'ok':q.status==='ok'?'stale_or_late':q.status,quoteAt:q.quoteAt,bookAt:q.bookAt,sideAgrees:q.sideAgrees,askGapCents:q.askGapCents});
+   attempts.push({status:usable?'ok':q.status==='ok'?'stale_or_late':q.status,quoteAt:q.quoteAt,bookAt:q.bookAt,sideAgrees:q.sideAgrees,askGapCents:q.askGapCents,snapshot:structuredClone(q)});
    if(q.status==='not_active'){best=q;break;}
    if(!best||count>bestCount){best=usable||q.status!=='ok'?q:null;bestCount=count;}
    if(count===2)break;
