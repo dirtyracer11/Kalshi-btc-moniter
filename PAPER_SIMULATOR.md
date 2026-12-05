@@ -16,3 +16,10 @@ Read the competition in the `paperCompetition` section of `research-status/live-
 Set `pauseNewEntries` to `true` in `paper-control.json` on main to pause simulated entries. The hosted worker checks the remote flag before recording new fills and fails closed on missing or invalid control. It continues prediction tracking and settlement. Reported gate status is the last entry-time check, not an always-on health check.
 
 Run the isolated entry-point fixture with `node --test paper_integration.test.mjs`. It covers all 12 alternatives, depth errors, a large-only fill, the pause switch, settlement across process restarts, an unavailable remote flag, recovery, and actual forecast lead time. Historical reconstruction is separate from live predictions and never creates fills.
+
+
+## Read the results
+
+- `summary.predictionScoring.paired` compares the forecast and Kalshi's market-implied direction on the same settled contracts. `summary.latest96SettledScoring` covers the most recent 96 scored settlements; `predictionCoverage.rolling24h` instead measures whether predictions arrived on time.
+- In each group's account summary, `settledAfterFeesCents` excludes open positions; `pendingFeesCents` shows fees already deducted on those positions. The legacy `netPnlCents` is balance change including pending fees, not settled profit. Competition results use a shared start and separate simulated fees from allocated overhead.
+- Compare strategies on their own. The directional large-only account may simulate an entry on a window where the selective readout says pass. Results from one are not evidence for the other. Neither the ledger nor the recorded Practice display confirms real-time quote freshness on a phone.

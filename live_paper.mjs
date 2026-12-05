@@ -192,10 +192,18 @@ ledger.summary.scans={...ledger.scanStats};ledger.summary.fills=done.length+ledg
 // Count elapsed windows independently of market discovery, including completely unobserved windows.
 Object.assign(ledger.summary,coverage(ledger.scanStats.historyStart,scanStarted,ledger.decisions,ledger.observations));
 ledger.summary.predictionScoring=scorePredictions(ledger.observations);
+const latestSettled=all.filter(o=>['yes','no'].includes(o.predictionOutcome)&&finiteProbability(o.p)&&finiteProbability(o.marketProbability)).sort((a,b)=>b.close-a.close).slice(0,96);
+function finiteProbability(p){return Number.isFinite(p)&&p>=0&&p<=1;}
+ledger.summary.latest96SettledScoring=scorePredictions(latestSettled);
 ledger.predictionCoverage=predictionCoverage(ledger.scanStats.historyStart,now(),ledger.decisions,ledger.observations);
 for(const x of experiments){
  x.bank.summary=x.api.report(x.bank,now(),monthly);
  x.bank.summary.modelPinMatches=x.modelMatches;
+ for(const [strategy,a] of Object.entries(x.bank.summary.accounts)){
+  const entries=Object.values(x.bank.windows).map(w=>w.entries[strategy]).filter(Boolean);
+  a.settledAfterFeesCents=entries.filter(e=>e.state==='settled').reduce((n,e)=>n+e.netCents,0);
+  a.pendingFeesCents=entries.filter(e=>e.state==='pending').reduce((n,e)=>n+e.feeCents,0);
+ }
  if(!x.modelMatches)errors.push({stage:'bankroll-model-pin',experiment:x.key,error:'Frozen model changed; prospective entries disabled, existing settlements preserved'});
 }
 // Compare forward activity from a common start, not the older cohorts' head
@@ -210,11 +218,13 @@ ledger.paperCompetition={paperOnly:true,startedAt:competitionStart,asOf:competit
   const windows=Object.values(x.bank.windows).filter(w=>w.signal>=competitionStart);
   const entries=windows.map(w=>w.entries[strategy]).filter(Boolean);
   const settled=entries.filter(e=>e.state==='settled');
+  const pending=entries.filter(e=>e.state==='pending');
   const decisions={};
   for(const e of entries){const k=e.state==='no_fill'?(e.reason??'no_fill'):e.state;decisions[k]=(decisions[k]??0)+1;}
   const realizedCents=settled.reduce((total,e)=>total+e.netCents,0);
   return {group:x.key,strategy,initialBankrollUsd:x.bank.startingCents/100,seen:entries.length,decisionCounts:decisions,
-   fills:settled.length+entries.filter(e=>e.state==='pending').length,
+   fills:settled.length+pending.length,pending:pending.length,
+   pendingFeesUsd:pending.reduce((n,e)=>n+e.feeCents,0)/100,
    settled:settled.length,wins:settled.filter(e=>e.win).length,
    afterFeesUsd:realizedCents/100,afterAllocatedOverheadUsd:realizedCents/100-competitionOverhead,
    feesUsd:entries.filter(e=>['pending','settled'].includes(e.state)).reduce((total,e)=>total+e.feeCents,0)/100};

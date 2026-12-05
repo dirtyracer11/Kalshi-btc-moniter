@@ -104,6 +104,8 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
  assert.ok(active?.principalCents>=50000);
  assert.equal(first.execution.quoteSampling.attempts.length,2);
  assert.equal(first.execution.quoteSampling.attempts[0].askGapCents.yes,-9);
+ assert.equal(group().summary.accounts.directional.settledAfterFeesCents,0);
+ assert.equal(group().summary.accounts.directional.pendingFeesCents,active.feeCents);
  assert.deepEqual(first.execution.quoteSampling.attempts[0].snapshot.depthEvidence.bids.no.levels,[['0.40','30000']]);
  assert.deepEqual(first.execution.quoteSampling.attempts[1].snapshot.depthEvidence,first.execution.depthEvidence);
  assert.equal(l.paperCompetition.accounts.find(a=>a.group==='large-ticket-only'&&a.strategy==='directional').decisionCounts.pending,1);
@@ -114,6 +116,9 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
  const firstAfter=Object.values(group().windows)[0];
  assert.equal(firstAfter.outcome,'yes');
  assert.equal(firstAfter.entries.directional.state,'settled');
+ assert.equal(group().summary.accounts.directional.settledAfterFeesCents,firstAfter.entries.directional.netCents);
+ assert.equal(group().summary.accounts.directional.pendingFeesCents,0);
+ assert.equal(l.summary.latest96SettledScoring.evaluated,1);
  assert.ok(Object.values(group().windows)[1].entries.directional.reason.includes('pause'));
  l=run(base+2110,'error');
  assert.equal(l.lastPaperGate.reason,'paper_control_unverified');
