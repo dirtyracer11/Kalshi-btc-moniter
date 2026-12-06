@@ -1,0 +1,119 @@
+{
+  "paperOnly": true,
+  "checkpoint": "645b3acea14f2117b932e676bc2c253efd368055",
+  "checkpointUtc": "2026-12-06T05:00:22Z",
+  "previousCheckpoint": "6ca118480bef1fa0fbfc9e6cb02a4c7ad26616ea",
+  "audit": {
+    "checks": 13582,
+    "discrepancies": 0,
+    "scope": "Preservation of existing fields across five bankroll window maps; independent entry chronology, raw per-level quantity and price, fee, budget and settlement checks and reconciliation of nine sized accounts; historical fills null; not a full audit of all one-contract account balances."
+  },
+  "offlineAssertions": {
+    "sized": 48,
+    "websocket": 35,
+    "retryEvidence": 8,
+    "limitations": "Extracted module functions executed in JS runtime; structuredClone substitute. CI and CLI not yet confirmed."
+  },
+  "paper500": {
+    "aggressive": {
+      "equityCents": 49427,
+      "wins": 68,
+      "losses": 21,
+      "feesCents": 4333,
+      "contracts": 3385,
+      "pending": 0,
+      "netCents": -573,
+      "drawdownCents": 19027,
+      "winNetCents": 59714,
+      "lossNetCents": -60287
+    },
+    "moderate": {
+      "equityCents": 45229,
+      "wins": 8,
+      "losses": 9,
+      "feesCents": 460,
+      "contracts": 309,
+      "pending": 0,
+      "netCents": -4771
+    },
+    "conservative": {
+      "equityCents": 47392,
+      "wins": 1,
+      "losses": 6,
+      "feesCents": 114,
+      "contracts": 74,
+      "pending": 0,
+      "netCents": -2608
+    },
+    "combinedNetCents": -7952,
+    "combinedFullMonthlyOverheadNetCents": -10652,
+    "standaloneAggressiveFullMonthlyOverheadNetCents": -3273,
+    "monthlyOverheadCents": 2700,
+    "projectAccruedOverheadUsd": 3.5430090966960304,
+    "accountExperimentAccruedOverheadUsd": 1.2536499722786916
+  },
+  "coverage": {
+    "expected": 96,
+    "predicted": 96,
+    "late": 0,
+    "scans": 30975,
+    "failedScans": 0,
+    "marketErrors": 713,
+    "fallbackRequests": 1334,
+    "eventLookupRecovered": 50,
+    "eventLookupUnresolved": 234
+  },
+  "prediction": {
+    "overall": {
+      "n": 348,
+      "modelCorrect": 250,
+      "marketCorrect": 251
+    },
+    "latest96": {
+      "n": 96,
+      "modelCorrect": 69,
+      "marketCorrect": 73
+    }
+  },
+  "retry": {
+    "windows": 135,
+    "attempts": 214,
+    "rawSnapshots": 203,
+    "timestamped": 77,
+    "legacyMissingSnapshots": 11,
+    "legacyUntimed": 137,
+    "selectedMatched": 104,
+    "issues": []
+  },
+  "historical": {
+    "originalWindows": 32,
+    "reconstructed": 24,
+    "correct": 16,
+    "unavailable": 8,
+    "modelBlobSha": "9acbc6758ded8bc020579e1fc98fe6acc05c240e",
+    "archivedFileBlob": "7cbd52964b6299804d881d312946e967759bc13c",
+    "unavailableCloseRange": "2026-12-03 03:15–05:00 ET",
+    "cause": "direct_lookup_error",
+    "allFillsNull": true,
+    "modelRerun": false,
+    "newRequests": false
+  },
+  "workflow": {
+    "activeRun": 47606908019,
+    "activeJob": 145947504316,
+    "step": "Observe public quotes and settle simulated entries",
+    "successorRun": 47610149128,
+    "successorJobs": 0,
+    "cancelledRun": 47605218176,
+    "ciChangeCommit": "c009f0bd58a55c9afe662927f289a499cb3e587f",
+    "ciRunsAtFirstCheck": 0
+  },
+  "blockers": [
+    "authenticated live WebSocket validation",
+    "production crash recovery and live rate-limit fault testing",
+    "eight unavailable historical windows",
+    "legacy missing or untimed snapshots",
+    "CI execution unconfirmed at first check"
+  ],
+  "changes": "Read-only paper safety CI now triggers on websocket/retry audit source changes and runs both tests and ledger retry audit. No collector, model, strategy or ledger changes. No real trades."
+}
