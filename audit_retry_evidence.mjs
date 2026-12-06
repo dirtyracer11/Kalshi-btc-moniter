@@ -47,6 +47,20 @@ export function auditRetryEvidence(windows) {
     else report.legacyMissingSnapshots++;
    }
    if(a.status==='ok'&&a.snapshot&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)){
+    if(w.close>=1796499000){
+     for(const side of ['yes','no']){
+      const b=a.snapshot.depthEvidence?.bids?.[side];
+      if(!b||!Array.isArray(b.levels)||typeof b.source!=='string'||!b.source.trim()||![1,100].includes(b.bidMultiplier)){
+       issue('missing or invalid raw depth evidence: '+side);continue;
+      }
+      for(const level of b.levels){
+       const numeric=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isFinite(Number(v));
+       if(!Array.isArray(level)||level.length<2||!numeric(level[0])||!numeric(level[1])||Number(level[0])*b.bidMultiplier<0||Number(level[0])*b.bidMultiplier>100||Number(level[1])<0){
+        issue('invalid raw depth level: '+side);break;
+       }
+      }
+     }
+    }
     const {quoteAt,bookAt}=a.snapshot;
     if(Number.isSafeInteger(quoteAt)&&Number.isSafeInteger(bookAt)&&(bookAt<quoteAt||bookAt-quoteAt>30))issue('successful retry violates quote/book freshness');
     if(Number.isSafeInteger(w.signal)&&end+5000>=(w.signal+240)*1000)issue('successful retry violates entry deadline margin');
@@ -114,6 +128,14 @@ export function testRetryEvidenceAudit(){
  const near=make();near.T.signal=-135;ok(auditRetryEvidence(near).issues.some(x=>x.message==='successful retry violates entry deadline margin'));
  ok(auditRetryEvidence({T:null}).issues.some(x=>x.message==='invalid window or close timestamp'));
  ok(auditRetryEvidence({T:{}}).issues.some(x=>x.message==='invalid window or close timestamp'));
+ const modernDepth={yes:{source:'orderbook_fp',bidMultiplier:100,levels:[['0.50','10.25']]},no:{source:'orderbook_fp',bidMultiplier:100,levels:[]}};
+ const depthCase=bids=>{const s={...snapshot,depthEvidence:{bids}};const x=make({...attempt,snapshot:s},s);x.T.close=1796500000;return auditRetryEvidence(x);};
+ ok(depthCase(modernDepth).issues.length===0);
+ ok(depthCase({yes:modernDepth.yes}).issues.some(x=>x.message==='missing or invalid raw depth evidence: no'));
+ ok(depthCase({...modernDepth,yes:{...modernDepth.yes,levels:[['0.50','']]}}).issues.some(x=>x.message==='invalid raw depth level: yes'));
+ ok(depthCase({...modernDepth,yes:{...modernDepth.yes,levels:[['1.01','10']]}}).issues.some(x=>x.message==='invalid raw depth level: yes'));
+ ok(depthCase({...modernDepth,yes:{...modernDepth.yes,levels:[['0.50','-1']]}}).issues.some(x=>x.message==='invalid raw depth level: yes'));
+ ok(depthCase({...modernDepth,yes:{...modernDepth.yes,bidMultiplier:0}}).issues.some(x=>x.message==='missing or invalid raw depth evidence: yes'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
