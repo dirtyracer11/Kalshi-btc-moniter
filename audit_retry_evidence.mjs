@@ -1,0 +1,58 @@
+// Read-only audit of the durable REST retry trail. No trading or network calls.
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+export function auditRetryEvidence(windows) {
+ const report={windows:0,attempts:0,rawSnapshots:0,timestamped:0,legacyMissingSnapshots:0,legacyUntimed:0,selectedMatched:0,issues:[]};
+ const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
+ const same=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
+ for(const [ticker,w] of Object.entries(windows)){
+  report.windows++;
+  const q=w.execution, attempts=q?.quoteSampling?.attempts??[];
+  let previousEnd=-Infinity;
+  for(const [i,a] of attempts.entries()){
+   report.attempts++;
+   const issue=msg=>report.issues.push({ticker,attempt:i,message:msg});
+   const start=a.attemptStartedAtMs,end=a.attemptFinishedAtMs;
+   if(start==null&&end==null)report.legacyUntimed++;
+   else {
+    report.timestamped++;
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start<previousEnd||end>w.close*1000)issue('invalid retry chronology');
+    if(Number.isSafeInteger(end))previousEnd=end;
+   }
+   if(a.snapshot){
+    report.rawSnapshots++;
+    if(a.snapshot.ticker!==ticker)issue('snapshot ticker mismatch');
+    for(const key of ['quoteAt','bookAt','sideAgrees','askGapCents'])if(!same(a[key],a.snapshot[key]))issue('retry metadata differs from snapshot: '+key);
+   }else if(a.status!=='error')report.legacyMissingSnapshots++;
+  }
+  if(q?.status==='ok'&&attempts.some(a=>a.snapshot)){
+   const {quoteSampling,...selected}=q;
+   if(attempts.some(a=>a.snapshot&&same(a.snapshot,selected)))report.selectedMatched++;
+   else report.issues.push({ticker,message:'selected quote is not a complete recorded retry snapshot'});
+  }
+ }
+ return report;
+}
+export function testRetryEvidenceAudit(){
+ let n=0;const ok=v=>{if(!v)throw Error('retry evidence assertion '+(n+1));n++;};
+ const snapshot={ticker:'T',status:'ok',quoteAt:100,bookAt:100,sideAgrees:{yes:true,no:true},askGapCents:{yes:0,no:0},depthEvidence:{levels:[['0.5','10']]}};
+ const attempt={...snapshot,snapshot,attemptStartedAtMs:100000,attemptFinishedAtMs:100100};
+ const make=(a=attempt,q=snapshot)=>({T:{close:200,execution:{...q,quoteSampling:{attempts:[a]}}}});
+ let r=auditRetryEvidence(make());ok(r.issues.length===0&&r.selectedMatched===1&&r.timestamped===1);
+ r=auditRetryEvidence(make({...attempt,attemptFinishedAtMs:99999}));ok(r.issues.some(x=>x.message==='invalid retry chronology'));
+ r=auditRetryEvidence(make({...attempt,attemptFinishedAtMs:200001}));ok(r.issues.length===1);
+ r=auditRetryEvidence(make({...attempt,quoteAt:99}));ok(r.issues.some(x=>x.message.includes('metadata')));
+ r=auditRetryEvidence(make(attempt,{...snapshot,depthEvidence:{levels:[]}}));ok(r.issues.some(x=>x.message.includes('complete recorded')));
+ r=auditRetryEvidence(make({...attempt,attemptStartedAtMs:undefined,attemptFinishedAtMs:undefined,snapshot:undefined}));ok(r.issues.length===0&&r.legacyUntimed===1&&r.legacyMissingSnapshots===1);
+ const w=make();w.T.execution.quoteSampling.attempts.push({...attempt,attemptStartedAtMs:100050,attemptFinishedAtMs:100200});ok(auditRetryEvidence(w).issues.some(x=>x.message==='invalid retry chronology'));
+ r=auditRetryEvidence(make({...attempt,snapshot:{...snapshot,ticker:'X'}}));ok(r.issues.some(x=>x.message==='snapshot ticker mismatch'));
+ return n;
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ if(process.argv.includes('--test'))console.log(JSON.stringify({assertions:testRetryEvidenceAudit()}));
+ else {
+  const ledger=JSON.parse(readFileSync(process.argv[2]??'research-status/live-paper.json','utf8'));
+  const result=auditRetryEvidence(ledger.bankrollResearch500Sized.windows);
+  console.log(JSON.stringify(result,null,2));if(result.issues.length)process.exitCode=1;
+ }
+}
