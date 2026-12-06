@@ -45,7 +45,13 @@ function bookIntegrityModule(){
   }catch(e){return invalidate(s,String(e));}
  }
  function snapshot(s,generation,event,at){const ok=apply(s,generation,event,at);if(ok&&event.type==='orderbook_snapshot')s.snapshotClock=event.msg.clock;return ok;}
- function usable(s,now,maxAge=30000){return s.ready&&Number.isSafeInteger(now)&&now>=s.receivedAt&&now-s.receivedAt<=maxAge&&Object.keys(s.yes).length>0&&Object.keys(s.no).length>0;}
+ // A crossed complementary book is not executable evidence. Keep its sequence
+ // state so a subsequent delta can uncross it; do not silently discard deltas.
+ function usable(s,now,maxAge=30000){
+  if(!s.ready||!Number.isSafeInteger(now)||!Number.isSafeInteger(maxAge)||maxAge<0||now<s.receivedAt||now-s.receivedAt>maxAge)return false;
+  const yes=Object.keys(s.yes).map(Number),no=Object.keys(s.no).map(Number);
+  return yes.length>0&&no.length>0&&Math.max(...yes)+Math.max(...no)<=10000;
+ }
  const backoff=(attempt,retryAfterMs=0)=>Math.max(Math.min(60000,1000*2**Math.max(0,Math.min(10,attempt))),Number.isFinite(retryAfterMs)?Math.max(0,retryAfterMs):0);
  function test(){
   let n=0;const ok=x=>{if(!x)throw Error('book assertion '+(n+1));n++;};
@@ -75,6 +81,19 @@ function bookIntegrityModule(){
   const g6=reconnect(s);ok(s.lastPayload===null);ok(!snapshot(s,g6,ss(-1,10),307)&&!usable(s,307));
   ok(!snapshot(s,g6,ss(1,-1),308)&&!usable(s,308));ok(!snapshot(s,g6,{...ss(1),sid:-1},309)&&!usable(s,309));
   ok(snapshot(s,g6,ss(1),310)&&usable(s,310));
+  // Complementary best bids may lock, but must not cross for usable evidence.
+  const g7=reconnect(s);
+  ok(snapshot(s,g7,ss(1,10,[['0.4100','10.00']],[['0.6000','9.00']]),400)&&!usable(s,400)&&s.ready);
+  const uncross={...d(2,11,'-10.00'),msg:{...d(2,11,'-10.00').msg,price_dollars:'0.4100'}};
+  ok(snapshot(s,g7,uncross,401)&&!usable(s,401)&&s.seq===2);
+  const lock={...d(3,12,'10.00'),msg:{...d(3,12,'10.00').msg,price_dollars:'0.4000'}};
+  ok(snapshot(s,g7,lock,402)&&usable(s,402));
+  const cross={...d(4,13,'1.00'),msg:{...d(4,13,'1.00').msg,price_dollars:'0.4100'}};
+  ok(snapshot(s,g7,cross,403)&&!usable(s,403)&&s.seq===4);
+  const remove={...cross,seq:5,msg:{...cross.msg,clock:14,delta_fp:'-1.00'}};
+  ok(snapshot(s,g7,remove,404)&&usable(s,404));
+  ok(!usable(s,404,Infinity)&&!usable(s,404,-1)&&!usable(s,404,0.5));
+  ok(usable(s,404,0)&&!usable(s,405,0));
   ok(backoff(0)===1000&&backoff(3)===8000&&backoff(10)===60000&&backoff(2,90000)===90000);return n;
  }
  return {init,reconnect,apply:snapshot,usable,backoff,test};
