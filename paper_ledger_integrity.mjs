@@ -10,7 +10,7 @@ export function verifyPaperBalances(groups){
   const cents=n=>Number.isSafeInteger(n)&&n>=0;
   for(const name of names){
    const a=bank.accounts[name];
-   let cash=bank.startingCents,reserve=0,fees=0,payout=0,wins=0,losses=0,fills=0;
+   let cash=bank.startingCents,reserve=0,fees=0,payout=0,wins=0,losses=0,fills=0,contracts=0;
    for(const [ticker,w] of Object.entries(bank.windows)){
     const e=w.entries?.[name],check=(yes,field)=>{if(!yes)fail(name+' '+ticker+' '+field);};
     check(['no_signal','no_fill','pending','settled'].includes(e?.state),'invalid decision state');
@@ -18,7 +18,7 @@ export function verifyPaperBalances(groups){
     const n=e.quantity,principal=e.principalCents??e.costCents;
     check(cents(principal)&&principal>0&&cents(e.feeCents)&&Number.isSafeInteger(n)&&n>0,'invalid fill amounts');
     check(['yes','no'].includes(e.side)&&Number.isSafeInteger(e.entryAt)&&e.entryAt>=w.signal&&e.entryAt<=w.signal+240&&e.entryAt<w.close,'invalid entry time or side');
-    cash-=principal+e.feeCents;fees+=e.feeCents;fills++;
+    cash-=principal+e.feeCents;fees+=e.feeCents;fills++;contracts+=n;
     if(e.state==='pending'){check(!w.outcome,'pending after settlement');reserve+=principal;pending++;continue;}
     check(['yes','no'].includes(w.outcome)&&e.settledAt===w.settledAt&&e.settledAt>=w.close,'invalid settlement');
     const won=e.side===w.outcome,paid=won?100*n:0;
@@ -27,6 +27,8 @@ export function verifyPaperBalances(groups){
    }
    const expected={cashCents:cash,reservedCents:reserve,feesCents:fees,payoutCents:payout,
     equityCents:cash+reserve,fills,wins,losses};
+   // Sized banks persist total purchased contracts, including pending positions.
+   if(bank.riskBps!==undefined||Object.hasOwn(a,'contracts'))expected.contracts=contracts;
    for(const [field,value] of Object.entries(expected))if(!cents(value)||a[field]!==value)fail(name+' '+field+' does not reconcile');
    accounts++;
   }
