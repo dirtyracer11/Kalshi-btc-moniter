@@ -50,14 +50,18 @@ export function auditRetryEvidence(windows) {
     if(w.close>=1796499000){
      for(const side of ['yes','no']){
       const b=a.snapshot.depthEvidence?.bids?.[side];
-      if(!b||!Array.isArray(b.levels)||typeof b.source!=='string'||!b.source.trim()||![1,100].includes(b.bidMultiplier)){
+      if(!b||!Array.isArray(b.levels)||!['orderbook','orderbook_fp'].includes(b.source)||b.bidMultiplier!==(b.source==='orderbook_fp'?100:1)){
        issue('missing or invalid raw depth evidence: '+side);continue;
       }
+      const seen=new Set();
       for(const level of b.levels){
        const numeric=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isFinite(Number(v));
-       if(!Array.isArray(level)||level.length<2||!numeric(level[0])||!numeric(level[1])||Number(level[0])*b.bidMultiplier<0||Number(level[0])*b.bidMultiplier>100||Number(level[1])<0){
+       if(!Array.isArray(level)||level.length!==2||!numeric(level[0])||!numeric(level[1])||Number(level[0])*b.bidMultiplier<0||Number(level[0])*b.bidMultiplier>100||Number(level[1])<0){
         issue('invalid raw depth level: '+side);break;
        }
+       const key=(Number(level[0])*b.bidMultiplier).toFixed(8);
+       if(seen.has(key)){issue('duplicate raw depth price: '+side);break;}
+       seen.add(key);
       }
      }
     }
@@ -136,6 +140,11 @@ export function testRetryEvidenceAudit(){
  ok(depthCase({...modernDepth,yes:{...modernDepth.yes,levels:[['1.01','10']]}}).issues.some(x=>x.message==='invalid raw depth level: yes'));
  ok(depthCase({...modernDepth,yes:{...modernDepth.yes,levels:[['0.50','-1']]}}).issues.some(x=>x.message==='invalid raw depth level: yes'));
  ok(depthCase({...modernDepth,yes:{...modernDepth.yes,bidMultiplier:0}}).issues.some(x=>x.message==='missing or invalid raw depth evidence: yes'));
+ ok(depthCase({...modernDepth,yes:{...modernDepth.yes,levels:[['0.50','10'],['0.5000','20']]}}).issues.some(x=>x.message==='duplicate raw depth price: yes'));
+ ok(depthCase({...modernDepth,yes:{...modernDepth.yes,levels:[['0.50','10','extra']]}}).issues.some(x=>x.message==='invalid raw depth level: yes'));
+ ok(depthCase({...modernDepth,yes:{...modernDepth.yes,source:'absent',levels:[],bidMultiplier:1}}).issues.some(x=>x.message==='missing or invalid raw depth evidence: yes'));
+ ok(depthCase({...modernDepth,yes:{...modernDepth.yes,source:'orderbook',bidMultiplier:100}}).issues.some(x=>x.message==='missing or invalid raw depth evidence: yes'));
+ ok(depthCase({...modernDepth,yes:{source:'orderbook',bidMultiplier:1,levels:[['50','10']]}}).issues.length===0);
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
