@@ -6,6 +6,8 @@ on:
       - .github/workflows/paper-safety-validation.yml
       - paper_bankrolls_sized.mjs
       - paper_depth.mjs
+      - ws_book_integrity.mjs
+      - audit_retry_evidence.mjs
       - paper_gate.mjs
       - paper_bankrolls.mjs
       - live_paper.mjs
@@ -32,3 +34,6 @@ jobs:
           node live_diagnostics.mjs --test
           node live_prediction_outcomes.mjs --test
           node reconstruct_missed_windows.mjs --test
+          node ws_book_integrity.mjs --test
+          node audit_retry_evidence.mjs --test
+          node audit_retry_evidence.mjs research-status/live-paper.json
