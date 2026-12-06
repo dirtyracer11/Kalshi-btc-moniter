@@ -52,7 +52,12 @@ function bookIntegrityModule(){
   const yes=Object.keys(s.yes).map(Number),no=Object.keys(s.no).map(Number);
   return yes.length>0&&no.length>0&&Math.max(...yes)+Math.max(...no)<=10000;
  }
- const backoff=(attempt,retryAfterMs=0)=>Math.max(Math.min(60000,1000*2**Math.max(0,Math.min(10,attempt))),Number.isFinite(retryAfterMs)?Math.max(0,retryAfterMs):0);
+ // Invalid retry counters must not yield NaN (which timers can treat as zero).
+ // Use the maximum local delay for malformed counters; honor longer server delays.
+ const backoff=(attempt,retryAfterMs=0)=>{
+  const local=Number.isSafeInteger(attempt)&&attempt>=0?Math.min(60000,1000*2**Math.min(10,attempt)):60000;
+  return Math.max(local,Number.isFinite(retryAfterMs)?Math.max(0,Math.ceil(retryAfterMs)):0);
+ };
  function test(){
   let n=0;const ok=x=>{if(!x)throw Error('book assertion '+(n+1));n++;};
   const s=init('T'),g=reconnect(s),ss=(seq,clock=10,yes=[['0.4000','10.00']],no=[['0.5900','9.00']])=>({type:'orderbook_snapshot',sid:2,seq,msg:{market_ticker:'T',clock,yes_dollars_fp:yes,no_dollars_fp:no}}),d=(seq,clock=11,delta='-2.50')=>({type:'orderbook_delta',sid:2,seq,msg:{market_ticker:'T',clock,side:'yes',price_dollars:'0.4000',delta_fp:delta}});
@@ -94,7 +99,13 @@ function bookIntegrityModule(){
   ok(snapshot(s,g7,remove,404)&&usable(s,404));
   ok(!usable(s,404,Infinity)&&!usable(s,404,-1)&&!usable(s,404,0.5));
   ok(usable(s,404,0)&&!usable(s,405,0));
-  ok(backoff(0)===1000&&backoff(3)===8000&&backoff(10)===60000&&backoff(2,90000)===90000);return n;
+  ok(backoff(0)===1000&&backoff(3)===8000&&backoff(10)===60000&&backoff(2,90000)===90000);
+  for(const invalid of [NaN,Infinity,-1,0.5,undefined,null,'2'])ok(backoff(invalid)===60000);
+  ok(backoff(NaN,90000)===90000);
+  ok(backoff(0,1500.1)===1501);
+  ok(backoff(0,NaN)===1000);
+  ok(backoff(Number.MAX_SAFE_INTEGER)===60000);
+  return n;
  }
  return {init,reconnect,apply:snapshot,usable,backoff,test};
 }
