@@ -1,0 +1,137 @@
+{
+  "ledgerRef": "bfba187c8872c81de51d8cfb547a61217394e2fa",
+  "priorRef": "fc94b4eb66142b42e33b00ac437305fa75f4e651",
+  "ledgerBlob": "a143376d2e41f434c1c2d078160e107d0b6343fe",
+  "historicalBlob": "7cbd52964b6299804d881d312946e967759bc13c",
+  "paperOnly": true,
+  "initialAudit": {
+    "checks": 16842,
+    "passed": 16836,
+    "apparentDiscrepancies": 6,
+    "checksByCategory": {
+      "paper flags": 6,
+      "preserved window": 780,
+      "preserved evidence": 5460,
+      "preserved entry": 2337,
+      "preserved outcome": 775,
+      "preserved pending fields": 35,
+      "entry chronology": 561,
+      "settlement outcome": 561,
+      "settlement cash": 561,
+      "account totals": 129,
+      "fill totals": 171,
+      "budget": 171,
+      "liquidity and buffer": 204,
+      "fee": 204,
+      "raw individual depth": 204,
+      "prediction preservation": 2907,
+      "snapshot identity": 166,
+      "retry chronology": 40,
+      "score": 1,
+      "historical label": 32,
+      "historical outcome": 24,
+      "historical chronology": 1512,
+      "historical totals": 1
+    }
+  },
+  "followup": {
+    "checks": 225,
+    "passed": 225,
+    "explanation": "Six initial mismatches were mutable cash/reserve/equity snapshots for two one-contract pending positions settling at 18:00. Verified each transition, payout, release of principal and resulting equity, plus pinned model and 24 historical reproductions. No ledger changes."
+  },
+  "remainingDiscrepancies": 0,
+  "offlineAssertions": {
+    "websocket": 35,
+    "sized": 48,
+    "historicalCore": 9
+  },
+  "settled": 561,
+  "pending": 0,
+  "accounts500Sized": {
+    "directional": {
+      "wins": 59,
+      "losses": 14,
+      "fees": 36.46,
+      "equity": 640.27,
+      "pnl": 140.27,
+      "contracts": 2815,
+      "pending": 0,
+      "drawdown": 77.76
+    },
+    "moderate": {
+      "wins": 8,
+      "losses": 8,
+      "fees": 4.36,
+      "equity": 461.07,
+      "pnl": -38.93,
+      "contracts": 295,
+      "pending": 0,
+      "drawdown": 40.48
+    },
+    "conservative": {
+      "wins": 1,
+      "losses": 6,
+      "fees": 1.14,
+      "equity": 473.92,
+      "pnl": -26.08,
+      "contracts": 74,
+      "pending": 0,
+      "drawdown": 26.08
+    }
+  },
+  "combinedAfterFees": 75.26,
+  "overhead": 3.3580771679089922,
+  "combinedAfterAccruedOverhead": 71.90192283209102,
+  "combinedAfterFullMonthlyOverhead": 48.26,
+  "depth": {
+    "windows": 115,
+    "attempts": 177,
+    "snapshots": 166,
+    "timed": 40,
+    "newAttempts": 8,
+    "newSnapshots": 8,
+    "newTimed": 8
+  },
+  "historical": {
+    "reconstructed": 24,
+    "correct": 16,
+    "unavailable": 8,
+    "reproduced": 24,
+    "modelBlobSha": "9acbc6758ded8bc020579e1fc98fe6acc05c240e",
+    "unavailableEvidence": "Eight 2026-12-03 03:15–05:00 ET windows have recorded HTTP 404 quote errors; no fabricated fills."
+  },
+  "score": {
+    "total": 328,
+    "correct": 237,
+    "market": 238
+  },
+  "coverage": {
+    "expected": 96,
+    "predicted": 96,
+    "missed": 0,
+    "latePredictions": 0
+  },
+  "scans": {
+    "attempted": 29179,
+    "successful": 29179,
+    "failed": 0,
+    "marketErrors": 694,
+    "fallbackRequests": 1294,
+    "eventLookupFallbacks": {
+      "recovered": 49,
+      "unresolved": 215
+    }
+  },
+  "workflows": {
+    "active": 47576754073,
+    "pending": 47585188381,
+    "statusSuccess": 47585318927,
+    "cancelled": 47581459464
+  },
+  "limitations": [
+    "Pinned checkpoint not exchange execution. No production changes or new GitHub CI run initiated.",
+    "Offline tests executed from extracted module functions using JSON clone substitute for structuredClone; historical core only, no new historical API requests.",
+    "No authenticated live WebSocket, production crash or live rate-limit fault injection tests.",
+    "11 incomplete old retry snapshots; no missing data invented. Overhead from overall ledger start, charged once to combined experiment."
+  ]
+}
