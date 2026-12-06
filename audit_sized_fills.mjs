@@ -7,6 +7,8 @@ function fillIssues(w,e){
  const issues=[],q=w.execution,side=e.side,ask=q?.asks?.[side];
  const fail=m=>issues.push(m);
  if(!['yes','no'].includes(side)||q?.status!=='ok'||!integer(ask)||ask<1||ask>=99)return ['invalid execution quote'];
+ // Old records predate the agreement flag; modern retry evidence must carry it.
+ if(q.sideAgrees?.[side]===false||(q.quoteSampling&&q.sideAgrees?.[side]!==true))fail('selected side agreement missing or false');
  const b=q.depthEvidence?.bids?.[side==='yes'?'no':'yes'];
  const multiplier=b?.bidMultiplier??q.depthEvidence?.bidMultiplier;
  if(!Array.isArray(b?.levels)||!['orderbook','orderbook_fp'].includes(b.source)||multiplier!==(b.source==='orderbook_fp'?100:1))return ['invalid raw book'];
@@ -57,6 +59,9 @@ export function testSizedFills(){
  const e={side:'yes',budgetCents:500,limitCents:null,quantity:10,principalCents:410,feeCents:17,fills:[{bookAskCents:40,displayedQuantity:100,quantity:10,priceCents:41,feeCents:17}]};
  const bad=(changes,msg)=>fillIssues(w,{...e,...changes}).includes(msg);
  ok(fillIssues(w,e).length===0);
+ ok(fillIssues({...w,execution:{...w.execution,quoteSampling:{},sideAgrees:{yes:true}}},e).length===0);
+ ok(fillIssues({...w,execution:{...w.execution,quoteSampling:{}}},e).includes('selected side agreement missing or false'));
+ ok(fillIssues({...w,execution:{...w.execution,sideAgrees:{yes:false}}},e).includes('selected side agreement missing or false'));
  ok(bad({budgetCents:426},'budget exceeded'));
  ok(bad({quantity:11},'fill totals mismatch'));
  ok(bad({limitCents:40},'execution price or slippage mismatch'));
