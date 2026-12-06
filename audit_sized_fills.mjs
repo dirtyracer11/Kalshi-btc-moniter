@@ -37,6 +37,20 @@ function fillIssues(w,e){
  if(principal+fees>e.budgetCents)fail('budget exceeded');
  return issues;
 }
+function chronologyIssues(w,e){
+ const q=w.execution,issues=[];
+ if(![w.signal,w.close,w.predictionObservedAt,q?.quoteAt,q?.bookAt,e.entryAt].every(integer)||
+    w.close!==w.signal+600||w.predictionObservedAt<w.signal||w.predictionObservedAt>w.signal+240||
+    q.quoteAt<w.predictionObservedAt||q.bookAt<q.quoteAt||q.bookAt-q.quoteAt>30||
+    e.entryAt!==q.bookAt||e.entryAt>w.signal+240)issues.push('entry chronology mismatch');
+ if(e.state==='settled'){
+  const win=e.side===w.outcome;
+  if(!['yes','no'].includes(w.outcome)||!integer(w.settledAt)||w.settledAt<w.close||
+     e.settledAt!==w.settledAt||e.win!==win||e.payoutCents!==(win?100*e.quantity:0)||
+     e.netCents!==e.payoutCents-e.principalCents-e.feeCents)issues.push('settlement mismatch');
+ }else if(e.state==='pending'&&(w.outcome||e.settledAt!=null||e.payoutCents!=null||e.netCents!=null))issues.push('pending position has settlement evidence');
+ return issues;
+}
 export function auditSizedFills(d){
  const report={accounts:0,positions:0,fillRows:0,issues:[]};
  for(const key of ['bankrollResearch500Sized','bankrollResearch5000Sized','bankrollResearchLargeTicket']){
@@ -46,7 +60,7 @@ export function auditSizedFills(d){
    for(const [ticker,w] of Object.entries(b.windows)){
     const e=w.entries?.[name];if(!['settled','pending'].includes(e?.state))continue;
     report.positions++;report.fillRows+=Array.isArray(e.fills)?e.fills.length:0;contracts+=e.quantity;
-    for(const message of fillIssues(w,e))report.issues.push({key,name,ticker,message});
+    for(const message of [...fillIssues(w,e),...chronologyIssues(w,e)])report.issues.push({key,name,ticker,message});
    }
    if(!integer(contracts)||contracts!==b.accounts[name]?.contracts)report.issues.push({key,name,message:'account contract total mismatch'});
   }
@@ -71,6 +85,18 @@ export function testSizedFills(){
  ok(bad({fills:[{...e.fills[0],feeCents:16}]},'fee mismatch'));
  ok(bad({fills:[{...e.fills[0],priceCents:42}]},'execution price or slippage mismatch'));
  ok(bad({fills:[]},'missing fills'));
+ const tw={...w,signal:1000,close:1600,predictionObservedAt:1001,execution:{...w.execution,quoteAt:1002,bookAt:1003},outcome:'yes',settledAt:1601};
+ const te={...e,state:'settled',entryAt:1003,settledAt:1601,win:true,payoutCents:1000,netCents:573};
+ ok(chronologyIssues(tw,te).length===0);
+ ok(chronologyIssues(tw,{...te,entryAt:1004}).includes('entry chronology mismatch'));
+ ok(chronologyIssues({...tw,execution:{...tw.execution,bookAt:1033}},{...te,entryAt:1033}).includes('entry chronology mismatch'));
+ ok(chronologyIssues({...tw,execution:{...tw.execution,quoteAt:1240,bookAt:1241}},{...te,entryAt:1241}).includes('entry chronology mismatch'));
+ ok(chronologyIssues(tw,{...te,payoutCents:999}).includes('settlement mismatch'));
+ ok(chronologyIssues(tw,{...te,netCents:574}).includes('settlement mismatch'));
+ ok(chronologyIssues({...tw,settledAt:1599},{...te,settledAt:1599}).includes('settlement mismatch'));
+ ok(chronologyIssues({...tw,outcome:'no'},{...te,win:false,payoutCents:0,netCents:-427}).length===0);
+ ok(chronologyIssues(tw,{...te,state:'pending'}).includes('pending position has settlement evidence'));
+ ok(chronologyIssues({...tw,outcome:undefined,settledAt:undefined},{...e,state:'pending',entryAt:1003}).length===0);
  const before=JSON.stringify({w,e});fillIssues(w,e);ok(JSON.stringify({w,e})===before);
  return n;
 }
