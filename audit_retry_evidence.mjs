@@ -23,7 +23,16 @@ export function auditRetryEvidence(windows) {
     report.rawSnapshots++;
     if(a.snapshot.ticker!==ticker)issue('snapshot ticker mismatch');
     for(const key of ['quoteAt','bookAt','sideAgrees','askGapCents'])if(!same(a[key],a.snapshot[key]))issue('retry metadata differs from snapshot: '+key);
-   }else if(a.status!=='error')report.legacyMissingSnapshots++;
+    }else if(a.status!=='error'){
+    if(start!=null||end!=null)issue('timestamped retry missing raw snapshot');
+    else report.legacyMissingSnapshots++;
+   }
+   if(a.snapshot&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)){
+    for(const key of ['quoteAt','bookAt']){
+     const at=a.snapshot[key];
+     if((a.status==='ok'||at!=null)&&(!Number.isSafeInteger(at)||at<Math.floor(start/1000)||at>Math.floor(end/1000)))issue('snapshot timestamp outside retry interval: '+key);
+    }
+   }
   }
   if(q?.status==='ok'&&attempts.some(a=>a.snapshot)){
    const {quoteSampling,...selected}=q;
@@ -46,6 +55,11 @@ export function testRetryEvidenceAudit(){
  r=auditRetryEvidence(make({...attempt,attemptStartedAtMs:undefined,attemptFinishedAtMs:undefined,snapshot:undefined}));ok(r.issues.length===0&&r.legacyUntimed===1&&r.legacyMissingSnapshots===1);
  const w=make();w.T.execution.quoteSampling.attempts.push({...attempt,attemptStartedAtMs:100050,attemptFinishedAtMs:100200});ok(auditRetryEvidence(w).issues.some(x=>x.message==='invalid retry chronology'));
  r=auditRetryEvidence(make({...attempt,snapshot:{...snapshot,ticker:'X'}}));ok(r.issues.some(x=>x.message==='snapshot ticker mismatch'));
+ r=auditRetryEvidence(make({...attempt,snapshot:undefined}));ok(r.issues.some(x=>x.message==='timestamped retry missing raw snapshot')&&r.legacyMissingSnapshots===0);
+ const shifted={...snapshot,quoteAt:99,bookAt:101};
+ r=auditRetryEvidence(make({...attempt,...shifted,snapshot:shifted},shifted));ok(r.issues.filter(x=>x.message.includes('outside retry interval')).length===2);
+ const boundary={...snapshot,bookAt:101};
+ r=auditRetryEvidence(make({...attempt,...boundary,snapshot:boundary,attemptFinishedAtMs:101000},boundary));ok(r.issues.length===0);
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
