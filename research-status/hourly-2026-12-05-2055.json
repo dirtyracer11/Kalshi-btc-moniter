@@ -1,0 +1,197 @@
+{
+  "ledgerRef": "bbd5a2ba9c5cba79b00019f408d66ea979e2fd1f",
+  "priorRef": "ecae05cc550de3f19461dd692d8c6602550e07cd",
+  "ledgerBlob": "f13a6b7e3b380ead593ac3271c83ec1d4627f202",
+  "historicalBlob": "7cbd52964b6299804d881d312946e967759bc13c",
+  "initialChecks": {
+    "safety": 7,
+    "preservation": 10606,
+    "entry": 1160,
+    "settlement": 2308,
+    "balance": 129,
+    "sizing": 720,
+    "fee": 214,
+    "liquidity": 214,
+    "slippage": 107,
+    "snapshot": 176,
+    "timestamp": 100,
+    "historical": 33,
+    "historical chronology": 1512,
+    "score": 3
+  },
+  "initialCheckTotal": 17289,
+  "initialApparentIssues": 13,
+  "followUp": {
+    "rawDepthChecks": 107,
+    "legacyMultiplierRecords": 13,
+    "issues": 0,
+    "historicalReproductionChecks": 241,
+    "historicalMatched": 24,
+    "offlineWebSocketAssertions": 35,
+    "offlineRetryAssertions": 16,
+    "offlineHistoricalAssertions": 9
+  },
+  "checkTotal": 17697,
+  "remainingIssues": [],
+  "auditCorrection": "13 raw depth matches initially failed because older evidence has shared or source-implied bidMultiplier rather than per-side bidMultiplier; all 107 fill rows matched recorded price and size after schema-aware recheck. No ledger edits.",
+  "accounts": 15,
+  "settled": 577,
+  "pending": 3,
+  "accounts500Sized": {
+    "directional": {
+      "cashCents": 56868,
+      "reservedCents": 2888,
+      "feesCents": 3998,
+      "payoutCents": 235400,
+      "wins": 63,
+      "losses": 16,
+      "fills": 80,
+      "contracts": 3097,
+      "equityCents": 59756,
+      "peakCents": 68454,
+      "drawdownCents": 9797,
+      "netPnlCents": 9756,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": 3293,
+        "pendingRiskCents": 2937,
+        "remainingCents": 7063
+      },
+      "pending": 1,
+      "settledAfterFeesCents": 9805,
+      "pendingFeesCents": 49
+    },
+    "moderate": {
+      "cashCents": 45229,
+      "reservedCents": 0,
+      "feesCents": 460,
+      "payoutCents": 11000,
+      "wins": 8,
+      "losses": 9,
+      "fills": 17,
+      "contracts": 309,
+      "equityCents": 45229,
+      "peakCents": 50155,
+      "drawdownCents": 4926,
+      "netPnlCents": -4771,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -3474,
+        "pendingRiskCents": 0,
+        "remainingCents": 6526
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -4771,
+      "pendingFeesCents": 0
+    },
+    "conservative": {
+      "cashCents": 47392,
+      "reservedCents": 0,
+      "feesCents": 114,
+      "payoutCents": 600,
+      "wins": 1,
+      "losses": 6,
+      "fills": 7,
+      "contracts": 74,
+      "equityCents": 47392,
+      "peakCents": 50000,
+      "drawdownCents": 2608,
+      "netPnlCents": -2608,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -2138,
+        "pendingRiskCents": 0,
+        "remainingCents": 7862
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -2608,
+      "pendingFeesCents": 0
+    }
+  },
+  "combinedAfterFees": 23.77,
+  "overhead": 3.428982114622477,
+  "combinedAfterAccruedOverhead": 20.34101788537752,
+  "combinedAfterFullMonthlyOverhead": -3.2300000000000004,
+  "depth": {
+    "windows": 123,
+    "attempts": 187,
+    "snapshots": 176,
+    "timed": 50,
+    "newAttempts": 4,
+    "newSnapshots": 4,
+    "newTimed": 4
+  },
+  "historical": {
+    "reconstructed": 24,
+    "unavailable": 8,
+    "correct": 16,
+    "modelBlobSha": "9acbc6758ded8bc020579e1fc98fe6acc05c240e",
+    "unavailableReason": "Archived report contains HTTP 404 for quote candles for December 3 03:15–05:00 local; no new requests this run."
+  },
+  "score": {
+    "evaluated": 335,
+    "correct": 242,
+    "marketCorrect": 243,
+    "paired": {
+      "bothCorrect": 231,
+      "modelOnly": 11,
+      "marketOnly": 12,
+      "neitherCorrect": 81
+    },
+    "brier": 0.18235500383116124,
+    "marketBrier": 0.18324406641791038
+  },
+  "latest96": {
+    "evaluated": 96,
+    "correct": 70,
+    "marketCorrect": 75,
+    "paired": {
+      "bothCorrect": 69,
+      "modelOnly": 1,
+      "marketOnly": 6,
+      "neitherCorrect": 20
+    },
+    "brier": 0.18813992077735717,
+    "marketBrier": 0.17813139583333337
+  },
+  "coverage": {
+    "expected": 96,
+    "predicted": 96,
+    "missed": 0,
+    "missedTickers": [],
+    "latePredictions": 0
+  },
+  "scans": {
+    "attempted": 29868,
+    "successful": 29868,
+    "failed": 0,
+    "marketErrors": 700,
+    "historyStart": 1796191097,
+    "fallbackRequests": 1311,
+    "emptyActiveScans": 719,
+    "publicHostFallbacks": {
+      "recovered": 0,
+      "unresolved": 1473
+    },
+    "eventLookupFallbacks": {
+      "recovered": 49,
+      "unresolved": 221
+    },
+    "activeWindowChecks": {
+      "present": 22659,
+      "absent": 0
+    }
+  },
+  "workflows": {
+    "active": 47587201670,
+    "job": 145884918977,
+    "activeStep": "Observe public quotes and settle simulated entries",
+    "successor": 47590381585,
+    "successorJobsReturned": 0
+  },
+  "limitations": [
+    "Pinned ledger audit, not exchange execution. Offline tests executed extracted repository functions (JSON clone substitute for structuredClone), not GitHub CI.",
+    "No new historical API requests, no authenticated WebSocket tests, no production forced crash or live rate-limit injections.",
+    "No production code or strategy changes, no original ledger modifications; 11 older retry attempts lack complete raw snapshot evidence."
+  ]
+}
