@@ -16,6 +16,9 @@ export function auditRetryEvidence(windows) {
  const same=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
  for(const [ticker,w] of Object.entries(windows)){
   report.windows++;
+  if(!w||typeof w!=='object'||Array.isArray(w)||!Number.isSafeInteger(w.close)||w.close<=0){
+   report.issues.push({ticker,message:'invalid window or close timestamp'});continue;
+  }
   for(const message of modernRetryTrailIssues(w))report.issues.push({ticker,message});
   const q=w.execution, rawAttempts=q?.quoteSampling?.attempts;
   if(rawAttempts!=null&&!Array.isArray(rawAttempts))report.issues.push({ticker,message:'invalid retry trail type'});
@@ -42,6 +45,11 @@ export function auditRetryEvidence(windows) {
    }else {
     if(start!=null||end!=null)issue('timestamped retry missing raw snapshot');
     else report.legacyMissingSnapshots++;
+   }
+   if(a.status==='ok'&&a.snapshot&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)){
+    const {quoteAt,bookAt}=a.snapshot;
+    if(Number.isSafeInteger(quoteAt)&&Number.isSafeInteger(bookAt)&&(bookAt<quoteAt||bookAt-quoteAt>30))issue('successful retry violates quote/book freshness');
+    if(Number.isSafeInteger(w.signal)&&end+5000>=(w.signal+240)*1000)issue('successful retry violates entry deadline margin');
    }
    if(a.snapshot&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)){
     for(const [requestKey,responseKey] of [['quoteRequestAt','quoteAt'],['bookRequestAt','bookAt']]){
@@ -99,6 +107,13 @@ export function testRetryEvidenceAudit(){
  const modern=make(failed);modern.T.close=1796500000;ok(auditRetryEvidence(modern).issues.some(x=>x.message.includes('complete recorded')));
  const malformed=make();malformed.T.execution.quoteSampling.attempts={bad:true};ok(auditRetryEvidence(malformed).issues.some(x=>x.message==='invalid retry trail type'));
  const nullAttempt=make(null);ok(auditRetryEvidence(nullAttempt).issues.some(x=>x.message==='invalid retry attempt record'));
+ const reversed={...snapshot,quoteRequestAt:101,quoteAt:101};
+ r=auditRetryEvidence(make({...attempt,...reversed,snapshot:reversed,attemptFinishedAtMs:101100},reversed));ok(r.issues.some(x=>x.message==='successful retry violates quote/book freshness'));
+ const aged={...snapshot,bookRequestAt:131,bookAt:131};
+ r=auditRetryEvidence(make({...attempt,...aged,snapshot:aged,attemptFinishedAtMs:131100},aged));ok(r.issues.some(x=>x.message==='successful retry violates quote/book freshness'));
+ const near=make();near.T.signal=-135;ok(auditRetryEvidence(near).issues.some(x=>x.message==='successful retry violates entry deadline margin'));
+ ok(auditRetryEvidence({T:null}).issues.some(x=>x.message==='invalid window or close timestamp'));
+ ok(auditRetryEvidence({T:{}}).issues.some(x=>x.message==='invalid window or close timestamp'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
