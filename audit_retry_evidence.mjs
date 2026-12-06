@@ -16,18 +16,22 @@ export function auditRetryEvidence(windows) {
    if(start==null&&end==null)report.legacyUntimed++;
    else {
     report.timestamped++;
-    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start<previousEnd||end>w.close*1000)issue('invalid retry chronology');
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start<previousEnd||end>=w.close*1000)issue('invalid retry chronology');
     if(Number.isSafeInteger(end))previousEnd=end;
    }
    if(a.snapshot){
     report.rawSnapshots++;
     if(a.snapshot.ticker!==ticker)issue('snapshot ticker mismatch');
-    for(const key of ['quoteAt','bookAt','sideAgrees','askGapCents'])if(!same(a[key],a.snapshot[key]))issue('retry metadata differs from snapshot: '+key);
+    for(const key of ['status','quoteAt','bookAt','sideAgrees','askGapCents'])if(!same(a[key],a.snapshot[key]))issue('retry metadata differs from snapshot: '+key);
     }else if(a.status!=='error'){
     if(start!=null||end!=null)issue('timestamped retry missing raw snapshot');
     else report.legacyMissingSnapshots++;
    }
    if(a.snapshot&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)){
+    for(const [requestKey,responseKey] of [['quoteRequestAt','quoteAt'],['bookRequestAt','bookAt']]){
+     const request=a.snapshot[requestKey],response=a.snapshot[responseKey];
+     if((a.status==='ok'||request!=null)&&(!Number.isSafeInteger(request)||request<Math.floor(start/1000)||request>Math.floor(end/1000)||(Number.isSafeInteger(response)&&request>response)))issue('invalid request chronology: '+requestKey);
+    }
     for(const key of ['quoteAt','bookAt']){
      const at=a.snapshot[key];
      if((a.status==='ok'||at!=null)&&(!Number.isSafeInteger(at)||at<Math.floor(start/1000)||at>Math.floor(end/1000)))issue('snapshot timestamp outside retry interval: '+key);
@@ -44,7 +48,7 @@ export function auditRetryEvidence(windows) {
 }
 export function testRetryEvidenceAudit(){
  let n=0;const ok=v=>{if(!v)throw Error('retry evidence assertion '+(n+1));n++;};
- const snapshot={ticker:'T',status:'ok',quoteAt:100,bookAt:100,sideAgrees:{yes:true,no:true},askGapCents:{yes:0,no:0},depthEvidence:{levels:[['0.5','10']]}};
+ const snapshot={ticker:'T',status:'ok',quoteRequestAt:100,quoteAt:100,bookRequestAt:100,bookAt:100,sideAgrees:{yes:true,no:true},askGapCents:{yes:0,no:0},depthEvidence:{levels:[['0.5','10']]}};
  const attempt={...snapshot,snapshot,attemptStartedAtMs:100000,attemptFinishedAtMs:100100};
  const make=(a=attempt,q=snapshot)=>({T:{close:200,execution:{...q,quoteSampling:{attempts:[a]}}}});
  let r=auditRetryEvidence(make());ok(r.issues.length===0&&r.selectedMatched===1&&r.timestamped===1);
@@ -60,6 +64,14 @@ export function testRetryEvidenceAudit(){
  r=auditRetryEvidence(make({...attempt,...shifted,snapshot:shifted},shifted));ok(r.issues.filter(x=>x.message.includes('outside retry interval')).length===2);
  const boundary={...snapshot,bookAt:101};
  r=auditRetryEvidence(make({...attempt,...boundary,snapshot:boundary,attemptFinishedAtMs:101000},boundary));ok(r.issues.length===0);
+ r=auditRetryEvidence(make({...attempt,attemptFinishedAtMs:200000}));ok(r.issues.some(x=>x.message==='invalid retry chronology'));
+ r=auditRetryEvidence(make({...attempt,status:'error'}));ok(r.issues.some(x=>x.message==='retry metadata differs from snapshot: status'));
+ const missingRequest={...snapshot,quoteRequestAt:undefined};
+ r=auditRetryEvidence(make({...attempt,snapshot:missingRequest},missingRequest));ok(r.issues.some(x=>x.message==='invalid request chronology: quoteRequestAt'));
+ const reversedRequest={...snapshot,bookRequestAt:101};
+ r=auditRetryEvidence(make({...attempt,snapshot:reversedRequest,attemptFinishedAtMs:101000},reversedRequest));ok(r.issues.some(x=>x.message==='invalid request chronology: bookRequestAt'));
+ const earlyRequest={...snapshot,quoteRequestAt:99};
+ r=auditRetryEvidence(make({...attempt,snapshot:earlyRequest},earlyRequest));ok(r.issues.some(x=>x.message==='invalid request chronology: quoteRequestAt'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
