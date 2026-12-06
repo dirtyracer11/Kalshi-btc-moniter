@@ -17,11 +17,14 @@ export function auditRetryEvidence(windows) {
  for(const [ticker,w] of Object.entries(windows)){
   report.windows++;
   for(const message of modernRetryTrailIssues(w))report.issues.push({ticker,message});
-  const q=w.execution, attempts=q?.quoteSampling?.attempts??[];
+  const q=w.execution, rawAttempts=q?.quoteSampling?.attempts;
+  if(rawAttempts!=null&&!Array.isArray(rawAttempts))report.issues.push({ticker,message:'invalid retry trail type'});
+  const attempts=Array.isArray(rawAttempts)?rawAttempts:[];
   let previousEnd=-Infinity;
   for(const [i,a] of attempts.entries()){
    report.attempts++;
    const issue=msg=>report.issues.push({ticker,attempt:i,message:msg});
+   if(!a||typeof a!=='object'||Array.isArray(a)){issue('invalid retry attempt record');continue;}
    const start=a.attemptStartedAtMs,end=a.attemptFinishedAtMs;
    if(start==null&&end==null)report.legacyUntimed++;
    else {
@@ -51,9 +54,9 @@ export function auditRetryEvidence(windows) {
     }
    }
   }
-  if(q?.status==='ok'&&attempts.some(a=>a.snapshot)){
+  if(q?.status==='ok'&&(w.close>=1796499000||attempts.some(a=>a?.snapshot))){
    const {quoteSampling,...selected}=q;
-   if(attempts.some(a=>a.status==='ok'&&a.snapshot&&same(a.snapshot,selected)))report.selectedMatched++;
+   if(attempts.some(a=>a?.status==='ok'&&a.snapshot&&same(a.snapshot,selected)))report.selectedMatched++;
    else report.issues.push({ticker,message:'selected quote is not a complete recorded retry snapshot'});
   }
  }
@@ -93,6 +96,9 @@ export function testRetryEvidenceAudit(){
  r=auditRetryEvidence(make({...failed,error:undefined},{status:'error'}));ok(r.issues.some(x=>x.message==='timestamped failed retry missing error evidence'));
 
  for(const [w,expected] of [[{"close":1796498999},0],[{"close":1796499000},1],[{"close":1796499000,"execution":{"status":"ok","quoteSampling":{"attempts":[]}}},1],[{"close":1796499000,"execution":{"status":"deadline","quoteSampling":{"attempts":[]}}},0],[{"close":1796499000,"execution":{"status":"ok","quoteSampling":{"attempts":[{"attemptStartedAtMs":100,"attemptFinishedAtMs":200}]}}},0],[{"close":1796499000,"execution":{"status":"ok","quoteSampling":{"attempts":[{}]}}},1],[{"close":1796499000,"execution":{"status":"deadline","quoteSampling":{"attempts":[{"attemptStartedAtMs":100,"attemptFinishedAtMs":200}]}}},1],[{"close":1796499000,"execution":{"status":"error","quoteSampling":{"attempts":[{"attemptStartedAtMs":100,"attemptFinishedAtMs":null}]}}},1]])ok(modernRetryTrailIssues(w).length===expected);
+ const modern=make(failed);modern.T.close=1796500000;ok(auditRetryEvidence(modern).issues.some(x=>x.message.includes('complete recorded')));
+ const malformed=make();malformed.T.execution.quoteSampling.attempts={bad:true};ok(auditRetryEvidence(malformed).issues.some(x=>x.message==='invalid retry trail type'));
+ const nullAttempt=make(null);ok(auditRetryEvidence(nullAttempt).issues.some(x=>x.message==='invalid retry attempt record'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
