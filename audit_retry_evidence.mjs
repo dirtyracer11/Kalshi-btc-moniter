@@ -1,12 +1,22 @@
 // Read-only audit of the durable REST retry trail. No trading or network calls.
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+function modernRetryTrailIssues(w){
+ // First recorded timestamped retry window: KXBTC15M-26DEC051430-30.
+ if(!Number.isFinite(w.close)||w.close<1796499000)return [];
+ const q=w.execution,a=q?.quoteSampling?.attempts;
+ if(!Array.isArray(a))return ['missing modern retry trail'];
+ if(!a.length&&q.status!=='deadline')return ['empty modern retry trail without deadline'];
+ if(a.length&&q.status==='deadline')return ['deadline status with recorded attempts'];
+ return a.flatMap((v,i)=>!Number.isSafeInteger(v?.attemptStartedAtMs)||!Number.isSafeInteger(v?.attemptFinishedAtMs)?['missing modern retry timestamps: '+i]:[]);
+}
 export function auditRetryEvidence(windows) {
  const report={windows:0,attempts:0,rawSnapshots:0,timestamped:0,legacyMissingSnapshots:0,legacyUntimed:0,selectedMatched:0,issues:[]};
  const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
  const same=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
  for(const [ticker,w] of Object.entries(windows)){
   report.windows++;
+  for(const message of modernRetryTrailIssues(w))report.issues.push({ticker,message});
   const q=w.execution, attempts=q?.quoteSampling?.attempts??[];
   let previousEnd=-Infinity;
   for(const [i,a] of attempts.entries()){
@@ -81,6 +91,8 @@ export function testRetryEvidenceAudit(){
  const failed={attemptStartedAtMs:100000,attemptFinishedAtMs:100100,status:'error',error:'HTTP 429'};
  ok(auditRetryEvidence(make(failed,{status:'error'})).issues.length===0);
  r=auditRetryEvidence(make({...failed,error:undefined},{status:'error'}));ok(r.issues.some(x=>x.message==='timestamped failed retry missing error evidence'));
+
+ for(const [w,expected] of [[{"close":1796498999},0],[{"close":1796499000},1],[{"close":1796499000,"execution":{"status":"ok","quoteSampling":{"attempts":[]}}},1],[{"close":1796499000,"execution":{"status":"deadline","quoteSampling":{"attempts":[]}}},0],[{"close":1796499000,"execution":{"status":"ok","quoteSampling":{"attempts":[{"attemptStartedAtMs":100,"attemptFinishedAtMs":200}]}}},0],[{"close":1796499000,"execution":{"status":"ok","quoteSampling":{"attempts":[{}]}}},1],[{"close":1796499000,"execution":{"status":"deadline","quoteSampling":{"attempts":[{"attemptStartedAtMs":100,"attemptFinishedAtMs":200}]}}},1],[{"close":1796499000,"execution":{"status":"error","quoteSampling":{"attempts":[{"attemptStartedAtMs":100,"attemptFinishedAtMs":null}]}}},1]])ok(modernRetryTrailIssues(w).length===expected);
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
