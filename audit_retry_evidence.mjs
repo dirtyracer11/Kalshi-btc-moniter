@@ -23,11 +23,15 @@ export function auditRetryEvidence(windows) {
   const q=w.execution, rawAttempts=q?.quoteSampling?.attempts;
   if(rawAttempts!=null&&!Array.isArray(rawAttempts))report.issues.push({ticker,message:'invalid retry trail type'});
   const attempts=Array.isArray(rawAttempts)?rawAttempts:[];
+  if(w.close>=1796499000&&attempts.length>3)report.issues.push({ticker,message:'retry count exceeds three-attempt policy'});
   let previousEnd=-Infinity;
   for(const [i,a] of attempts.entries()){
    report.attempts++;
    const issue=msg=>report.issues.push({ticker,attempt:i,message:msg});
    if(!a||typeof a!=='object'||Array.isArray(a)){issue('invalid retry attempt record');continue;}
+   if(w.close>=1796499000&&i<attempts.length-1){
+    if(a.status==='not_active'||(a.status==='ok'&&a.sideAgrees?.yes===true&&a.sideAgrees?.no===true)||(a.status==='error'&&/HTTP 429/.test(String(a.error))))issue('retry continued after terminal attempt');
+   }
    const start=a.attemptStartedAtMs,end=a.attemptFinishedAtMs;
    if(start==null&&end==null)report.legacyUntimed++;
    else {
@@ -66,6 +70,7 @@ export function auditRetryEvidence(windows) {
      }
     }
     const {quoteAt,bookAt}=a.snapshot;
+    if(w.close>=1796499000&&Number.isSafeInteger(quoteAt)&&Number.isSafeInteger(a.snapshot.bookRequestAt)&&a.snapshot.bookRequestAt<quoteAt)issue('book request precedes quote response');
     if(Number.isSafeInteger(quoteAt)&&Number.isSafeInteger(bookAt)&&(bookAt<quoteAt||bookAt-quoteAt>30))issue('successful retry violates quote/book freshness');
     if(Number.isSafeInteger(w.signal)&&end+5000>=(w.signal+240)*1000)issue('successful retry violates entry deadline margin');
    }
@@ -165,6 +170,19 @@ export function testRetryEvidenceAudit(){
  ok(selectionCase(one,two,false).issues.some(x=>x.message==='selected retry violates first-best side agreement policy'));
  ok(selectionCase(one,one,false).issues.length===0);
  ok(selectionCase(one,one,true).issues.some(x=>x.message==='selected retry violates first-best side agreement policy'));
+ // Terminal retries must not be followed by another attempt.
+ const terminal=(a)=>{const x=make(a,{status:'error'});x.T.close=1796500000;
+  x.T.execution.quoteSampling.attempts.push({...failed,attemptStartedAtMs:100200,attemptFinishedAtMs:100300});return x;};
+ ok(auditRetryEvidence(terminal({...attempt,status:'not_active'})).issues.some(x=>x.message==='retry continued after terminal attempt'));
+ ok(auditRetryEvidence(terminal(attempt)).issues.some(x=>x.message==='retry continued after terminal attempt'));
+ ok(auditRetryEvidence(terminal(failed)).issues.some(x=>x.message==='retry continued after terminal attempt'));
+ ok(!auditRetryEvidence(terminal({...failed,error:'HTTP 503'})).issues.some(x=>x.message==='retry continued after terminal attempt'));
+ const excessive=terminal({...failed,error:'HTTP 503'});
+ excessive.T.execution.quoteSampling.attempts.push({...failed,attemptStartedAtMs:100400,attemptFinishedAtMs:100500},{...failed,attemptStartedAtMs:100600,attemptFinishedAtMs:100700});
+ ok(auditRetryEvidence(excessive).issues.some(x=>x.message==='retry count exceeds three-attempt policy'));
+ const reversedBook={...snapshot,quoteRequestAt:100,quoteAt:101,bookRequestAt:100,bookAt:101,depthEvidence:{bids:modernDepth}};
+ const reversedBookCase=make({...attempt,...reversedBook,snapshot:reversedBook,attemptFinishedAtMs:101100},reversedBook);reversedBookCase.T.close=1796500000;
+ ok(auditRetryEvidence(reversedBookCase).issues.some(x=>x.message==='book request precedes quote response'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
