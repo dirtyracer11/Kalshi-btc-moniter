@@ -85,6 +85,7 @@ export function auditRetryEvidence(windows) {
     }
    }
   }
+  if(w.close>=1796499000&&q?.status!=='ok'&&attempts.some(a=>a?.status==='ok'&&a.snapshot?.status==='ok'))report.issues.push({ticker,message:'usable retry discarded without selected snapshot'});
   if(q?.status==='ok'&&(w.close>=1796499000||attempts.some(a=>a?.snapshot))){
    const {quoteSampling,...selected}=q;
    if(attempts.some(a=>a?.status==='ok'&&a.snapshot&&same(a.snapshot,selected)))report.selectedMatched++;
@@ -183,6 +184,11 @@ export function testRetryEvidenceAudit(){
  const reversedBook={...snapshot,quoteRequestAt:100,quoteAt:101,bookRequestAt:100,bookAt:101,depthEvidence:{bids:modernDepth}};
  const reversedBookCase=make({...attempt,...reversedBook,snapshot:reversedBook,attemptFinishedAtMs:101100},reversedBook);reversedBookCase.T.close=1796500000;
  ok(auditRetryEvidence(reversedBookCase).issues.some(x=>x.message==='book request precedes quote response'));
+ const validSnapshot={...snapshot,depthEvidence:{bids:modernDepth}};
+ const discarded=make({...attempt,snapshot:validSnapshot},{status:'error'});discarded.T.close=1796500000;
+ ok(auditRetryEvidence(discarded).issues.some(x=>x.message==='usable retry discarded without selected snapshot'));
+ const allFailed=make(failed,{status:'error'});allFailed.T.close=1796500000;
+ ok(auditRetryEvidence(allFailed).issues.length===0);
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
