@@ -8,6 +8,7 @@ on:
       - paper_depth.mjs
       - ws_book_integrity.mjs
       - audit_retry_evidence.mjs
+      - audit_derived_depth.mjs
       - paper_gate.mjs
       - paper_bankrolls.mjs
       - live_paper.mjs
@@ -37,3 +38,5 @@ jobs:
           node ws_book_integrity.mjs --test
           node audit_retry_evidence.mjs --test
           node audit_retry_evidence.mjs research-status/live-paper.json
+          node audit_derived_depth.mjs --test
+          node audit_derived_depth.mjs research-status/live-paper.json
