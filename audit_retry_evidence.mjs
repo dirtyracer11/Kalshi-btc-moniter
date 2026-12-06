@@ -22,8 +22,11 @@ export function auditRetryEvidence(windows) {
    if(a.snapshot){
     report.rawSnapshots++;
     if(a.snapshot.ticker!==ticker)issue('snapshot ticker mismatch');
-    for(const key of ['status','quoteAt','bookAt','sideAgrees','askGapCents'])if(!same(a[key],a.snapshot[key]))issue('retry metadata differs from snapshot: '+key);
-    }else if(a.status!=='error'){
+    if(a.status!==a.snapshot.status&&!(a.status==='stale_or_late'&&a.snapshot.status==='ok'))issue('retry metadata differs from snapshot: status');
+    for(const key of ['quoteAt','bookAt','sideAgrees','askGapCents'])if(!same(a[key],a.snapshot[key]))issue('retry metadata differs from snapshot: '+key);
+    }else if(a.status==='error'){
+    if((start!=null||end!=null)&&(typeof a.error!=='string'||!a.error.trim()))issue('timestamped failed retry missing error evidence');
+   }else {
     if(start!=null||end!=null)issue('timestamped retry missing raw snapshot');
     else report.legacyMissingSnapshots++;
    }
@@ -40,7 +43,7 @@ export function auditRetryEvidence(windows) {
   }
   if(q?.status==='ok'&&attempts.some(a=>a.snapshot)){
    const {quoteSampling,...selected}=q;
-   if(attempts.some(a=>a.snapshot&&same(a.snapshot,selected)))report.selectedMatched++;
+   if(attempts.some(a=>a.status==='ok'&&a.snapshot&&same(a.snapshot,selected)))report.selectedMatched++;
    else report.issues.push({ticker,message:'selected quote is not a complete recorded retry snapshot'});
   }
  }
@@ -72,6 +75,12 @@ export function testRetryEvidenceAudit(){
  r=auditRetryEvidence(make({...attempt,snapshot:reversedRequest,attemptFinishedAtMs:101000},reversedRequest));ok(r.issues.some(x=>x.message==='invalid request chronology: bookRequestAt'));
  const earlyRequest={...snapshot,quoteRequestAt:99};
  r=auditRetryEvidence(make({...attempt,snapshot:earlyRequest},earlyRequest));ok(r.issues.some(x=>x.message==='invalid request chronology: quoteRequestAt'));
+ const stale={...attempt,status:'stale_or_late'};
+ const rejected=make(stale,{status:'error'});ok(auditRetryEvidence(rejected).issues.length===0);
+ r=auditRetryEvidence(make(stale));ok(r.issues.some(x=>x.message.includes('complete recorded')));
+ const failed={attemptStartedAtMs:100000,attemptFinishedAtMs:100100,status:'error',error:'HTTP 429'};
+ ok(auditRetryEvidence(make(failed,{status:'error'})).issues.length===0);
+ r=auditRetryEvidence(make({...failed,error:undefined},{status:'error'}));ok(r.issues.some(x=>x.message==='timestamped failed retry missing error evidence'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
