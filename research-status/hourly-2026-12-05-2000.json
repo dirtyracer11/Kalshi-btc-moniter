@@ -1,0 +1,181 @@
+{
+  "ledgerRef": "ecae05cc550de3f19461dd692d8c6602550e07cd",
+  "priorRef": "bfba187c8872c81de51d8cfb547a61217394e2fa",
+  "ledgerBlob": "763a7e9e641319824a9239a7ec2b60536f6948d7",
+  "historicalBlob": "7cbd52964b6299804d881d312946e967759bc13c",
+  "checks": {
+    "paper": 6,
+    "preservation": 9600,
+    "prediction": 2460,
+    "entry": 570,
+    "settlement": 570,
+    "fee": 603,
+    "balances": 129,
+    "sizing": 385,
+    "raw depth": 209,
+    "snapshot": 172,
+    "timestamp": 46,
+    "historical": 65,
+    "historical chronology": 1512
+  },
+  "checkTotal": 16327,
+  "issues": [],
+  "issueCount": 0,
+  "accounts": 15,
+  "settled": 570,
+  "pending": 0,
+  "accounts500Sized": {
+    "directional": {
+      "cashCents": 61734,
+      "reservedCents": 0,
+      "feesCents": 3790,
+      "payoutCents": 228500,
+      "wins": 61,
+      "losses": 15,
+      "fills": 76,
+      "contracts": 2937,
+      "equityCents": 61734,
+      "peakCents": 68454,
+      "drawdownCents": 7776,
+      "netPnlCents": 11734,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": 5222,
+        "pendingRiskCents": 0,
+        "remainingCents": 10000
+      },
+      "pending": 0,
+      "settledAfterFeesCents": 11734,
+      "pendingFeesCents": 0
+    },
+    "moderate": {
+      "cashCents": 45229,
+      "reservedCents": 0,
+      "feesCents": 460,
+      "payoutCents": 11000,
+      "wins": 8,
+      "losses": 9,
+      "fills": 17,
+      "contracts": 309,
+      "equityCents": 45229,
+      "peakCents": 50155,
+      "drawdownCents": 4926,
+      "netPnlCents": -4771,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -3474,
+        "pendingRiskCents": 0,
+        "remainingCents": 6526
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -4771,
+      "pendingFeesCents": 0
+    },
+    "conservative": {
+      "cashCents": 47392,
+      "reservedCents": 0,
+      "feesCents": 114,
+      "payoutCents": 600,
+      "wins": 1,
+      "losses": 6,
+      "fills": 7,
+      "contracts": 74,
+      "equityCents": 47392,
+      "peakCents": 50000,
+      "drawdownCents": 2608,
+      "netPnlCents": -2608,
+      "dailyLossCapCents": 10000,
+      "dailyRisk": {
+        "realizedCents": -2138,
+        "pendingRiskCents": 0,
+        "remainingCents": 7862
+      },
+      "pending": 0,
+      "settledAfterFeesCents": -2608,
+      "pendingFeesCents": 0
+    }
+  },
+  "combinedAfterFees": 43.55,
+  "overhead": 3.3950697139571657,
+  "combinedAfterAccruedOverhead": 40.154930286042834,
+  "combinedAfterFullMonthlyOverhead": 16.549999999999997,
+  "depth": {
+    "windows": 119,
+    "attempts": 183,
+    "snapshots": 172,
+    "timed": 46,
+    "newAttempts": 6,
+    "newSnapshots": 6,
+    "newTimed": 6
+  },
+  "historical": {
+    "reconstructed": 24,
+    "correct": 16,
+    "unavailable": 8,
+    "modelBlobSha": "9acbc6758ded8bc020579e1fc98fe6acc05c240e"
+  },
+  "score": {
+    "evaluated": 332,
+    "correct": 240,
+    "marketCorrect": 241,
+    "paired": {
+      "bothCorrect": 229,
+      "modelOnly": 11,
+      "marketOnly": 12,
+      "neitherCorrect": 80
+    },
+    "brier": 0.18277491542259663,
+    "marketBrier": 0.1838283493975903
+  },
+  "latest96": {
+    "evaluated": 96,
+    "correct": 69,
+    "marketCorrect": 73,
+    "paired": {
+      "bothCorrect": 67,
+      "modelOnly": 2,
+      "marketOnly": 6,
+      "neitherCorrect": 21
+    },
+    "brier": 0.1948170153564018,
+    "marketBrier": 0.1861847786458334
+  },
+  "coverage": {
+    "expected": 96,
+    "predicted": 96,
+    "missed": 0,
+    "missedTickers": [],
+    "latePredictions": 0
+  },
+  "scans": {
+    "attempted": 29538,
+    "successful": 29538,
+    "failed": 0,
+    "marketErrors": 698,
+    "historyStart": 1796191097,
+    "fallbackRequests": 1305,
+    "emptyActiveScans": 719,
+    "publicHostFallbacks": {
+      "recovered": 0,
+      "unresolved": 1469
+    },
+    "eventLookupFallbacks": {
+      "recovered": 49,
+      "unresolved": 219
+    },
+    "activeWindowChecks": {
+      "present": 22329,
+      "absent": 0
+    }
+  },
+  "workflows": {
+    "active": 47587201670,
+    "pending": 47590381585,
+    "priorCancelled": 47585188381
+  },
+  "limitations": [
+    "Pinned ledger audit, not exchange execution; no new live fault tests or historical API requests.",
+    "No original record or production code changes; historical chronology checked, model not rerun.",
+    "No authenticated WebSocket test; older missing evidence preserved."
+  ]
+}
