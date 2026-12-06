@@ -116,6 +116,13 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
  const bad=structuredClone(group());
  bad.accounts.directional.cashCents++;
  assert.throws(()=>verifyPaperBalances([{key:'fixture',bank:bad}]),/cashCents does not reconcile/);
+ for(const name of ['directional','moderate','conservative']){
+  const wrong=structuredClone(group());
+  wrong.accounts[name].contracts++;
+  assert.throws(()=>verifyPaperBalances([{key:'fixture',bank:wrong}]),/contracts does not reconcile/);
+  delete wrong.accounts[name].contracts;
+  assert.throws(()=>verifyPaperBalances([{key:'fixture',bank:wrong}]),/contracts does not reconcile/);
+ }
  l=run(base+1210,'paused');
  assert.equal(l.lastPaperGate.reason,'remote_paper_pause');
  const firstAfter=Object.values(group().windows)[0];
