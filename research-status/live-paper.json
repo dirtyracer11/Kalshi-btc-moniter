@@ -11397,7 +11397,9 @@
       },
       "regime": "rising",
       "state": "no_signal",
-      "reason": "edge_below_threshold"
+      "reason": "edge_below_threshold",
+      "predictionOutcome": "no",
+      "predictionSettledAt": 1796580916
     }
   },
   "paperOnly": true,
@@ -11409,9 +11411,9 @@
     "wins": 10,
     "winRate": 0.5555555555555556,
     "afterFeesUsd": -0.96,
-    "allocatedOverheadUsd": 4.029620731431857,
-    "afterOverheadUsd": -4.989620731431857,
-    "updatedAt": 1796580617,
+    "allocatedOverheadUsd": 4.032690609663443,
+    "afterOverheadUsd": -4.992690609663443,
+    "updatedAt": 1796580916,
     "limitations": "Hypothetical fills at observed public ask plus buffer; no order placement or depth guarantee. Scheduled sampling can miss windows. Assumed fees.",
     "drawdownUsd": 3.08,
     "regimes": {
@@ -11436,26 +11438,27 @@
       "no_signal": 346,
       "no_fill": 37,
       "direct_lookup_error": 8,
-      "settled": 18
+      "settled": 18,
+      "waiting_for_entry_window": 1
     },
     "scans": {
-      "attempted": 35699,
-      "successful": 35699,
+      "attempted": 35729,
+      "successful": 35729,
       "failed": 0,
-      "marketErrors": 761,
+      "marketErrors": 762,
       "historyStart": 1796191097,
       "fallbackRequests": 1422,
       "emptyActiveScans": 719,
       "publicHostFallbacks": {
         "recovered": 0,
-        "unresolved": 1603
+        "unresolved": 1605
       },
       "eventLookupFallbacks": {
         "recovered": 57,
-        "unresolved": 282
+        "unresolved": 283
       },
       "activeWindowChecks": {
-        "present": 28490,
+        "present": 28520,
         "absent": 0
       }
     },
@@ -11469,30 +11472,30 @@
     "failedEvaluationWindows": 0,
     "neverEvaluatedWindows": 32,
     "predictionScoring": {
-      "evaluated": 400,
+      "evaluated": 401,
       "correct": 280,
       "marketCorrect": 281,
       "paired": {
         "bothCorrect": 267,
         "modelOnly": 13,
         "marketOnly": 14,
-        "neitherCorrect": 106
+        "neitherCorrect": 107
       },
-      "brier": 0.19184229997999694,
-      "marketBrier": 0.19173203187499996
+      "brier": 0.1930299760341877,
+      "marketBrier": 0.19295121633416457
     },
     "latest96SettledScoring": {
       "evaluated": 96,
-      "correct": 61,
-      "marketCorrect": 64,
+      "correct": 60,
+      "marketCorrect": 63,
       "paired": {
-        "bothCorrect": 59,
+        "bothCorrect": 58,
         "modelOnly": 2,
         "marketOnly": 5,
-        "neitherCorrect": 30
+        "neitherCorrect": 31
       },
-      "brier": 0.2141339115767068,
-      "marketBrier": 0.20618926302083337
+      "brier": 0.22035387701930018,
+      "marketBrier": 0.21224551302083342
     },
     "reconciledPaperAccounts": {
       "accounts": 15,
@@ -11501,39 +11504,39 @@
     }
   },
   "lastScan": {
-    "at": 1796580617,
+    "at": 1796580916,
     "primaryReturned": 1,
     "fallbackReturned": 0,
     "openMarkets": 1,
     "markets": [
       {
-        "ticker": "KXBTC15M-26DEC061315-15",
-        "close": "2026-12-06T18:15:00Z",
+        "ticker": "KXBTC15M-26DEC061330-30",
+        "close": "2026-12-06T18:30:00Z",
         "status": "active",
-        "yesAsk": "0.7200",
-        "noAsk": "0.2900"
+        "yesAsk": "0.5000",
+        "noAsk": "0.5100"
       }
     ]
   },
   "errors": [],
   "scanStats": {
-    "attempted": 35699,
-    "successful": 35699,
+    "attempted": 35729,
+    "successful": 35729,
     "failed": 0,
-    "marketErrors": 761,
+    "marketErrors": 762,
     "historyStart": 1796191097,
     "fallbackRequests": 1422,
     "emptyActiveScans": 719,
     "publicHostFallbacks": {
       "recovered": 0,
-      "unresolved": 1603
+      "unresolved": 1605
     },
     "eventLookupFallbacks": {
       "recovered": 57,
-      "unresolved": 282
+      "unresolved": 283
     },
     "activeWindowChecks": {
-      "present": 28490,
+      "present": 28520,
       "absent": 0
     }
   },
@@ -12663,8 +12666,8 @@
       "signal": 1796307600,
       "state": "settled",
       "firstSeen": 1796307310,
-      "lastSeen": 1796580617,
-      "checks": 27083,
+      "lastSeen": 1796580916,
+      "checks": 27113,
       "reason": "simulated_fill",
       "p": 0.22969454718023202,
       "visibleDepth": 78164.45
@@ -12694,8 +12697,8 @@
       "signal": 1796310300,
       "state": "settled",
       "firstSeen": 1796310000,
-      "lastSeen": 1796580617,
-      "checks": 26815,
+      "lastSeen": 1796580916,
+      "checks": 26845,
       "reason": "simulated_fill",
       "p": 0.3856319693514845,
       "visibleDepth": 14638.93
@@ -12756,8 +12759,8 @@
       "signal": 1796316600,
       "state": "settled",
       "firstSeen": 1796316308,
-      "lastSeen": 1796580617,
-      "checks": 26362,
+      "lastSeen": 1796580916,
+      "checks": 26392,
       "reason": "simulated_fill",
       "p": 0.22892004542295574,
       "visibleDepth": 45870.34
@@ -12787,8 +12790,8 @@
       "signal": 1796319300,
       "state": "settled",
       "firstSeen": 1796319009,
-      "lastSeen": 1796580617,
-      "checks": 26092,
+      "lastSeen": 1796580916,
+      "checks": 26122,
       "reason": "simulated_fill",
       "p": 0.3492827785701971,
       "visibleDepth": 6690.3099999999995
@@ -12818,8 +12821,8 @@
       "signal": 1796322000,
       "state": "settled",
       "firstSeen": 1796321709,
-      "lastSeen": 1796580617,
-      "checks": 25822,
+      "lastSeen": 1796580916,
+      "checks": 25852,
       "reason": "simulated_fill",
       "p": 0.14659448480494613,
       "visibleDepth": 20770.5
@@ -12954,8 +12957,8 @@
       "signal": 1796333700,
       "state": "settled",
       "firstSeen": 1796333408,
-      "lastSeen": 1796580617,
-      "checks": 24655,
+      "lastSeen": 1796580916,
+      "checks": 24685,
       "reason": "simulated_fill",
       "p": 0.4487924355673645,
       "visibleDepth": 33654.81
@@ -12998,8 +13001,8 @@
       "signal": 1796337300,
       "state": "settled",
       "firstSeen": 1796337007,
-      "lastSeen": 1796580617,
-      "checks": 24296,
+      "lastSeen": 1796580916,
+      "checks": 24326,
       "reason": "simulated_fill",
       "p": 0.25633656459486437,
       "visibleDepth": 6751.57
@@ -13793,8 +13796,8 @@
       "signal": 1796408400,
       "state": "settled",
       "firstSeen": 1796408107,
-      "lastSeen": 1796580617,
-      "checks": 17205,
+      "lastSeen": 1796580916,
+      "checks": 17235,
       "reason": "simulated_fill",
       "p": 0.217213069296426,
       "visibleDepth": 32918.67
@@ -13804,8 +13807,8 @@
       "signal": 1796409300,
       "state": "settled",
       "firstSeen": 1796409008,
-      "lastSeen": 1796580617,
-      "checks": 17114,
+      "lastSeen": 1796580916,
+      "checks": 17144,
       "reason": "simulated_fill",
       "p": 0.23242989733272332,
       "visibleDepth": 8258.77
@@ -14006,8 +14009,8 @@
       "signal": 1796427300,
       "state": "settled",
       "firstSeen": 1796427002,
-      "lastSeen": 1796580617,
-      "checks": 15320,
+      "lastSeen": 1796580916,
+      "checks": 15350,
       "reason": "simulated_fill",
       "p": 0.625948480301591,
       "visibleDepth": 10110.66
@@ -14376,8 +14379,8 @@
       "signal": 1796459700,
       "state": "settled",
       "firstSeen": 1796459407,
-      "lastSeen": 1796580617,
-      "checks": 12088,
+      "lastSeen": 1796580916,
+      "checks": 12118,
       "reason": "simulated_fill",
       "p": 0.5123327255389905,
       "visibleDepth": 9823.82
@@ -14477,8 +14480,8 @@
       "signal": 1796468700,
       "state": "settled",
       "firstSeen": 1796468403,
-      "lastSeen": 1796580617,
-      "checks": 11191,
+      "lastSeen": 1796580916,
+      "checks": 11221,
       "reason": "simulated_fill",
       "p": 0.1087590315314202,
       "visibleDepth": 9848.19
@@ -14641,8 +14644,8 @@
       "signal": 1796483100,
       "state": "settled",
       "firstSeen": 1796482806,
-      "lastSeen": 1796580617,
-      "checks": 9754,
+      "lastSeen": 1796580916,
+      "checks": 9784,
       "reason": "simulated_fill",
       "p": 0.24057247496742443,
       "visibleDepth": 11397.44
@@ -14794,8 +14797,8 @@
       "signal": 1796496600,
       "state": "settled",
       "firstSeen": 1796496306,
-      "lastSeen": 1796580617,
-      "checks": 8408,
+      "lastSeen": 1796580916,
+      "checks": 8438,
       "reason": "simulated_fill",
       "p": 0.6133098521766748,
       "visibleDepth": 9533.34
@@ -14836,8 +14839,8 @@
       "signal": 1796500200,
       "state": "settled",
       "firstSeen": 1796499908,
-      "lastSeen": 1796580617,
-      "checks": 8049,
+      "lastSeen": 1796580916,
+      "checks": 8079,
       "reason": "simulated_fill",
       "p": 0.25493325328503924,
       "visibleDepth": 15165.38
@@ -14987,8 +14990,8 @@
       "signal": 1796513700,
       "state": "settled",
       "firstSeen": 1796513407,
-      "lastSeen": 1796580617,
-      "checks": 6702,
+      "lastSeen": 1796580916,
+      "checks": 6732,
       "reason": "simulated_fill",
       "p": 0.6273154667069372,
       "visibleDepth": 11224.61
@@ -15540,8 +15543,8 @@
       "signal": 1796563200,
       "state": "settled",
       "firstSeen": 1796562903,
-      "lastSeen": 1796580617,
-      "checks": 1767,
+      "lastSeen": 1796580916,
+      "checks": 1797,
       "reason": "simulated_fill",
       "p": 0.24934214925228668,
       "visibleDepth": 8593.27
@@ -15713,8 +15716,8 @@
       "signal": 1796578500,
       "state": "settled",
       "firstSeen": 1796578206,
-      "lastSeen": 1796580617,
-      "checks": 241,
+      "lastSeen": 1796580916,
+      "checks": 271,
       "reason": "simulated_fill",
       "p": 0.46910594917933024,
       "visibleDepth": 5675.66
@@ -15734,10 +15737,18 @@
       "signal": 1796580300,
       "state": "no_signal",
       "firstSeen": 1796580007,
-      "lastSeen": 1796580617,
-      "checks": 64,
+      "lastSeen": 1796580897,
+      "checks": 92,
       "reason": "edge_below_threshold",
       "p": 0.8173740867622897
+    },
+    "KXBTC15M-26DEC061330-30": {
+      "close": 1796581800,
+      "signal": 1796581200,
+      "state": "waiting_for_entry_window",
+      "firstSeen": 1796580906,
+      "lastSeen": 1796580916,
+      "checks": 2
     }
   },
   "bankrollResearch": {
@@ -118237,23 +118248,25 @@
           "conservative": {
             "state": "no_signal"
           }
-        }
+        },
+        "outcome": "no",
+        "settledAt": 1796580916
       }
     },
     "summary": {
-      "asOf": 1796580617,
+      "asOf": 1796580916,
       "elapsedEligibleWindows": 361,
       "evaluated": 351,
       "missed": 10,
       "liveQuoteWindows": 351,
       "commonPredictionScore": {
-        "settled": 350,
+        "settled": 351,
         "modelCorrect": 245,
         "marketCorrect": 247,
-        "modelBrier": 0.19150410094171064,
-        "marketBrier": 0.19140010999999987
+        "modelBrier": 0.1928619251490291,
+        "marketBrier": 0.192793913105413
       },
-      "sharedOverheadUsd": 3.330294256555576,
+      "sharedOverheadUsd": 3.333364134787162,
       "accounts": {
         "directional": {
           "cashCents": 1013,
@@ -118360,9 +118373,9 @@
       "latePredictions": 0
     },
     "start": 1796191097,
-    "asOf": 1796580617,
-    "expected": 432,
-    "predicted": 400,
+    "asOf": 1796580916,
+    "expected": 433,
+    "predicted": 401,
     "missed": 32,
     "latePredictions": 1,
     "causes": {
@@ -123120,6 +123133,17 @@
         "cause": null,
         "actualTicker": "KXBTC15M-26DEC061300-00",
         "observedAt": 1796579407,
+        "late": false,
+        "duplicates": 0
+      },
+      {
+        "ticker": "KXBTC15M-26DEC061315-15",
+        "close": 1796580900,
+        "signal": 1796580300,
+        "state": "predicted",
+        "cause": null,
+        "actualTicker": "KXBTC15M-26DEC061315-15",
+        "observedAt": 1796580307,
         "late": false,
         "duplicates": 0
       }
@@ -214968,23 +214992,25 @@
           "conservative": {
             "state": "no_signal"
           }
-        }
+        },
+        "outcome": "no",
+        "settledAt": 1796580916
       }
     },
     "summary": {
-      "asOf": 1796580617,
+      "asOf": 1796580916,
       "elapsedEligibleWindows": 276,
       "evaluated": 276,
       "missed": 0,
       "liveQuoteWindows": 276,
       "commonPredictionScore": {
-        "settled": 275,
+        "settled": 276,
         "modelCorrect": 197,
         "marketCorrect": 202,
-        "modelBrier": 0.18752563580196682,
-        "marketBrier": 0.18606253909090914
+        "modelBrier": 0.1892668487074325,
+        "marketBrier": 0.18785443206521743
       },
-      "sharedOverheadUsd": 2.5514897636501774,
+      "sharedOverheadUsd": 2.5545596418817635,
       "accounts": {
         "directional": {
           "cashCents": 49521,
@@ -293084,16 +293110,18 @@
           "conservative": {
             "state": "no_signal"
           }
-        }
+        },
+        "outcome": "no",
+        "settledAt": 1796580916
       }
     },
     "summary": {
-      "asOf": 1796580617,
+      "asOf": 1796580916,
       "windows": 188,
-      "settledPredictions": 187,
+      "settledPredictions": 188,
       "correct": 129,
       "marketCorrect": 133,
-      "sharedOverheadUsd": 1.7402616070145176,
+      "sharedOverheadUsd": 1.7433314852461035,
       "accounts": {
         "directional": {
           "cashCents": 41979,
@@ -369098,16 +369126,18 @@
           "conservative": {
             "state": "no_signal"
           }
-        }
+        },
+        "outcome": "no",
+        "settledAt": 1796580916
       }
     },
     "summary": {
-      "asOf": 1796580617,
+      "asOf": 1796580916,
       "windows": 180,
-      "settledPredictions": 179,
+      "settledPredictions": 180,
       "correct": 121,
       "marketCorrect": 125,
-      "sharedOverheadUsd": 1.6631963695353087,
+      "sharedOverheadUsd": 1.6662662477668944,
       "accounts": {
         "directional": {
           "cashCents": 435970,
@@ -442548,7 +442578,9 @@
           "conservative": {
             "state": "no_signal"
           }
-        }
+        },
+        "outcome": "no",
+        "settledAt": 1796580916
       }
     },
     "ticketRules": {
@@ -442556,12 +442588,12 @@
       "maxAllInCents": 100000
     },
     "summary": {
-      "asOf": 1796580617,
+      "asOf": 1796580916,
       "windows": 170,
-      "settledPredictions": 169,
+      "settledPredictions": 170,
       "correct": 113,
       "marketCorrect": 117,
-      "sharedOverheadUsd": 1.5709254810160371,
+      "sharedOverheadUsd": 1.573995359247623,
       "accounts": {
         "directional": {
           "cashCents": 367648,
@@ -442639,20 +442671,20 @@
   "paperCompetition": {
     "paperOnly": true,
     "startedAt": 1796427612,
-    "asOf": 1796580617,
-    "standaloneOverheadUsd": 1.5709254810160371,
+    "asOf": 1796580916,
+    "standaloneOverheadUsd": 1.573995359247623,
     "predictionScoring": {
-      "evaluated": 169,
+      "evaluated": 170,
       "correct": 113,
       "marketCorrect": 117,
       "paired": {
         "bothCorrect": 109,
         "modelOnly": 4,
         "marketOnly": 8,
-        "neitherCorrect": 48
+        "neitherCorrect": 49
       },
-      "brier": 0.20975761089724407,
-      "marketBrier": 0.20334121005917166
+      "brier": 0.21245374493732197,
+      "marketBrier": 0.20614876176470595
     },
     "accounts": [
       {
@@ -442671,7 +442703,7 @@
         "settled": 78,
         "wins": 51,
         "afterFeesUsd": -6.7,
-        "afterAllocatedOverheadUsd": -8.270925481016038,
+        "afterAllocatedOverheadUsd": -8.273995359247623,
         "feesUsd": 1.34
       },
       {
@@ -442692,7 +442724,7 @@
         "settled": 16,
         "wins": 9,
         "afterFeesUsd": -0.32,
-        "afterAllocatedOverheadUsd": -1.8909254810160372,
+        "afterAllocatedOverheadUsd": -1.893995359247623,
         "feesUsd": 0.3
       },
       {
@@ -442713,7 +442745,7 @@
         "settled": 8,
         "wins": 3,
         "afterFeesUsd": -1.45,
-        "afterAllocatedOverheadUsd": -3.020925481016037,
+        "afterAllocatedOverheadUsd": -3.023995359247623,
         "feesUsd": 0.15
       },
       {
@@ -442732,7 +442764,7 @@
         "settled": 91,
         "wins": 64,
         "afterFeesUsd": -139.52,
-        "afterAllocatedOverheadUsd": -141.09092548101606,
+        "afterAllocatedOverheadUsd": -141.09399535924763,
         "feesUsd": 44.6
       },
       {
@@ -442752,7 +442784,7 @@
         "settled": 21,
         "wins": 11,
         "afterFeesUsd": -22.37,
-        "afterAllocatedOverheadUsd": -23.940925481016038,
+        "afterAllocatedOverheadUsd": -23.943995359247623,
         "feesUsd": 5.55
       },
       {
@@ -442772,7 +442804,7 @@
         "settled": 9,
         "wins": 3,
         "afterFeesUsd": -19.56,
-        "afterAllocatedOverheadUsd": -21.130925481016035,
+        "afterAllocatedOverheadUsd": -21.13399535924762,
         "feesUsd": 1.26
       },
       {
@@ -442791,7 +442823,7 @@
         "settled": 39,
         "wins": 27,
         "afterFeesUsd": -909.11,
-        "afterAllocatedOverheadUsd": -910.6809254810161,
+        "afterAllocatedOverheadUsd": -910.6839953592477,
         "feesUsd": 148.44
       },
       {
@@ -442811,7 +442843,7 @@
         "settled": 21,
         "wins": 11,
         "afterFeesUsd": -281.19,
-        "afterAllocatedOverheadUsd": -282.76092548101605,
+        "afterAllocatedOverheadUsd": -282.76399535924764,
         "feesUsd": 53.75
       },
       {
@@ -442831,7 +442863,7 @@
         "settled": 9,
         "wins": 3,
         "afterFeesUsd": -200.85,
-        "afterAllocatedOverheadUsd": -202.42092548101604,
+        "afterAllocatedOverheadUsd": -202.4239953592476,
         "feesUsd": 12.82
       },
       {
@@ -442851,7 +442883,7 @@
         "settled": 11,
         "wins": 8,
         "afterFeesUsd": -1323.52,
-        "afterAllocatedOverheadUsd": -1325.090925481016,
+        "afterAllocatedOverheadUsd": -1325.0939953592476,
         "feesUsd": 139.15
       },
       {
@@ -442873,7 +442905,7 @@
         "settled": 4,
         "wins": 3,
         "afterFeesUsd": 439.44,
-        "afterAllocatedOverheadUsd": 437.86907451898395,
+        "afterAllocatedOverheadUsd": 437.86600464075235,
         "feesUsd": 69.73
       },
       {
@@ -442895,7 +442927,7 @@
         "settled": 2,
         "wins": 1,
         "afterFeesUsd": -145.57,
-        "afterAllocatedOverheadUsd": -147.14092548101604,
+        "afterAllocatedOverheadUsd": -147.1439953592476,
         "feesUsd": 41.63
       }
     ]
