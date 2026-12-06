@@ -84,6 +84,13 @@ export function auditRetryEvidence(windows) {
    const {quoteSampling,...selected}=q;
    if(attempts.some(a=>a?.status==='ok'&&a.snapshot&&same(a.snapshot,selected)))report.selectedMatched++;
    else report.issues.push({ticker,message:'selected quote is not a complete recorded retry snapshot'});
+   // The collector selects the first usable snapshot with maximum side agreement.
+   // Verify this separately from snapshot membership; prices and outcomes play no role.
+   if(w.close>=1796499000){
+    const score=a=>['yes','no'].filter(side=>a.snapshot.sideAgrees?.[side]===true).length;
+    const best=attempts.filter(a=>a?.status==='ok'&&a.snapshot?.status==='ok').reduce((b,a)=>!b||score(a)>score(b)?a:b,null);
+    if(best&&!same(best.snapshot,selected))report.issues.push({ticker,message:'selected retry violates first-best side agreement policy'});
+   }
   }
  }
  return report;
@@ -145,6 +152,19 @@ export function testRetryEvidenceAudit(){
  ok(depthCase({...modernDepth,yes:{...modernDepth.yes,source:'absent',levels:[],bidMultiplier:1}}).issues.some(x=>x.message==='missing or invalid raw depth evidence: yes'));
  ok(depthCase({...modernDepth,yes:{...modernDepth.yes,source:'orderbook',bidMultiplier:100}}).issues.some(x=>x.message==='missing or invalid raw depth evidence: yes'));
  ok(depthCase({...modernDepth,yes:{source:'orderbook',bidMultiplier:1,levels:[['50','10']]}}).issues.length===0);
+
+ const selectionCase=(first,second,chooseSecond)=>{
+  const s1={...snapshot,sideAgrees:first,depthEvidence:{bids:modernDepth},tag:'first'};
+  const s2={...snapshot,sideAgrees:second,depthEvidence:{bids:modernDepth},tag:'second'};
+  const x=make({...attempt,...s1,snapshot:s1},chooseSecond?s2:s1);x.T.close=1796500000;
+  x.T.execution.quoteSampling.attempts.push({...attempt,...s2,snapshot:s2,attemptStartedAtMs:100200,attemptFinishedAtMs:100300});
+  return auditRetryEvidence(x);
+ };
+ const one={yes:true,no:false},two={yes:true,no:true};
+ ok(selectionCase(one,two,true).issues.length===0);
+ ok(selectionCase(one,two,false).issues.some(x=>x.message==='selected retry violates first-best side agreement policy'));
+ ok(selectionCase(one,one,false).issues.length===0);
+ ok(selectionCase(one,one,true).issues.some(x=>x.message==='selected retry violates first-best side agreement policy'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
