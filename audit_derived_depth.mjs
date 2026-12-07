@@ -4,6 +4,9 @@ import {pathToFileURL} from 'node:url';
 function derivedDepthIssues(s){
  const issues=[];
  const bestBidCents={};
+ // JSON numeric fields and plain unsigned decimal strings only; do not
+ // coerce hexadecimal, exponents, signs or whitespace into raw evidence.
+ const numeric=v=>typeof v==='number'?Number.isFinite(v)&&v>=0:typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)&&Number.isFinite(Number(v));
  const requested=s.depthEvidence?.requestedDepth;
  const validRequest=Number.isSafeInteger(requested)&&requested>0;
  if(!validRequest)issues.push('invalid requested depth');
@@ -12,11 +15,10 @@ function derivedDepthIssues(s){
   if(typeof raw!=='number'||!Number.isFinite(raw)||raw<0||raw>1||ask!==Math.ceil(raw*100-1e-9)){issues.push('invalid normalized quote: '+side);continue;}
   const original=s.rawMarketAsks?.[side];
   // Original capture does not distinguish dollar vs legacy cent ask fields.
-  if(!['number','string'].includes(typeof original)||String(original).trim()===''||!Number.isFinite(Number(original))||!(Math.abs(Number(original)-raw)<1e-10||Math.abs(Number(original)/100-raw)<1e-10))issues.push('raw quote does not match normalized quote: '+side);
+  if(!numeric(original)||!(Math.abs(Number(original)-raw)<1e-10||Math.abs(Number(original)/100-raw)<1e-10))issues.push('raw quote does not match normalized quote: '+side);
   const b=s.depthEvidence?.bids?.[side==='yes'?'no':'yes'];
   if(!b||!Array.isArray(b.levels)||!['orderbook','orderbook_fp'].includes(b.source)||b.bidMultiplier!==(b.source==='orderbook_fp'?100:1)){issues.push('missing valid raw book: '+side);continue;}
   if(validRequest&&b.levels.length>requested)issues.push('raw book exceeds requested depth: '+side);
-  const numeric=v=>['number','string'].includes(typeof v)&&String(v).trim()!==''&&Number.isFinite(Number(v));
   if(b.levels.some(row=>!Array.isArray(row)||row.length!==2||!row.every(numeric)||Number(row[0])*b.bidMultiplier<0||Number(row[0])*b.bidMultiplier>100||Number(row[1])<0)){issues.push('invalid raw book level: '+side);continue;}
   // Never aggregate repeated normalized bid prices as independent liquidity.
   const prices=b.levels.map(row=>(Number(row[0])*b.bidMultiplier).toFixed(8));
@@ -88,6 +90,11 @@ export function testDerivedDepth(){
  const missing={...uniform,depthEvidence:{...uniform.depthEvidence}};delete missing.depthEvidence.bidMultiplier;
  ok(derivedDepthIssues(missing).includes('inconsistent aggregate book multiplier'));
  ok(derivedDepthIssues({...s,depthEvidence:{...s.depthEvidence,bidMultiplier:100}}).includes('inconsistent aggregate book multiplier'));
+ for(const value of ['0x29','4.1e-1',' 0.41','+0.41'])ok(bad('rawMarketAsks',{yes:value,no:60},'raw quote does not match'));
+ for(const value of ['0x8','8e0',' 8','+8']){
+  const malformed={...s,depthEvidence:{...s.depthEvidence,bids:{...s.depthEvidence.bids,yes:{...s.depthEvidence.bids.yes,levels:[[40,value]]}}}};
+  ok(derivedDepthIssues(malformed).includes('invalid raw book level: no'));
+ }
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
