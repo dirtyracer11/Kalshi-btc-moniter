@@ -14,7 +14,7 @@ function fillIssues(w,e){
  if(!Array.isArray(b?.levels)||!['orderbook','orderbook_fp'].includes(b.source)||multiplier!==(b.source==='orderbook_fp'?100:1))return ['invalid raw book'];
  const rows=[],seen=new Set();
  for(const r of b.levels){
-  if(!Array.isArray(r)||r.length!==2||r.some(v=>!['number','string'].includes(typeof v)||String(v).trim()===''||!Number.isFinite(Number(v))))return ['invalid raw level'];
+  if(!Array.isArray(r)||r.length!==2||r.some(v=>!(typeof v==='number'?Number.isFinite(v)&&v>=0:typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)&&Number.isFinite(Number(v)))))return ['invalid raw level'];
   const bid=Number(r[0])*multiplier,size=Number(r[1]),key=bid.toFixed(8);
   if(bid<0||bid>100||size<0||seen.has(key))return ['invalid or duplicate raw level'];
   seen.add(key);if(size>0)rows.push({ask:Math.ceil(100-bid-1e-8),size,used:false});
@@ -85,6 +85,13 @@ export function testSizedFills(){
  ok(bad({fills:[{...e.fills[0],feeCents:16}]},'fee mismatch'));
  ok(bad({fills:[{...e.fills[0],priceCents:42}]},'execution price or slippage mismatch'));
  ok(bad({fills:[]},'missing fills'));
+ // Do not coerce hexadecimal, signed, exponential or padded raw book fields.
+ for(const value of ['0x64','1e2',' 100','+100']){
+  const malformed={...w,execution:{...w.execution,depthEvidence:{bids:{no:{source:'orderbook_fp',bidMultiplier:100,levels:[['0.60',value]]}}}}};
+  ok(fillIssues(malformed,e).includes('invalid raw level'));
+ }
+ const malformedPrice={...w,execution:{...w.execution,depthEvidence:{bids:{no:{source:'orderbook_fp',bidMultiplier:100,levels:[['6e-1','100']]}}}}};
+ ok(fillIssues(malformedPrice,e).includes('invalid raw level'));
  const tw={...w,signal:1000,close:1600,predictionObservedAt:1001,execution:{...w.execution,quoteAt:1002,bookAt:1003},outcome:'yes',settledAt:1601};
  const te={...e,state:'settled',entryAt:1003,settledAt:1601,win:true,payoutCents:1000,netCents:573};
  ok(chronologyIssues(tw,te).length===0);
