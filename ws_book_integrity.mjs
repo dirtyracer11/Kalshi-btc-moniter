@@ -14,10 +14,11 @@ function bookIntegrityModule(){
  function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
  function apply(s,generation,event,receivedAt){
   if(generation!==s.generation||s.reconnectRequired)return false;
-  // An identified subscription with an unknown sequence cannot establish a
+  // A message identifying the current or first subscription with an unknown sequence cannot establish a
   // safe recovery floor. Require a new connection generation rather than
   // guessing its sequence or accepting an unverifiably newer snapshot.
-  if(s.sid!==null&&['orderbook_snapshot','orderbook_delta'].includes(event?.type)&&event?.msg?.market_ticker===s.ticker&&event.sid===s.sid&&(!Number.isSafeInteger(event.seq)||event.seq<0)){
+  if(['orderbook_snapshot','orderbook_delta'].includes(event?.type)&&event?.msg?.market_ticker===s.ticker&&Number.isSafeInteger(event.sid)&&event.sid>=0&&(s.sid===null||event.sid===s.sid)&&(!Number.isSafeInteger(event.seq)||event.seq<0)){
+   if(s.sid===null)s.sid=event.sid;
    s.reconnectRequired=true;return invalidate(s,'unknown_sequence_reconnect_required');
   }
   if(!Number.isSafeInteger(receivedAt)||receivedAt<0){
@@ -219,7 +220,8 @@ function bookIntegrityModule(){
   ok(!snapshot(s,g5,ss(1,10,[['0.4000','11.00']]),302)&&s.reason==='conflicting_duplicate'&&!usable(s,302));
   ok(!snapshot(s,g5,d(2),303));ok(snapshot(s,g5,ss(3,12),304)&&usable(s,304));
   ok(snapshot(s,g5,d(4,13),305));ok(!snapshot(s,g5,d(4,13,'-1.00'),306)&&s.reason==='conflicting_duplicate'&&!usable(s,306));
-  const g6=reconnect(s);ok(s.lastPayload===null);ok(!snapshot(s,g6,ss(-1,10),307)&&!usable(s,307));
+  const g6unknown=reconnect(s);ok(s.lastPayload===null);ok(!snapshot(s,g6unknown,ss(-1,10),307)&&!usable(s,307)&&s.reconnectRequired);
+  const g6=reconnect(s);
   ok(!snapshot(s,g6,ss(1,-1),308)&&!usable(s,308));ok(!snapshot(s,g6,{...ss(1),sid:-1},309)&&!usable(s,309));
   ok(!snapshot(s,g6,ss(1),310)&&!usable(s,310));
   ok(snapshot(s,g6,ss(2),311)&&usable(s,311));
@@ -291,6 +293,21 @@ function bookIntegrityModule(){
   ok(!snapshot(s,gu3,d(-1,16),NaN)&&s.reconnectRequired);
   ok(!snapshot(s,gu3,ss(6,17),377)&&!usable(s,377));
   const gu4=reconnect(s);ok(snapshot(s,gu4,ss(1,1),378)&&usable(s,378));
+  // Unknown sequence on the first identified message requires a reconnect too.
+  const guf=reconnect(s);
+  ok(!snapshot(s,guf,ss(null,50),380)&&s.sid===2&&s.reconnectRequired&&!usable(s,380));
+  ok(!snapshot(s,guf,ss(1,10),381)&&!usable(s,381));
+  ok(!snapshot(s,guf,ss(99,99),382)&&!usable(s,382));
+  const guf2=reconnect(s);
+  ok(!snapshot(s,guf2,d(-1,50),NaN)&&s.sid===2&&s.reconnectRequired);
+  ok(!snapshot(s,guf2,ss(1,10),383)&&!usable(s,383));
+  const guf3=reconnect(s);
+  ok(!snapshot(s,guf2,ss(100,100),384)&&!s.reconnectRequired);
+  ok(snapshot(s,guf3,ss(1,1),385)&&usable(s,385));
+  // An invalid subscription identity cannot bind the generation.
+  const guf4=reconnect(s);
+  ok(!snapshot(s,guf4,{...ss(null),sid:-1},386)&&s.sid===null&&!s.reconnectRequired);
+  ok(snapshot(s,guf4,ss(1,1),387)&&usable(s,387));
   // Complementary best bids may lock, but must not cross for usable evidence.
   const g7=reconnect(s);
   ok(snapshot(s,g7,ss(1,10,[['0.4100','10.00']],[['0.6000','9.00']]),400)&&!usable(s,400)&&s.ready);
