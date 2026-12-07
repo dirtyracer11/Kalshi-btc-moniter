@@ -45,6 +45,7 @@ export function auditRetryEvidence(windows) {
     report.timestamped++;
     if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start<previousEnd||end>=w.close*1000)issue('invalid retry chronology');
     if(w.close>=1796499000&&Number.isSafeInteger(w.signal)&&Number.isSafeInteger(start)&&start<w.signal*1000)issue('retry began before signal time');
+    if(w.close>=1796499000&&Number.isSafeInteger(w.predictionObservedAt)&&Number.isSafeInteger(start)&&start<w.predictionObservedAt*1000)issue('retry began before prediction observation');
     if(Number.isSafeInteger(end))previousEnd=end;
    }
    if(a.snapshot){
@@ -218,6 +219,8 @@ export function testRetryEvidenceAudit(){
  const earlyCase=make({...attempt,snapshot:validSnapshot},validSnapshot);earlyCase.T.close=1796500000;earlyCase.T.signal=101;
  ok(auditRetryEvidence(earlyCase).issues.some(x=>x.message==='retry began before signal time'));
  earlyCase.T.signal=100;ok(!auditRetryEvidence(earlyCase).issues.some(x=>x.message==='retry began before signal time'));
+ earlyCase.T.predictionObservedAt=101;ok(auditRetryEvidence(earlyCase).issues.some(x=>x.message==='retry began before prediction observation'));
+ earlyCase.T.predictionObservedAt=100;ok(!auditRetryEvidence(earlyCase).issues.some(x=>x.message==='retry began before prediction observation'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
