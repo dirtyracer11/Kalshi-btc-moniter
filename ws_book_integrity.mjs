@@ -28,9 +28,10 @@ function bookIntegrityModule(){
   }
   if(!['orderbook_snapshot','orderbook_delta'].includes(event?.type))return false;
   const m=event.msg;
-  // A malformed clock cannot erase a known sequence from the same subscription.
+  // A malformed clock cannot erase a valid sequence, even before the first snapshot.
   // Only use independently valid identity, sequence and local receipt evidence.
-  if(m?.market_ticker===s.ticker&&s.sid!==null&&event.sid===s.sid&&Number.isSafeInteger(event.seq)&&event.seq>=0&&(!Number.isSafeInteger(m.clock)||m.clock<0)&&(s.seq===null||event.seq>=s.seq)){
+  if(m?.market_ticker===s.ticker&&Number.isSafeInteger(event.sid)&&event.sid>=0&&(s.sid===null||event.sid===s.sid)&&Number.isSafeInteger(event.seq)&&event.seq>=0&&(!Number.isSafeInteger(m.clock)||m.clock<0)&&(s.seq===null||event.seq>=s.seq)){
+   if(s.sid===null)s.sid=event.sid;
    s.gapSeq=Math.max(s.gapSeq??s.seq??event.seq,event.seq);
    s.gapClock=Math.max(s.gapClock??s.clock??0,s.clock??0);
    s.gapReceivedAt=Math.max(s.gapReceivedAt??s.receivedAt??receivedAt,receivedAt);
@@ -214,7 +215,8 @@ function bookIntegrityModule(){
   ok(snapshot(s,g5,d(4,13),305));ok(!snapshot(s,g5,d(4,13,'-1.00'),306)&&s.reason==='conflicting_duplicate'&&!usable(s,306));
   const g6=reconnect(s);ok(s.lastPayload===null);ok(!snapshot(s,g6,ss(-1,10),307)&&!usable(s,307));
   ok(!snapshot(s,g6,ss(1,-1),308)&&!usable(s,308));ok(!snapshot(s,g6,{...ss(1),sid:-1},309)&&!usable(s,309));
-  ok(snapshot(s,g6,ss(1),310)&&usable(s,310));
+  ok(!snapshot(s,g6,ss(1),310)&&!usable(s,310));
+  ok(snapshot(s,g6,ss(2),311)&&usable(s,311));
   // Same-sequence conflicting payloads may carry a higher observed clock.
   const gd=reconnect(s);ok(snapshot(s,gd,ss(1,10),320));
   ok(!snapshot(s,gd,ss(1,20),321)&&s.gapSeq===1&&s.gapClock===20&&!usable(s,321));
@@ -232,6 +234,21 @@ function bookIntegrityModule(){
   ok(!snapshot(s,gm,ss(7,14),338)&&!usable(s,338));
   ok(snapshot(s,gm,ss(8,15),339)&&usable(s,339));
   const gm2=reconnect(s);ok(snapshot(s,gm2,ss(1,1),340)&&usable(s,340));
+  // A malformed exchange clock before the first snapshot still preserves identity, sequence and valid receipt time.
+  const ga=reconnect(s);
+  ok(!snapshot(s,ga,d(8,null),341)&&s.sid===2&&s.gapSeq===8&&s.gapReceivedAt===341);
+  ok(!snapshot(s,ga,ss(3,12),342)&&!usable(s,342));
+  ok(!snapshot(s,ga,{...ss(9,13),sid:3},343)&&!usable(s,343));
+  ok(!snapshot(s,ga,ss(8,14),344)&&!usable(s,344));
+  ok(!snapshot(s,ga,ss(9,15),340)&&!usable(s,344));
+  ok(snapshot(s,ga,ss(10,15),345)&&usable(s,345));
+  const ga2=reconnect(s);
+  ok(!snapshot(s,ga2,ss(5,-1),346)&&s.sid===2&&s.gapSeq===5);
+  ok(!snapshot(s,ga2,ss(4,12),347)&&!usable(s,347));
+  ok(snapshot(s,ga2,ss(6,13),348)&&usable(s,348));
+  const ga3=reconnect(s);
+  ok(!snapshot(s,ga3,{...ss(9,null),sid:-1},349)&&s.sid===null&&s.gapSeq===null);
+  ok(snapshot(s,ga3,ss(1,1),350)&&usable(s,350));
   // Malformed local receipt times cannot hide newer sequence or clock evidence.
   const gx=reconnect(s);ok(snapshot(s,gx,ss(1,10),350));
   ok(!snapshot(s,gx,ss(5,15),NaN)&&s.gapSeq===5&&s.gapClock===15&&!usable(s,350));
