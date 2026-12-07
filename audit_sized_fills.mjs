@@ -23,6 +23,20 @@ function fillIssues(w,e){
  if(!Array.isArray(e.fills)||!e.fills.length)return [...issues,'missing fills'];
  if(!integer(e.budgetCents)||e.budgetCents<1)fail('invalid budget');
  if(e.limitCents!==null&&(!integer(e.limitCents)||e.limitCents<1||e.limitCents>99))fail('invalid price limit');
+ // Independently replay the cheapest-first walk with an integer binary search.
+ // A feasible fill is not necessarily the fill implied by the recorded policy.
+ if(integer(e.budgetCents)&&e.budgetCents>0&&(e.limitCents===null||integer(e.limitCents))){
+  let left=e.budgetCents;const expected=[];
+  for(const row of [...rows].sort((a,b)=>a.ask-b.ask)){
+   const p=Math.max(ask,row.ask)+1;
+   if(p>=100||p>Math.min(ask+2,e.limitCents??99))continue;
+   let lo=0,hi=Math.min(Math.floor(row.size/10+1e-9),Math.floor(left/p));
+   while(lo<hi){const mid=lo+Math.ceil((hi-lo)/2);if(mid*p+Math.ceil(7*mid*p*(100-p)/10000)<=left)lo=mid;else hi=mid-1;}
+   if(lo>0){const fee=Math.ceil(7*lo*p*(100-p)/10000);expected.push([row.ask,row.size,lo,p,fee]);left-=lo*p+fee;}
+  }
+  const actual=e.fills.map(f=>[f?.bookAskCents,f?.displayedQuantity,f?.quantity,f?.priceCents,f?.feeCents]);
+  if(JSON.stringify(expected)!==JSON.stringify(actual))fail('cheapest-first fill replay mismatch');
+ }
  let quantity=0,principal=0,fees=0;
  for(const f of e.fills){
   if(!f||!integer(f.quantity)||f.quantity<=0||!integer(f.bookAskCents)||!integer(f.priceCents)||f.priceCents<1||f.priceCents>=100||!integer(f.feeCents)||f.feeCents<0){fail('invalid fill amounts');continue;}
@@ -108,6 +122,15 @@ export function testSizedFills(){
  ok(chronologyIssues(pw,{...pe,win:false}).includes('pending position has settlement evidence'));
  ok(chronologyIssues({...pw,settledAt:1601},pe).includes('pending position has settlement evidence'));
  ok(chronologyIssues({...pw,outcome:''},pe).includes('pending position has settlement evidence'));
+ // A partial fill can satisfy cash and depth constraints but still violate sizing policy.
+ ok(bad({quantity:9,principalCents:369,feeCents:16,fills:[{...e.fills[0],quantity:9,feeCents:16}]},'cheapest-first fill replay mismatch'));
+ const multi={execution:{status:'ok',asks:{yes:40},depthEvidence:{bids:{no:{source:'orderbook_fp',bidMultiplier:100,levels:[['0.59','100'],['0.60','50']]}}}}};
+ const best={...e,budgetCents:430,quantity:10,principalCents:415,feeCents:18,fills:[{bookAskCents:40,displayedQuantity:50,quantity:5,priceCents:41,feeCents:9},{bookAskCents:41,displayedQuantity:100,quantity:5,priceCents:42,feeCents:9}]};
+ // 430 cents fits only four contracts at the second level, after fees.
+ const correct={...best,quantity:9,principalCents:373,feeCents:16,fills:[best.fills[0],{...best.fills[1],quantity:4,feeCents:7}]};
+ ok(fillIssues(multi,correct).length===0);
+ ok(fillIssues(multi,{...correct,fills:[...correct.fills].reverse()}).includes('cheapest-first fill replay mismatch'));
+ ok(fillIssues(multi,{...correct,quantity:9,principalCents:378,feeCents:16,fills:[{...best.fills[1],quantity:9,feeCents:16}]}).includes('cheapest-first fill replay mismatch'));
  const before=JSON.stringify({w,e});fillIssues(w,e);ok(JSON.stringify({w,e})===before);
  return n;
 }
