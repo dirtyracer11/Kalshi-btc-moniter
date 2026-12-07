@@ -7,13 +7,19 @@ function bookIntegrityModule(){
   const [a,b='']=s.replace(/^-/, '').split('.');if(b.length>places)throw Error('excess precision');
   const x=Number(a)*10**places+Number(b.padEnd(places,'0'));if(!Number.isSafeInteger(x))throw Error('unsafe decimal');return s.startsWith('-')?-x:x;
  }
- const init=ticker=>({ticker,generation:0,sid:null,seq:null,clock:null,snapshotClock:null,gapSeq:null,gapClock:null,gapReceivedAt:null,lastPayload:null,receivedAt:null,ready:false,reason:'not_connected',yes:{},no:{}});
- function reconnect(s){s.generation++;s.sid=null;s.seq=null;s.clock=null;s.snapshotClock=null;s.gapSeq=null;s.gapClock=null;s.gapReceivedAt=null;s.lastPayload=null;s.receivedAt=null;s.ready=false;s.reason='awaiting_snapshot';s.yes={};s.no={};return s.generation;}
+ const init=ticker=>({ticker,generation:0,reconnectRequired:false,sid:null,seq:null,clock:null,snapshotClock:null,gapSeq:null,gapClock:null,gapReceivedAt:null,lastPayload:null,receivedAt:null,ready:false,reason:'not_connected',yes:{},no:{}});
+ function reconnect(s){s.generation++;s.reconnectRequired=false;s.sid=null;s.seq=null;s.clock=null;s.snapshotClock=null;s.gapSeq=null;s.gapClock=null;s.gapReceivedAt=null;s.lastPayload=null;s.receivedAt=null;s.ready=false;s.reason='awaiting_snapshot';s.yes={};s.no={};return s.generation;}
  function invalidate(s,reason){s.ready=false;s.reason=reason;return false;}
  // Canonicalize object keys so harmless JSON key ordering is not a conflict.
  function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
  function apply(s,generation,event,receivedAt){
-  if(generation!==s.generation)return false;
+  if(generation!==s.generation||s.reconnectRequired)return false;
+  // An identified subscription with an unknown sequence cannot establish a
+  // safe recovery floor. Require a new connection generation rather than
+  // guessing its sequence or accepting an unverifiably newer snapshot.
+  if(s.sid!==null&&['orderbook_snapshot','orderbook_delta'].includes(event?.type)&&event?.msg?.market_ticker===s.ticker&&event.sid===s.sid&&(!Number.isSafeInteger(event.seq)||event.seq<0)){
+   s.reconnectRequired=true;return invalidate(s,'unknown_sequence_reconnect_required');
+  }
   if(!Number.isSafeInteger(receivedAt)||receivedAt<0){
    // An unusable local receipt clock cannot erase independently valid
    // sequence or exchange clock evidence from an identified subscription, even before its first usable snapshot.
@@ -274,6 +280,17 @@ function bookIntegrityModule(){
   const gp3=reconnect(s);
   ok(!snapshot(s,gp3,{...ss(9,20),sid:-1},NaN)&&s.sid===null&&s.gapSeq===null);
   ok(snapshot(s,gp3,ss(1,1),362)&&usable(s,362));
+  // An unknown sequence on an identified subscription needs a fresh generation.
+  const gu=reconnect(s);ok(snapshot(s,gu,ss(1,10),370));
+  ok(!snapshot(s,gu,ss(null,50),371)&&s.reconnectRequired&&!usable(s,371));
+  ok(!snapshot(s,gu,ss(2,11),372)&&!usable(s,372));
+  ok(!snapshot(s,gu,ss(99,99),373)&&!usable(s,373));
+  const gu2=reconnect(s);ok(!s.reconnectRequired&&!snapshot(s,gu,ss(100,100),374));
+  ok(snapshot(s,gu2,ss(1,1),375)&&usable(s,375));
+  const gu3=reconnect(s);ok(!snapshot(s,gu3,d(5,15),376)&&s.sid===2);
+  ok(!snapshot(s,gu3,d(-1,16),NaN)&&s.reconnectRequired);
+  ok(!snapshot(s,gu3,ss(6,17),377)&&!usable(s,377));
+  const gu4=reconnect(s);ok(snapshot(s,gu4,ss(1,1),378)&&usable(s,378));
   // Complementary best bids may lock, but must not cross for usable evidence.
   const g7=reconnect(s);
   ok(snapshot(s,g7,ss(1,10,[['0.4100','10.00']],[['0.6000','9.00']]),400)&&!usable(s,400)&&s.ready);
