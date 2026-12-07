@@ -7,8 +7,8 @@ function bookIntegrityModule(){
   const [a,b='']=s.replace(/^-/, '').split('.');if(b.length>places)throw Error('excess precision');
   const x=Number(a)*10**places+Number(b.padEnd(places,'0'));if(!Number.isSafeInteger(x))throw Error('unsafe decimal');return s.startsWith('-')?-x:x;
  }
- const init=ticker=>({ticker,generation:0,sid:null,seq:null,clock:null,snapshotClock:null,gapSeq:null,gapClock:null,lastPayload:null,receivedAt:null,ready:false,reason:'not_connected',yes:{},no:{}});
- function reconnect(s){s.generation++;s.sid=null;s.seq=null;s.clock=null;s.snapshotClock=null;s.gapSeq=null;s.gapClock=null;s.lastPayload=null;s.receivedAt=null;s.ready=false;s.reason='awaiting_snapshot';s.yes={};s.no={};return s.generation;}
+ const init=ticker=>({ticker,generation:0,sid:null,seq:null,clock:null,snapshotClock:null,gapSeq:null,gapClock:null,gapReceivedAt:null,lastPayload:null,receivedAt:null,ready:false,reason:'not_connected',yes:{},no:{}});
+ function reconnect(s){s.generation++;s.sid=null;s.seq=null;s.clock=null;s.snapshotClock=null;s.gapSeq=null;s.gapClock=null;s.gapReceivedAt=null;s.lastPayload=null;s.receivedAt=null;s.ready=false;s.reason='awaiting_snapshot';s.yes={};s.no={};return s.generation;}
  function invalidate(s,reason){s.ready=false;s.reason=reason;return false;}
  // Canonicalize object keys so harmless JSON key ordering is not a conflict.
  function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
@@ -28,11 +28,11 @@ function bookIntegrityModule(){
   // cannot restore integrity. Only a newer full snapshot or reconnect may.
   if(s.gapSeq!==null){
    if(event.type==='orderbook_delta'){
-    s.gapSeq=Math.max(s.gapSeq,event.seq);s.gapClock=Math.max(s.gapClock,m.clock);return false;
+    s.gapSeq=Math.max(s.gapSeq,event.seq);s.gapClock=Math.max(s.gapClock,m.clock);s.gapReceivedAt=Math.max(s.gapReceivedAt??s.receivedAt??receivedAt,receivedAt);return false;
    }
-   if(event.seq<=s.gapSeq||m.clock<s.gapClock){
+   if(event.seq<=s.gapSeq||m.clock<s.gapClock||receivedAt<(s.gapReceivedAt??0)){
     // Even a rejected full snapshot can establish a higher observed floor.
-    s.gapSeq=Math.max(s.gapSeq,event.seq);s.gapClock=Math.max(s.gapClock,m.clock);
+    s.gapSeq=Math.max(s.gapSeq,event.seq);s.gapClock=Math.max(s.gapClock,m.clock);s.gapReceivedAt=Math.max(s.gapReceivedAt??s.receivedAt??receivedAt,receivedAt);
     return invalidate(s,'snapshot_before_gap_high_water');
    }
   }
@@ -43,6 +43,7 @@ function bookIntegrityModule(){
    if(s.sid!==null&&(s.seq===null||event.seq>s.seq)){
     s.gapSeq=Math.max(s.gapSeq??s.seq??event.seq,event.seq);
     s.gapClock=Math.max(s.gapClock??s.clock??m.clock,m.clock);
+    s.gapReceivedAt=Math.max(s.gapReceivedAt??s.receivedAt??receivedAt,receivedAt);
    }
    return invalidate(s,reason);
   };
@@ -52,6 +53,7 @@ function bookIntegrityModule(){
    // same sequence. Do not recover from a snapshot predating that evidence.
    s.gapSeq=Math.max(s.gapSeq??s.seq,event.seq);
    s.gapClock=Math.max(s.gapClock??s.clock,m.clock);
+   s.gapReceivedAt=Math.max(s.gapReceivedAt??s.receivedAt??receivedAt,receivedAt);
    return invalidate(s,'conflicting_duplicate');
   }
   // Do not let a newer sequence silently rewind either accepted clock.
@@ -64,10 +66,10 @@ function bookIntegrityModule(){
      const levels={};for(const row of rows){if(!Array.isArray(row)||row.length!==2)throw Error('invalid_level');const p=fixed(row[0],4),q=fixed(row[1],2);if(p<0||p>10000||q<=0||Object.hasOwn(levels,p))throw Error('invalid_or_duplicate_level');levels[p]=q;}
      sides[side]=levels;
     }
-    Object.assign(s,sides,{sid:event.sid,seq:event.seq,clock:m.clock,gapSeq:null,gapClock:null,lastPayload:payload,receivedAt,ready:true,reason:null});return true;
+    Object.assign(s,sides,{sid:event.sid,seq:event.seq,clock:m.clock,gapSeq:null,gapClock:null,gapReceivedAt:null,lastPayload:payload,receivedAt,ready:true,reason:null});return true;
    }
    if(!s.ready){if(s.sid!==null)rejectUpdate(s.reason);return false;}
-   if(event.seq!==s.seq+1){s.gapSeq=event.seq;s.gapClock=m.clock;return invalidate(s,'sequence_gap');}
+   if(event.seq!==s.seq+1){s.gapSeq=event.seq;s.gapClock=m.clock;s.gapReceivedAt=receivedAt;return invalidate(s,'sequence_gap');}
    if(m.clock<s.clock||m.clock===s.clock&&s.snapshotClock===m.clock)return rejectUpdate('clock_regression');
    if(!['yes','no'].includes(m.side))throw Error('invalid_side');
    const p=fixed(m.price_dollars,4),delta=fixed(m.delta_fp,2,true),next=(s[m.side][p]??0)+delta;
@@ -127,6 +129,20 @@ function bookIntegrityModule(){
   ok(!snapshot(s,gg,d(11,18),127)&&!usable(s,127));
   const gr=reconnect(s);ok(s.gapSeq===null&&s.gapClock===null&&snapshot(s,gr,ss(1,1),128)&&usable(s,128));
   
+  // Recovery must also respect the latest observed local receive time.
+  const gt=reconnect(s);ok(snapshot(s,gt,ss(1,10),100));
+  ok(!snapshot(s,gt,d(5,15),200)&&s.gapReceivedAt===200);
+  ok(!snapshot(s,gt,ss(6,16),150)&&!usable(s,200)&&s.gapSeq===6);
+  ok(!snapshot(s,gt,d(7,17),300)&&s.gapReceivedAt===300);
+  ok(!snapshot(s,gt,ss(8,18),250)&&!usable(s,300));
+  ok(!snapshot(s,gt,ss(8,19),400)&&s.gapReceivedAt===400);
+  ok(!snapshot(s,gt,ss(9,20),350)&&!usable(s,400));
+  ok(snapshot(s,gt,ss(10,20),400)&&usable(s,400)&&s.gapReceivedAt===null);
+  const gt2=reconnect(s);ok(s.gapReceivedAt===null);
+  ok(!snapshot(s,gt2,d(1,10),500)&&s.gapReceivedAt===500);
+  ok(!snapshot(s,gt2,ss(2,11),499)&&!usable(s,500));
+  ok(snapshot(s,gt2,ss(3,12),501)&&usable(s,501));
+
   // A snapshot rejected during recovery must not hide a newer sequence or clock.
   const gh=reconnect(s);ok(snapshot(s,gh,ss(1,10),129));
   ok(!snapshot(s,gh,d(5,15),130)&&s.gapSeq===5);
