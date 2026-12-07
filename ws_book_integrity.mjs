@@ -17,6 +17,13 @@ function bookIntegrityModule(){
   if(!Number.isSafeInteger(receivedAt)||receivedAt<0)return invalidate(s,'invalid_receive_time');
   if(!['orderbook_snapshot','orderbook_delta'].includes(event?.type))return false;
   const m=event.msg;
+  // A malformed clock cannot erase a known sequence from the same subscription.
+  // Only use independently valid identity, sequence and local receipt evidence.
+  if(m?.market_ticker===s.ticker&&s.sid!==null&&event.sid===s.sid&&Number.isSafeInteger(event.seq)&&event.seq>=0&&(!Number.isSafeInteger(m.clock)||m.clock<0)&&(s.seq===null||event.seq>=s.seq)){
+   s.gapSeq=Math.max(s.gapSeq??s.seq??event.seq,event.seq);
+   s.gapClock=Math.max(s.gapClock??s.clock??0,s.clock??0);
+   s.gapReceivedAt=Math.max(s.gapReceivedAt??s.receivedAt??receivedAt,receivedAt);
+  }
   if(m?.market_ticker!==s.ticker||!Number.isSafeInteger(event.sid)||!Number.isSafeInteger(event.seq)||!Number.isSafeInteger(m.clock)||event.sid<0||event.seq<0||m.clock<0)return invalidate(s,'invalid_identity_or_sequence');
   if(s.sid!==null&&event.sid!==s.sid)return invalidate(s,'subscription_changed');
   // Bind the first identified subscription even before a usable snapshot.
@@ -206,6 +213,14 @@ function bookIntegrityModule(){
   ok(!snapshot(s,gd,ss(3,19),324)&&s.gapClock===20);
   ok(!snapshot(s,gd,ss(4,19),325)&&!usable(s,325));
   ok(snapshot(s,gd,ss(5,21),326)&&usable(s,326));
+  // An invalid exchange clock on a known subscription still exposes a sequence.
+  const gm=reconnect(s);ok(snapshot(s,gm,ss(1,10),330));
+  ok(!snapshot(s,gm,ss(5,null),335)&&s.gapSeq===5&&s.gapClock===10&&!usable(s,335));
+  ok(!snapshot(s,gm,ss(3,12),336)&&!usable(s,336));
+  ok(!snapshot(s,gm,d(7,-1),337)&&s.gapSeq===7&&s.gapReceivedAt===337);
+  ok(!snapshot(s,gm,ss(7,14),338)&&!usable(s,338));
+  ok(snapshot(s,gm,ss(8,15),339)&&usable(s,339));
+  const gm2=reconnect(s);ok(snapshot(s,gm2,ss(1,1),340)&&usable(s,340));
   // Complementary best bids may lock, but must not cross for usable evidence.
   const g7=reconnect(s);
   ok(snapshot(s,g7,ss(1,10,[['0.4100','10.00']],[['0.6000','9.00']]),400)&&!usable(s,400)&&s.ready);
