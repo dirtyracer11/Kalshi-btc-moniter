@@ -13,6 +13,9 @@ function derivedDepthIssues(s){
   if(!b||!Array.isArray(b.levels)||!['orderbook','orderbook_fp'].includes(b.source)||b.bidMultiplier!==(b.source==='orderbook_fp'?100:1)){issues.push('missing valid raw book: '+side);continue;}
   const numeric=v=>['number','string'].includes(typeof v)&&String(v).trim()!==''&&Number.isFinite(Number(v));
   if(b.levels.some(row=>!Array.isArray(row)||row.length!==2||!row.every(numeric)||Number(row[0])*b.bidMultiplier<0||Number(row[0])*b.bidMultiplier>100||Number(row[1])<0)){issues.push('invalid raw book level: '+side);continue;}
+  // Never aggregate repeated normalized bid prices as independent liquidity.
+  const prices=b.levels.map(row=>(Number(row[0])*b.bidMultiplier).toFixed(8));
+  if(new Set(prices).size!==prices.length){issues.push('duplicate raw book price: '+side);continue;}
   const rows=b.levels.filter(row=>Number(row[1])>0).map(row=>({ask:Math.ceil(100-Number(row[0])*b.bidMultiplier-1e-8),size:Number(row[1])}));
   const best=Math.min(...rows.map(r=>r.ask)),gap=Number.isFinite(best)?ask-best:null,agrees=gap!==null&&Math.abs(gap)<=1;
   const depth=agrees?rows.filter(r=>r.ask<=ask).reduce((n,r)=>n+r.size,0):0;
@@ -51,6 +54,10 @@ export function testDerivedDepth(){
  const empty={...s,depthEvidence:{bids:{...s.depthEvidence.bids,no:{...s.depthEvidence.bids.no,levels:[]}}},askGapCents:{yes:null,no:0},sideAgrees:{yes:false,no:true},depth:{yes:0,no:8}};
  ok(derivedDepthIssues(empty).length===0);
  ok(auditDerivedDepth({T:{close:1796500000,execution:{quoteSampling:{attempts:[{status:'ok',snapshot:s},{status:'ok',snapshot:null},{status:'stale_or_late',snapshot:s}]}}}}).issues.length===1);
+ const duplicateFp={...s,depthEvidence:{bids:{...s.depthEvidence.bids,no:{...s.depthEvidence.bids.no,levels:[['0.60','2.5'],['0.6000','3.25']]}}},depth:{yes:5.75,no:8}};
+ ok(derivedDepthIssues(duplicateFp).includes('duplicate raw book price: yes'));
+ const duplicateLegacy={...s,depthEvidence:{bids:{...s.depthEvidence.bids,yes:{...s.depthEvidence.bids.yes,levels:[[40,8],['40.0',0]]}}}};
+ ok(derivedDepthIssues(duplicateLegacy).includes('duplicate raw book price: no'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
