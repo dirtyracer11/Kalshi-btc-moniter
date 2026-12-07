@@ -27,7 +27,11 @@ function bookIntegrityModule(){
    if(event.type==='orderbook_delta'){
     s.gapSeq=Math.max(s.gapSeq,event.seq);s.gapClock=Math.max(s.gapClock,m.clock);return false;
    }
-   if(event.seq<=s.gapSeq||m.clock<s.gapClock)return invalidate(s,'snapshot_before_gap_high_water');
+   if(event.seq<=s.gapSeq||m.clock<s.gapClock){
+    // Even a rejected full snapshot can establish a higher observed floor.
+    s.gapSeq=Math.max(s.gapSeq,event.seq);s.gapClock=Math.max(s.gapClock,m.clock);
+    return invalidate(s,'snapshot_before_gap_high_water');
+   }
   }
   // A rejected update (including a malformed snapshot) from the established
   // subscription still advances the recovery floor; older snapshots must not
@@ -92,10 +96,20 @@ function bookIntegrityModule(){
   ok(!snapshot(s,gg,ss(5,14),123)&&!usable(s,123));
   ok(!snapshot(s,gg,d(7,16),124)&&s.gapSeq===7);
   ok(!snapshot(s,gg,ss(8,15),125)&&!usable(s,125));
-  ok(snapshot(s,gg,ss(8,16),126)&&usable(s,126)&&s.gapSeq===null);
-  ok(!snapshot(s,gg,d(10,18),127)&&!usable(s,127));
+  ok(!snapshot(s,gg,ss(8,16),126)&&s.gapSeq===8);
+  ok(snapshot(s,gg,ss(9,16),126)&&usable(s,126)&&s.gapSeq===null);
+  ok(!snapshot(s,gg,d(11,18),127)&&!usable(s,127));
   const gr=reconnect(s);ok(s.gapSeq===null&&s.gapClock===null&&snapshot(s,gr,ss(1,1),128)&&usable(s,128));
   
+  // A snapshot rejected during recovery must not hide a newer sequence or clock.
+  const gh=reconnect(s);ok(snapshot(s,gh,ss(1,10),129));
+  ok(!snapshot(s,gh,d(5,15),130)&&s.gapSeq===5);
+  ok(!snapshot(s,gh,ss(9,14),131)&&s.gapSeq===9&&s.gapClock===15);
+  ok(!snapshot(s,gh,ss(7,16),132)&&s.gapSeq===9&&s.gapClock===16);
+  ok(!snapshot(s,gh,ss(10,15),133)&&s.gapSeq===10&&!usable(s,133));
+  ok(!snapshot(s,gh,ss(10,17),134)&&s.gapClock===17);
+  ok(snapshot(s,gh,ss(11,17),135)&&usable(s,135));
+
   // Invalid deltas and subsequent ignored deltas establish a recovery floor.
   const gi=reconnect(s);ok(snapshot(s,gi,ss(1,10),130));
   ok(!snapshot(s,gi,d(2,11,'-20.00'),131)&&s.gapSeq===2&&!usable(s,131));
