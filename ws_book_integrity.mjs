@@ -29,10 +29,11 @@ function bookIntegrityModule(){
    }
    if(event.seq<=s.gapSeq||m.clock<s.gapClock)return invalidate(s,'snapshot_before_gap_high_water');
   }
-  // A rejected delta from the established subscription still advances the
-  // recovery floor; otherwise an older snapshot can hide observed updates.
-  const rejectDelta=reason=>{
-   if(event.type==='orderbook_delta'&&s.sid!==null&&event.seq>s.seq){
+  // A rejected update (including a malformed snapshot) from the established
+  // subscription still advances the recovery floor; older snapshots must not
+  // hide observed updates.
+  const rejectUpdate=reason=>{
+   if(s.sid!==null&&event.seq>s.seq){
     s.gapSeq=Math.max(s.gapSeq??s.seq,event.seq);
     s.gapClock=Math.max(s.gapClock??s.clock,m.clock);
    }
@@ -40,8 +41,8 @@ function bookIntegrityModule(){
   };
   if(s.seq!==null&&event.seq===s.seq)return payload===s.lastPayload?false:invalidate(s,'conflicting_duplicate');
   // Do not let a newer sequence silently rewind either accepted clock.
-  if(s.receivedAt!==null&&receivedAt<s.receivedAt)return rejectDelta('receive_time_regression');
-  if(s.clock!==null&&m.clock<s.clock)return rejectDelta('clock_regression');
+  if(s.receivedAt!==null&&receivedAt<s.receivedAt)return rejectUpdate('receive_time_regression');
+  if(s.clock!==null&&m.clock<s.clock)return rejectUpdate('clock_regression');
   try{
    if(event.type==='orderbook_snapshot'){
     const sides={};for(const side of ['yes','no']){
@@ -51,15 +52,15 @@ function bookIntegrityModule(){
     }
     Object.assign(s,sides,{sid:event.sid,seq:event.seq,clock:m.clock,gapSeq:null,gapClock:null,lastPayload:payload,receivedAt,ready:true,reason:null});return true;
    }
-   if(!s.ready){if(s.sid!==null)rejectDelta(s.reason);return false;}
+   if(!s.ready){if(s.sid!==null)rejectUpdate(s.reason);return false;}
    if(event.seq!==s.seq+1){s.gapSeq=event.seq;s.gapClock=m.clock;return invalidate(s,'sequence_gap');}
-   if(m.clock<s.clock||m.clock===s.clock&&s.snapshotClock===m.clock)return rejectDelta('clock_regression');
+   if(m.clock<s.clock||m.clock===s.clock&&s.snapshotClock===m.clock)return rejectUpdate('clock_regression');
    if(!['yes','no'].includes(m.side))throw Error('invalid_side');
    const p=fixed(m.price_dollars,4),delta=fixed(m.delta_fp,2,true),next=(s[m.side][p]??0)+delta;
    if(p<0||p>10000||!Number.isSafeInteger(next)||next<0)throw Error('negative_or_invalid_level');
    if(next===0)delete s[m.side][p];else s[m.side][p]=next;
    Object.assign(s,{seq:event.seq,clock:m.clock,lastPayload:payload,receivedAt});return true;
-  }catch(e){return rejectDelta(String(e));}
+  }catch(e){return rejectUpdate(String(e));}
  }
  function snapshot(s,generation,event,at){const ok=apply(s,generation,event,at);if(ok&&event.type==='orderbook_snapshot')s.snapshotClock=event.msg.clock;return ok;}
  // A crossed complementary book is not executable evidence. Keep its sequence
@@ -110,6 +111,16 @@ function bookIntegrityModule(){
   ok(!snapshot(s,gi,d(10,18),140)&&s.gapSeq===10);
   ok(!snapshot(s,gi,ss(9,17),141)&&!usable(s,141));
   ok(snapshot(s,gi,ss(11,19),142)&&usable(s,142));
+
+  // A malformed higher-sequence snapshot is itself evidence of a newer update.
+  const gs=reconnect(s);ok(snapshot(s,gs,ss(1,10),150));
+  ok(!snapshot(s,gs,ss(5,14,null),151)&&s.gapSeq===5&&!usable(s,151));
+  ok(!snapshot(s,gs,ss(3,12),152)&&!usable(s,152));
+  ok(!snapshot(s,gs,ss(5,14),153)&&!usable(s,153));
+  ok(snapshot(s,gs,ss(6,15),154)&&usable(s,154));
+  ok(!snapshot(s,gs,ss(9,14),155)&&s.gapSeq===9&&!usable(s,155));
+  ok(!snapshot(s,gs,ss(8,16),156)&&!usable(s,156));
+  ok(snapshot(s,gs,ss(10,16),157)&&usable(s,157));
 
   // A newer sequence must never make an older snapshot usable.
   const g3=reconnect(s);ok(s.snapshotClock===null);
