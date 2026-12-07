@@ -16,9 +16,10 @@ function bookIntegrityModule(){
   if(generation!==s.generation)return false;
   if(!Number.isSafeInteger(receivedAt)||receivedAt<0){
    // An unusable local receipt clock cannot erase independently valid
-   // sequence or exchange clock evidence from the established subscription.
+   // sequence or exchange clock evidence from an identified subscription, even before its first usable snapshot.
    const m=event?.msg;
-   if(['orderbook_snapshot','orderbook_delta'].includes(event?.type)&&m?.market_ticker===s.ticker&&s.sid!==null&&event.sid===s.sid&&Number.isSafeInteger(event.seq)&&event.seq>=0&&(s.seq===null||event.seq>=s.seq)){
+   if(['orderbook_snapshot','orderbook_delta'].includes(event?.type)&&m?.market_ticker===s.ticker&&Number.isSafeInteger(event.sid)&&event.sid>=0&&(s.sid===null||event.sid===s.sid)&&Number.isSafeInteger(event.seq)&&event.seq>=0&&(s.seq===null||event.seq>=s.seq)){
+    if(s.sid===null)s.sid=event.sid;
     s.gapSeq=Math.max(s.gapSeq??s.seq??event.seq,event.seq);
     s.gapClock=Math.max(s.gapClock??s.clock??0,Number.isSafeInteger(m.clock)&&m.clock>=0?m.clock:0);
     // Keep the last valid receipt floor; never synthesize a receipt time.
@@ -241,6 +242,21 @@ function bookIntegrityModule(){
   ok(!snapshot(s,gx,d(11,null),Infinity)&&s.gapSeq===11&&s.gapClock===18);
   ok(!snapshot(s,gx,ss(10,19),354)&&!usable(s,354));
   ok(snapshot(s,gx,ss(12,19),355)&&usable(s,355));
+  // A first message with invalid receipt time must still bind valid identity
+  // and sequence evidence; only a newer full snapshot can restore usability.
+  const gp=reconnect(s);
+  ok(!snapshot(s,gp,ss(5,15),NaN)&&s.sid===2&&s.gapSeq===5&&s.gapClock===15&&s.gapReceivedAt===null);
+  ok(!snapshot(s,gp,ss(3,12),356)&&!usable(s,356));
+  ok(!snapshot(s,gp,{...ss(6,16),sid:3},357)&&!usable(s,357));
+  ok(!snapshot(s,gp,ss(5,15),358)&&!usable(s,358));
+  ok(snapshot(s,gp,ss(6,16),359)&&usable(s,359));
+  const gp2=reconnect(s);
+  ok(!snapshot(s,gp2,d(7,18),-1)&&s.sid===2&&s.gapSeq===7&&s.gapReceivedAt===null);
+  ok(!snapshot(s,gp2,ss(6,19),360)&&!usable(s,360));
+  ok(snapshot(s,gp2,ss(8,19),361)&&usable(s,361));
+  const gp3=reconnect(s);
+  ok(!snapshot(s,gp3,{...ss(9,20),sid:-1},NaN)&&s.sid===null&&s.gapSeq===null);
+  ok(snapshot(s,gp3,ss(1,1),362)&&usable(s,362));
   // Complementary best bids may lock, but must not cross for usable evidence.
   const g7=reconnect(s);
   ok(snapshot(s,g7,ss(1,10,[['0.4100','10.00']],[['0.6000','9.00']]),400)&&!usable(s,400)&&s.ready);
