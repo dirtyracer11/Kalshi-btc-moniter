@@ -43,7 +43,14 @@ function bookIntegrityModule(){
    }
    return invalidate(s,reason);
   };
-  if(s.seq!==null&&event.seq===s.seq)return payload===s.lastPayload?false:invalidate(s,'conflicting_duplicate');
+  if(s.seq!==null&&event.seq===s.seq){
+   if(payload===s.lastPayload)return false;
+   // A conflicting duplicate can carry a newer exchange clock even at the
+   // same sequence. Do not recover from a snapshot predating that evidence.
+   s.gapSeq=Math.max(s.gapSeq??s.seq,event.seq);
+   s.gapClock=Math.max(s.gapClock??s.clock,m.clock);
+   return invalidate(s,'conflicting_duplicate');
+  }
   // Do not let a newer sequence silently rewind either accepted clock.
   if(s.receivedAt!==null&&receivedAt<s.receivedAt)return rejectUpdate('receive_time_regression');
   if(s.clock!==null&&m.clock<s.clock)return rejectUpdate('clock_regression');
@@ -155,6 +162,15 @@ function bookIntegrityModule(){
   const g6=reconnect(s);ok(s.lastPayload===null);ok(!snapshot(s,g6,ss(-1,10),307)&&!usable(s,307));
   ok(!snapshot(s,g6,ss(1,-1),308)&&!usable(s,308));ok(!snapshot(s,g6,{...ss(1),sid:-1},309)&&!usable(s,309));
   ok(snapshot(s,g6,ss(1),310)&&usable(s,310));
+  // Same-sequence conflicting payloads may carry a higher observed clock.
+  const gd=reconnect(s);ok(snapshot(s,gd,ss(1,10),320));
+  ok(!snapshot(s,gd,ss(1,20),321)&&s.gapSeq===1&&s.gapClock===20&&!usable(s,321));
+  ok(!snapshot(s,gd,ss(2,15),322)&&s.gapSeq===2&&s.gapClock===20&&!usable(s,322));
+  ok(snapshot(s,gd,ss(3,20),323)&&usable(s,323));
+  // Same-sequence lower-clock conflicts must not lower the accepted floor.
+  ok(!snapshot(s,gd,ss(3,19),324)&&s.gapClock===20);
+  ok(!snapshot(s,gd,ss(4,19),325)&&!usable(s,325));
+  ok(snapshot(s,gd,ss(5,21),326)&&usable(s,326));
   // Complementary best bids may lock, but must not cross for usable evidence.
   const g7=reconnect(s);
   ok(snapshot(s,g7,ss(1,10,[['0.4100','10.00']],[['0.6000','9.00']]),400)&&!usable(s,400)&&s.ready);
