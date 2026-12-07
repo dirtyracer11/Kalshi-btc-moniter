@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 function derivedDepthIssues(s){
  const issues=[];
+ const bestBidCents={};
  const requested=s.depthEvidence?.requestedDepth;
  const validRequest=Number.isSafeInteger(requested)&&requested>0;
  if(!validRequest)issues.push('invalid requested depth');
@@ -20,6 +21,7 @@ function derivedDepthIssues(s){
   // Never aggregate repeated normalized bid prices as independent liquidity.
   const prices=b.levels.map(row=>(Number(row[0])*b.bidMultiplier).toFixed(8));
   if(new Set(prices).size!==prices.length){issues.push('duplicate raw book price: '+side);continue;}
+  bestBidCents[side==='yes'?'no':'yes']=Math.max(-Infinity,...b.levels.filter(row=>Number(row[1])>0).map(row=>Number(row[0])*b.bidMultiplier));
   const rows=b.levels.filter(row=>Number(row[1])>0).map(row=>({ask:Math.ceil(100-Number(row[0])*b.bidMultiplier-1e-8),size:Number(row[1])}));
   const best=Math.min(...rows.map(r=>r.ask)),gap=Number.isFinite(best)?ask-best:null,agrees=gap!==null&&Math.abs(gap)<=1;
   const depth=agrees?rows.filter(r=>r.ask<=ask).reduce((n,r)=>n+r.size,0):0;
@@ -27,6 +29,9 @@ function derivedDepthIssues(s){
   if(s.sideAgrees?.[side]!==agrees)issues.push('derived side agreement mismatch: '+side);
   if(typeof s.depth?.[side]!=='number'||!Number.isFinite(s.depth[side])||Math.abs(s.depth[side]-depth)>1e-8)issues.push('derived visible depth mismatch: '+side);
  }
+ // A YES bid plus a NO bid above par implies a crossed binary book.
+ // Ignore empty/zero-size levels and allow an exactly locked book.
+ if(Number.isFinite(bestBidCents.yes)&&Number.isFinite(bestBidCents.no)&&bestBidCents.yes+bestBidCents.no>100+1e-8)issues.push('crossed raw binary book');
  return issues;
 }
 export function auditDerivedDepth(windows){
@@ -65,6 +70,10 @@ export function testDerivedDepth(){
  for(const requestedDepth of [undefined,0,-1,1.5,'10',Infinity])ok(derivedDepthIssues({...s,depthEvidence:{...s.depthEvidence,requestedDepth}}).includes('invalid requested depth'));
  ok(derivedDepthIssues({...s,depthEvidence:{...s.depthEvidence,requestedDepth:2}}).includes('raw book exceeds requested depth: yes'));
  ok(derivedDepthIssues({...s,depthEvidence:{...s.depthEvidence,requestedDepth:3}}).length===0);
+ const crossed={...s,depthEvidence:{...s.depthEvidence,bids:{...s.depthEvidence.bids,yes:{...s.depthEvidence.bids.yes,levels:[[41,8]]}}},askGapCents:{yes:1,no:1}};
+ ok(derivedDepthIssues(crossed).length===1&&derivedDepthIssues(crossed)[0]==='crossed raw binary book');
+ const zeroSize={...s,depthEvidence:{...s.depthEvidence,bids:{...s.depthEvidence.bids,yes:{...s.depthEvidence.bids.yes,levels:[[41,0],[40,8]]}}}};
+ ok(derivedDepthIssues(zeroSize).length===0);
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
