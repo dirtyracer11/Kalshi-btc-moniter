@@ -48,7 +48,7 @@ function chronologyIssues(w,e){
   if(!['yes','no'].includes(w.outcome)||!integer(w.settledAt)||w.settledAt<w.close||
      e.settledAt!==w.settledAt||e.win!==win||e.payoutCents!==(win?100*e.quantity:0)||
      e.netCents!==e.payoutCents-e.principalCents-e.feeCents)issues.push('settlement mismatch');
- }else if(e.state==='pending'&&(w.outcome||e.settledAt!=null||e.payoutCents!=null||e.netCents!=null))issues.push('pending position has settlement evidence');
+ }else if(e.state==='pending'&&(w.outcome!=null||w.settledAt!=null||e.win!=null||e.settledAt!=null||e.payoutCents!=null||e.netCents!=null))issues.push('pending position has settlement evidence');
  return issues;
 }
 export function auditSizedFills(d){
@@ -104,6 +104,10 @@ export function testSizedFills(){
  ok(chronologyIssues({...tw,outcome:'no'},{...te,win:false,payoutCents:0,netCents:-427}).length===0);
  ok(chronologyIssues(tw,{...te,state:'pending'}).includes('pending position has settlement evidence'));
  ok(chronologyIssues({...tw,outcome:undefined,settledAt:undefined},{...e,state:'pending',entryAt:1003}).length===0);
+ const pw={...tw,outcome:undefined,settledAt:undefined},pe={...e,state:'pending',entryAt:1003};
+ ok(chronologyIssues(pw,{...pe,win:false}).includes('pending position has settlement evidence'));
+ ok(chronologyIssues({...pw,settledAt:1601},pe).includes('pending position has settlement evidence'));
+ ok(chronologyIssues({...pw,outcome:''},pe).includes('pending position has settlement evidence'));
  const before=JSON.stringify({w,e});fillIssues(w,e);ok(JSON.stringify({w,e})===before);
  return n;
 }
