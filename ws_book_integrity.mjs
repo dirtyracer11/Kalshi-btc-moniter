@@ -7,8 +7,8 @@ function bookIntegrityModule(){
   const [a,b='']=s.replace(/^-/, '').split('.');if(b.length>places)throw Error('excess precision');
   const x=Number(a)*10**places+Number(b.padEnd(places,'0'));if(!Number.isSafeInteger(x))throw Error('unsafe decimal');return s.startsWith('-')?-x:x;
  }
- const init=ticker=>({ticker,generation:0,sid:null,seq:null,clock:null,snapshotClock:null,lastPayload:null,receivedAt:null,ready:false,reason:'not_connected',yes:{},no:{}});
- function reconnect(s){s.generation++;s.sid=null;s.seq=null;s.clock=null;s.snapshotClock=null;s.lastPayload=null;s.receivedAt=null;s.ready=false;s.reason='awaiting_snapshot';s.yes={};s.no={};return s.generation;}
+ const init=ticker=>({ticker,generation:0,sid:null,seq:null,clock:null,snapshotClock:null,gapSeq:null,gapClock:null,lastPayload:null,receivedAt:null,ready:false,reason:'not_connected',yes:{},no:{}});
+ function reconnect(s){s.generation++;s.sid=null;s.seq=null;s.clock=null;s.snapshotClock=null;s.gapSeq=null;s.gapClock=null;s.lastPayload=null;s.receivedAt=null;s.ready=false;s.reason='awaiting_snapshot';s.yes={};s.no={};return s.generation;}
  function invalidate(s,reason){s.ready=false;s.reason=reason;return false;}
  // Canonicalize object keys so harmless JSON key ordering is not a conflict.
  function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
@@ -21,6 +21,14 @@ function bookIntegrityModule(){
   if(s.sid!==null&&event.sid!==s.sid)return invalidate(s,'subscription_changed');
   const payload=JSON.stringify(canonical([event.type,event.sid,event.seq,m]));
   if(s.seq!==null&&event.seq<s.seq)return false;
+  // After a gap, a delayed snapshot older than an already observed delta
+  // cannot restore integrity. Only a newer full snapshot or reconnect may.
+  if(s.gapSeq!==null){
+   if(event.type==='orderbook_delta'){
+    s.gapSeq=Math.max(s.gapSeq,event.seq);s.gapClock=Math.max(s.gapClock,m.clock);return false;
+   }
+   if(event.seq<=s.gapSeq||m.clock<s.gapClock)return invalidate(s,'snapshot_before_gap_high_water');
+  }
   if(s.seq!==null&&event.seq===s.seq)return payload===s.lastPayload?false:invalidate(s,'conflicting_duplicate');
   // Do not let a newer sequence silently rewind either accepted clock.
   if(s.receivedAt!==null&&receivedAt<s.receivedAt)return invalidate(s,'receive_time_regression');
@@ -32,10 +40,10 @@ function bookIntegrityModule(){
      const levels={};for(const row of rows){if(!Array.isArray(row)||row.length!==2)throw Error('invalid_level');const p=fixed(row[0],4),q=fixed(row[1],2);if(p<0||p>10000||q<=0||Object.hasOwn(levels,p))throw Error('invalid_or_duplicate_level');levels[p]=q;}
      sides[side]=levels;
     }
-    Object.assign(s,sides,{sid:event.sid,seq:event.seq,clock:m.clock,lastPayload:payload,receivedAt,ready:true,reason:null});return true;
+    Object.assign(s,sides,{sid:event.sid,seq:event.seq,clock:m.clock,gapSeq:null,gapClock:null,lastPayload:payload,receivedAt,ready:true,reason:null});return true;
    }
    if(!s.ready)return false;
-   if(event.seq!==s.seq+1)return invalidate(s,'sequence_gap');
+   if(event.seq!==s.seq+1){s.gapSeq=event.seq;s.gapClock=m.clock;return invalidate(s,'sequence_gap');}
    if(m.clock<s.clock||m.clock===s.clock&&s.snapshotClock===m.clock)return invalidate(s,'clock_regression');
    if(!['yes','no'].includes(m.side))throw Error('invalid_side');
    const p=fixed(m.price_dollars,4),delta=fixed(m.delta_fp,2,true),next=(s[m.side][p]??0)+delta;
@@ -66,6 +74,17 @@ function bookIntegrityModule(){
   ok(!snapshot(s,g,d(6,12),106)&&s.reason==='sequence_gap'&&!usable(s,106));ok(!snapshot(s,g,d(7,13),107));
   ok(snapshot(s,g,ss(8,14),108)&&s.yes[4000]===1000);ok(!usable(s,30109));ok(!snapshot(s,g,d(9,15,'-20.00'),109)&&!s.ready);
   const g2=reconnect(s);ok(!snapshot(s,g,ss(99),110));ok(snapshot(s,g2,ss(2,1),111));ok(snapshot(s,g2,ss(3,2,[],[]),112)&&!usable(s,112)&&Object.keys(s.yes).length===0);
+  
+  // A delayed snapshot must not rewind the observed gap high-water mark.
+  const gg=reconnect(s);ok(snapshot(s,gg,ss(1,10),120));
+  ok(!snapshot(s,gg,d(5,14),121)&&s.gapSeq===5);
+  ok(!snapshot(s,gg,ss(3,12),122)&&!usable(s,122));
+  ok(!snapshot(s,gg,ss(5,14),123)&&!usable(s,123));
+  ok(!snapshot(s,gg,d(7,16),124)&&s.gapSeq===7);
+  ok(!snapshot(s,gg,ss(8,15),125)&&!usable(s,125));
+  ok(snapshot(s,gg,ss(8,16),126)&&usable(s,126)&&s.gapSeq===null);
+  ok(!snapshot(s,gg,d(10,18),127)&&!usable(s,127));
+  const gr=reconnect(s);ok(s.gapSeq===null&&s.gapClock===null&&snapshot(s,gr,ss(1,1),128)&&usable(s,128));
   
   // A newer sequence must never make an older snapshot usable.
   const g3=reconnect(s);ok(s.snapshotClock===null);
