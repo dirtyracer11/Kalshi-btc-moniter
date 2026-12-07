@@ -29,6 +29,14 @@ function derivedDepthIssues(s){
   if(s.sideAgrees?.[side]!==agrees)issues.push('derived side agreement mismatch: '+side);
   if(typeof s.depth?.[side]!=='number'||!Number.isFinite(s.depth[side])||Math.abs(s.depth[side]-depth)>1e-8)issues.push('derived visible depth mismatch: '+side);
  }
+ // The optional aggregate legacy multiplier is valid only for uniform books.
+ const bids=s.depthEvidence?.bids;
+ const multipliers=['yes','no'].map(side=>bids?.[side]?.bidMultiplier);
+ if(multipliers.every(v=>v===1||v===100)){
+  const uniform=multipliers[0]===multipliers[1];
+  const aggregate=s.depthEvidence?.bidMultiplier;
+  if(uniform?aggregate!==multipliers[0]:Object.hasOwn(s.depthEvidence,'bidMultiplier'))issues.push('inconsistent aggregate book multiplier');
+ }
  // A YES bid plus a NO bid above par implies a crossed binary book.
  // Ignore empty/zero-size levels and allow an exactly locked book.
  if(Number.isFinite(bestBidCents.yes)&&Number.isFinite(bestBidCents.no)&&bestBidCents.yes+bestBidCents.no>100+1e-8)issues.push('crossed raw binary book');
@@ -74,6 +82,12 @@ export function testDerivedDepth(){
  ok(derivedDepthIssues(crossed).length===1&&derivedDepthIssues(crossed)[0]==='crossed raw binary book');
  const zeroSize={...s,depthEvidence:{...s.depthEvidence,bids:{...s.depthEvidence.bids,yes:{...s.depthEvidence.bids.yes,levels:[[41,0],[40,8]]}}}};
  ok(derivedDepthIssues(zeroSize).length===0);
+ const uniform={...s,depthEvidence:{...s.depthEvidence,bidMultiplier:100,bids:{...s.depthEvidence.bids,yes:{source:'orderbook_fp',bidMultiplier:100,levels:[['0.40','8']]}}}};
+ ok(derivedDepthIssues(uniform).length===0);
+ ok(derivedDepthIssues({...uniform,depthEvidence:{...uniform.depthEvidence,bidMultiplier:1}}).includes('inconsistent aggregate book multiplier'));
+ const missing={...uniform,depthEvidence:{...uniform.depthEvidence}};delete missing.depthEvidence.bidMultiplier;
+ ok(derivedDepthIssues(missing).includes('inconsistent aggregate book multiplier'));
+ ok(derivedDepthIssues({...s,depthEvidence:{...s.depthEvidence,bidMultiplier:100}}).includes('inconsistent aggregate book multiplier'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
