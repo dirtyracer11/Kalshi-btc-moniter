@@ -19,6 +19,9 @@ function bookIntegrityModule(){
   const m=event.msg;
   if(m?.market_ticker!==s.ticker||!Number.isSafeInteger(event.sid)||!Number.isSafeInteger(event.seq)||!Number.isSafeInteger(m.clock)||event.sid<0||event.seq<0||m.clock<0)return invalidate(s,'invalid_identity_or_sequence');
   if(s.sid!==null&&event.sid!==s.sid)return invalidate(s,'subscription_changed');
+  // Bind the first identified subscription even before a usable snapshot.
+  // Observed pre-snapshot deltas must establish a recovery floor.
+  if(s.sid===null)s.sid=event.sid;
   const payload=JSON.stringify(canonical([event.type,event.sid,event.seq,m]));
   if(s.seq!==null&&event.seq<s.seq)return false;
   // After a gap, a delayed snapshot older than an already observed delta
@@ -37,9 +40,9 @@ function bookIntegrityModule(){
   // subscription still advances the recovery floor; older snapshots must not
   // hide observed updates.
   const rejectUpdate=reason=>{
-   if(s.sid!==null&&event.seq>s.seq){
-    s.gapSeq=Math.max(s.gapSeq??s.seq,event.seq);
-    s.gapClock=Math.max(s.gapClock??s.clock,m.clock);
+   if(s.sid!==null&&(s.seq===null||event.seq>s.seq)){
+    s.gapSeq=Math.max(s.gapSeq??s.seq??event.seq,event.seq);
+    s.gapClock=Math.max(s.gapClock??s.clock??m.clock,m.clock);
    }
    return invalidate(s,reason);
   };
@@ -90,12 +93,28 @@ function bookIntegrityModule(){
  function test(){
   let n=0;const ok=x=>{if(!x)throw Error('book assertion '+(n+1));n++;};
   const s=init('T'),g=reconnect(s),ss=(seq,clock=10,yes=[['0.4000','10.00']],no=[['0.5900','9.00']])=>({type:'orderbook_snapshot',sid:2,seq,msg:{market_ticker:'T',clock,yes_dollars_fp:yes,no_dollars_fp:no}}),d=(seq,clock=11,delta='-2.50')=>({type:'orderbook_delta',sid:2,seq,msg:{market_ticker:'T',clock,side:'yes',price_dollars:'0.4000',delta_fp:delta}});
-  ok(!snapshot(s,g,d(1),100));ok(snapshot(s,g,ss(2),101));ok(usable(s,102));ok(snapshot(s,g,d(3),103)&&s.yes[4000]===750);
+  ok(!snapshot(s,g,d(1,9),100));ok(snapshot(s,g,ss(2),101));ok(usable(s,102));ok(snapshot(s,g,d(3),103)&&s.yes[4000]===750);
   ok(!snapshot(s,g,d(3),104)&&s.yes[4000]===750);ok(snapshot(s,g,d(4,11,'-7.50'),105)&&!Object.hasOwn(s.yes,4000));
   ok(!snapshot(s,g,d(6,12),106)&&s.reason==='sequence_gap'&&!usable(s,106));ok(!snapshot(s,g,d(7,13),107));
   ok(snapshot(s,g,ss(8,14),108)&&s.yes[4000]===1000);ok(!usable(s,30109));ok(!snapshot(s,g,d(9,15,'-20.00'),109)&&!s.ready);
   const g2=reconnect(s);ok(!snapshot(s,g,ss(99),110));ok(snapshot(s,g2,ss(2,1),111));ok(snapshot(s,g2,ss(3,2,[],[]),112)&&!usable(s,112)&&Object.keys(s.yes).length===0);
   
+  // Before the first usable snapshot, observed deltas and malformed snapshots
+  // establish the same recovery floor as gaps on an established book.
+  const gb=reconnect(s);
+  ok(!snapshot(s,gb,d(5,15),115)&&s.sid===2&&s.gapSeq===5&&s.gapClock===15);
+  ok(!snapshot(s,gb,ss(3,12),116)&&!usable(s,116));
+  ok(!snapshot(s,gb,ss(5,15),117)&&!usable(s,117));
+  ok(!snapshot(s,gb,{...ss(6,16),sid:3},118)&&!usable(s,118));
+  ok(!snapshot(s,gb,ss(6,14),119)&&s.gapSeq===6&&s.gapClock===15);
+  ok(snapshot(s,gb,ss(7,15),120)&&usable(s,120));
+  const gb2=reconnect(s);
+  ok(!snapshot(s,gb2,ss(5,15,null),121)&&s.gapSeq===5&&!usable(s,121));
+  ok(!snapshot(s,gb2,ss(4,14),122)&&!usable(s,122));
+  ok(snapshot(s,gb2,ss(6,16),123)&&usable(s,123));
+  const gb3=reconnect(s);
+  ok(snapshot(s,gb3,{...ss(1,1),sid:3},124)&&usable(s,124));
+
   // A delayed snapshot must not rewind the observed gap high-water mark.
   const gg=reconnect(s);ok(snapshot(s,gg,ss(1,10),120));
   ok(!snapshot(s,gg,d(5,14),121)&&s.gapSeq===5);
