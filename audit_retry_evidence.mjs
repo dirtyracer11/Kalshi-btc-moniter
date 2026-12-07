@@ -44,6 +44,7 @@ export function auditRetryEvidence(windows) {
    else {
     report.timestamped++;
     if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start<previousEnd||end>=w.close*1000)issue('invalid retry chronology');
+    if(w.close>=1796499000&&Number.isSafeInteger(w.signal)&&Number.isSafeInteger(start)&&start<w.signal*1000)issue('retry began before signal time');
     if(Number.isSafeInteger(end))previousEnd=end;
    }
    if(a.snapshot){
@@ -208,6 +209,9 @@ export function testRetryEvidenceAudit(){
  ok(auditRetryEvidence(malformedPause).issues.some(x=>x.message==='invalid retry trail type'));
  const deadlinePause={T:{close:1796500000,execution:{status:'paper_paused',reason:'execution_deadline',quoteSampling:{attempts:[]}}}};
  ok(auditRetryEvidence(deadlinePause).issues.length===0);
+ const earlyCase=make({...attempt,snapshot:validSnapshot},validSnapshot);earlyCase.T.close=1796500000;earlyCase.T.signal=101;
+ ok(auditRetryEvidence(earlyCase).issues.some(x=>x.message==='retry began before signal time'));
+ earlyCase.T.signal=100;ok(!auditRetryEvidence(earlyCase).issues.some(x=>x.message==='retry began before signal time'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
