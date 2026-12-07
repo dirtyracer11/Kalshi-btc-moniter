@@ -3,6 +3,9 @@ import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 function derivedDepthIssues(s){
  const issues=[];
+ const requested=s.depthEvidence?.requestedDepth;
+ const validRequest=Number.isSafeInteger(requested)&&requested>0;
+ if(!validRequest)issues.push('invalid requested depth');
  for(const side of ['yes','no']){
   const raw=s.rawAsks?.[side],ask=s.asks?.[side];
   if(typeof raw!=='number'||!Number.isFinite(raw)||raw<0||raw>1||ask!==Math.ceil(raw*100-1e-9)){issues.push('invalid normalized quote: '+side);continue;}
@@ -11,6 +14,7 @@ function derivedDepthIssues(s){
   if(!['number','string'].includes(typeof original)||String(original).trim()===''||!Number.isFinite(Number(original))||!(Math.abs(Number(original)-raw)<1e-10||Math.abs(Number(original)/100-raw)<1e-10))issues.push('raw quote does not match normalized quote: '+side);
   const b=s.depthEvidence?.bids?.[side==='yes'?'no':'yes'];
   if(!b||!Array.isArray(b.levels)||!['orderbook','orderbook_fp'].includes(b.source)||b.bidMultiplier!==(b.source==='orderbook_fp'?100:1)){issues.push('missing valid raw book: '+side);continue;}
+  if(validRequest&&b.levels.length>requested)issues.push('raw book exceeds requested depth: '+side);
   const numeric=v=>['number','string'].includes(typeof v)&&String(v).trim()!==''&&Number.isFinite(Number(v));
   if(b.levels.some(row=>!Array.isArray(row)||row.length!==2||!row.every(numeric)||Number(row[0])*b.bidMultiplier<0||Number(row[0])*b.bidMultiplier>100||Number(row[1])<0)){issues.push('invalid raw book level: '+side);continue;}
   // Never aggregate repeated normalized bid prices as independent liquidity.
@@ -41,7 +45,7 @@ export function auditDerivedDepth(windows){
 }
 export function testDerivedDepth(){
  let n=0;const ok=x=>{if(!x)throw Error('derived depth assertion '+(n+1));n++;};
- const s={rawMarketAsks:{yes:'0.4100',no:60},rawAsks:{yes:.41,no:.60},asks:{yes:41,no:60},depthEvidence:{bids:{yes:{source:'orderbook',bidMultiplier:1,levels:[[40,8]]},no:{source:'orderbook_fp',bidMultiplier:100,levels:[['0.60','2.5'],['0.59','3.25'],['0.58','10']]}}},askGapCents:{yes:1,no:0},sideAgrees:{yes:true,no:true},depth:{yes:5.75,no:8}};
+ const s={rawMarketAsks:{yes:'0.4100',no:60},rawAsks:{yes:.41,no:.60},asks:{yes:41,no:60},depthEvidence:{requestedDepth:10,bids:{yes:{source:'orderbook',bidMultiplier:1,levels:[[40,8]]},no:{source:'orderbook_fp',bidMultiplier:100,levels:[['0.60','2.5'],['0.59','3.25'],['0.58','10']]}}},askGapCents:{yes:1,no:0},sideAgrees:{yes:true,no:true},depth:{yes:5.75,no:8}};
  const bad=(field,value,msg)=>derivedDepthIssues({...s,[field]:value}).some(v=>v.includes(msg));
  ok(derivedDepthIssues(s).length===0);
  ok(bad('asks',{yes:40,no:60},'invalid normalized quote: yes'));
@@ -51,13 +55,16 @@ export function testDerivedDepth(){
  ok(bad('depth',{yes:15.75,no:8},'derived visible depth mismatch'));
  ok(bad('depth',{yes:null,no:8},'derived visible depth mismatch'));
  ok(bad('depthEvidence',{bids:{}},'missing valid raw book'));
- const empty={...s,depthEvidence:{bids:{...s.depthEvidence.bids,no:{...s.depthEvidence.bids.no,levels:[]}}},askGapCents:{yes:null,no:0},sideAgrees:{yes:false,no:true},depth:{yes:0,no:8}};
+ const empty={...s,depthEvidence:{requestedDepth:10,bids:{...s.depthEvidence.bids,no:{...s.depthEvidence.bids.no,levels:[]}}},askGapCents:{yes:null,no:0},sideAgrees:{yes:false,no:true},depth:{yes:0,no:8}};
  ok(derivedDepthIssues(empty).length===0);
  ok(auditDerivedDepth({T:{close:1796500000,execution:{quoteSampling:{attempts:[{status:'ok',snapshot:s},{status:'ok',snapshot:null},{status:'stale_or_late',snapshot:s}]}}}}).issues.length===1);
- const duplicateFp={...s,depthEvidence:{bids:{...s.depthEvidence.bids,no:{...s.depthEvidence.bids.no,levels:[['0.60','2.5'],['0.6000','3.25']]}}},depth:{yes:5.75,no:8}};
+ const duplicateFp={...s,depthEvidence:{requestedDepth:10,bids:{...s.depthEvidence.bids,no:{...s.depthEvidence.bids.no,levels:[['0.60','2.5'],['0.6000','3.25']]}}},depth:{yes:5.75,no:8}};
  ok(derivedDepthIssues(duplicateFp).includes('duplicate raw book price: yes'));
- const duplicateLegacy={...s,depthEvidence:{bids:{...s.depthEvidence.bids,yes:{...s.depthEvidence.bids.yes,levels:[[40,8],['40.0',0]]}}}};
+ const duplicateLegacy={...s,depthEvidence:{requestedDepth:10,bids:{...s.depthEvidence.bids,yes:{...s.depthEvidence.bids.yes,levels:[[40,8],['40.0',0]]}}}};
  ok(derivedDepthIssues(duplicateLegacy).includes('duplicate raw book price: no'));
+ for(const requestedDepth of [undefined,0,-1,1.5,'10',Infinity])ok(derivedDepthIssues({...s,depthEvidence:{...s.depthEvidence,requestedDepth}}).includes('invalid requested depth'));
+ ok(derivedDepthIssues({...s,depthEvidence:{...s.depthEvidence,requestedDepth:2}}).includes('raw book exceeds requested depth: yes'));
+ ok(derivedDepthIssues({...s,depthEvidence:{...s.depthEvidence,requestedDepth:3}}).length===0);
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
