@@ -67,7 +67,7 @@ export function auditRetryEvidence(windows) {
       }
       const seen=new Set();
       for(const level of b.levels){
-       const numeric=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isFinite(Number(v));
+       const numeric=v=>typeof v==='number'?Number.isFinite(v)&&v>=0:typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)&&Number.isFinite(Number(v));
        if(!Array.isArray(level)||level.length!==2||!numeric(level[0])||!numeric(level[1])||Number(level[0])*b.bidMultiplier<0||Number(level[0])*b.bidMultiplier>100||Number(level[1])<0){
         issue('invalid raw depth level: '+side);break;
        }
@@ -167,6 +167,12 @@ export function testRetryEvidenceAudit(){
  ok(depthCase({...modernDepth,yes:{...modernDepth.yes,source:'orderbook',bidMultiplier:100}}).issues.some(x=>x.message==='missing or invalid raw depth evidence: yes'));
  ok(depthCase({...modernDepth,yes:{source:'orderbook',bidMultiplier:1,levels:[['50','10']]}}).issues.length===0);
 
+ // Reject coercible non-decimal raw fields consistently with the derived-depth auditor.
+ for(const invalid of ['0x10','1e2','+10',' 10','10 ']){
+  ok(depthCase({...modernDepth,yes:{...modernDepth.yes,levels:[['0.50',invalid]]}}).issues.some(x=>x.message==='invalid raw depth level: yes'));
+ }
+ ok(depthCase({...modernDepth,yes:{...modernDepth.yes,levels:[['5e-1','10']]}}).issues.some(x=>x.message==='invalid raw depth level: yes'));
+ ok(depthCase({...modernDepth,yes:{...modernDepth.yes,levels:[[0.5,10.25]]}}).issues.length===0);
  const selectionCase=(first,second,chooseSecond)=>{
   const s1={...snapshot,sideAgrees:first,depthEvidence:{bids:modernDepth},tag:'first'};
   const s2={...snapshot,sideAgrees:second,depthEvidence:{bids:modernDepth},tag:'second'};
