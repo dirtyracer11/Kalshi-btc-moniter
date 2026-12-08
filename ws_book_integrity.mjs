@@ -13,7 +13,7 @@ function bookIntegrityModule(){
  // Canonicalize object keys so harmless JSON key ordering is not a conflict.
  function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
  function apply(s,generation,event,receivedAt){
-  if(generation!==s.generation||s.reconnectRequired)return false;
+  if(s.generation===0||generation!==s.generation||s.reconnectRequired)return false;
   // A message identifying the current or first subscription with an unknown sequence cannot establish a
   // safe recovery floor. Require a new connection generation rather than
   // guessing its sequence or accepting an unverifiably newer snapshot.
@@ -308,6 +308,14 @@ function bookIntegrityModule(){
   const guf4=reconnect(s);
   ok(!snapshot(s,guf4,{...ss(null),sid:-1},386)&&s.sid===null&&!s.reconnectRequired);
   ok(snapshot(s,guf4,ss(1,1),387)&&usable(s,387));
+  // No transport generation has been opened until reconnect() is called.
+  const fresh=init('T');
+  ok(!snapshot(fresh,0,ss(1,10),390)&&!usable(fresh,390)&&fresh.sid===null);
+  ok(!snapshot(fresh,0,d(2,11),391)&&fresh.gapSeq===null);
+  ok(!snapshot(fresh,0,ss(null),392)&&!fresh.reconnectRequired);
+  const firstGeneration=reconnect(fresh);
+  ok(firstGeneration===1&&!snapshot(fresh,0,ss(99,99),393));
+  ok(snapshot(fresh,firstGeneration,ss(1,1),394)&&usable(fresh,394));
   // Complementary best bids may lock, but must not cross for usable evidence.
   const g7=reconnect(s);
   ok(snapshot(s,g7,ss(1,10,[['0.4100','10.00']],[['0.6000','9.00']]),400)&&!usable(s,400)&&s.ready);
