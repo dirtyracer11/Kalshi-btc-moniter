@@ -20,11 +20,15 @@ function sizedPaperModule(){
  function plan(q,side,limit,budget){
   const opposite=side==='yes'?'no':'yes',e=q?.depthEvidence,bids=e?.bids?.[opposite],ask=q?.asks?.[side];
   if(!integer(ask)||ask<1||ask>=99||!integer(budget)||budget<1)return {reason:'invalid_ask_or_budget'};
+  // Match the independent audit: modern quote retries must explicitly agree on the selected side.
+  if(q.sideAgrees?.[side]===false||(q.quoteSampling&&q.sideAgrees?.[side]!==true))return {reason:'quote_book_mismatch'};
   const multiplier=bids?.bidMultiplier??e?.bidMultiplier;
   if(![1,100].includes(multiplier)||!Array.isArray(bids?.levels)||!['orderbook','orderbook_fp'].includes(bids.source)||((bids.source==='orderbook_fp')!==(multiplier===100)))return {reason:'missing_raw_depth'};
+  // Reject non-decimal coercions, rather than creating simulated liquidity from malformed raw fields.
+  const rawDecimal=v=>typeof v==='number'?Number.isFinite(v)&&v>=0:typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)&&Number.isFinite(Number(v));
   const rows=[],seen=new Set();
   for(const row of bids.levels){
-   if(!Array.isArray(row)||row.length!==2||row.some(v=>v===null||typeof v==='boolean'||String(v).trim()===''))return {reason:'invalid_depth'};
+   if(!Array.isArray(row)||row.length!==2||row.some(v=>!rawDecimal(v)))return {reason:'invalid_depth'};
    const bid=Number(row[0])*multiplier,size=Number(row[1]);
    if(!Number.isFinite(bid)||!Number.isFinite(size)||bid<0||bid>100||size<0)return {reason:'invalid_depth'};
    const key=bid.toFixed(8);if(seen.has(key))return {reason:'duplicate_depth_level'};seen.add(key);
@@ -95,6 +99,15 @@ function sizedPaperModule(){
   const walk=plan(q,'yes',null,15000);ok(walk.fills.length===2&&walk.fills[1].priceCents===53);ok(plan(q,'yes',52,15000).fills.length===1);
   ok(plan(q,'yes',null,1).reason==='no_affordable_liquidity_within_limit');ok(plan({...q,depthEvidence:null},'yes',null,2500).reason==='missing_raw_depth');
   ok(plan({...q,asks:{yes:60}},'yes',null,2500).reason==='quote_book_mismatch');
+  for(const bad of ['0x64','1e2',' 100','+100',true,null,{},[]]){
+   const malformed=structuredClone(q);malformed.depthEvidence.bids.no.levels=[['0.49',bad]];
+   ok(plan(malformed,'yes',null,2500).reason==='invalid_depth');
+   malformed.depthEvidence.bids.no.levels=[[bad,'100']];
+   ok(plan(malformed,'yes',null,2500).reason==='invalid_depth');
+  }
+  ok(plan({...q,sideAgrees:{yes:false}},'yes',null,2500).reason==='quote_book_mismatch');
+  ok(plan({...q,quoteSampling:{}},'yes',null,2500).reason==='quote_book_mismatch');
+  ok(plan({...q,quoteSampling:{},sideAgrees:{yes:true}},'yes',null,2500).quantity>0);
   const dup=JSON.parse(JSON.stringify(q));dup.depthEvidence.bids.no.levels.push(['0.49','100']);ok(plan(dup,'yes',null,2500).reason==='duplicate_depth_level');
   const l=init(t,'frozen');ok(record(l,'stale',o,{...q,bookAt:t+250}));ok(l.accounts.directional.fills===0);
   ok(record(l,'loss',o,q));ok(settle(l,'loss','no',t+601));ok(names.every(n=>l.accounts[n].equityCents===50000-l.windows.loss.entries[n].principalCents-l.windows.loss.entries[n].feeCents));
