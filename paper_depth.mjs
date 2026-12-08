@@ -8,9 +8,10 @@ export function readDepth(asks,book) {
   const levels=fp??legacy??[], bidMultiplier=source==='orderbook_fp'?100:1;
   depthEvidence.bids[opposite]={source,levels,bidMultiplier};
   const seen=new Set(), levelsAtAsk=[];
+  const rawDecimal=v=>typeof v==='number'?Number.isFinite(v)&&v>=0:typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)&&Number.isFinite(Number(v));
   let valid=Array.isArray(levels);
   for(const row of valid?levels:[]){
-   if(!Array.isArray(row)||row.length!==2||row.some(v=>!['string','number'].includes(typeof v)||String(v).trim()==='')){valid=false;break;}
+   if(!Array.isArray(row)||row.length!==2||row.some(v=>!rawDecimal(v))){valid=false;break;}
    const bid=Number(row[0])*bidMultiplier,size=Number(row[1]),key=bid.toFixed(8);
    if(!Number.isFinite(bid)||bid<0||bid>100||!Number.isFinite(size)||size<0||seen.has(key)){valid=false;break;}
    seen.add(key);
@@ -61,6 +62,17 @@ export async function samplePaperQuote({read,clock,wait,deadlineMs}){
 
 async function testRetryTimestamps(){
  let n=0;const ok=(v)=>{if(!v)throw Error('retry timestamp assertion '+(n+1));n++;};
+ // Raw evidence must not turn malformed strings into executable depth.
+ for(const malformed of ['0x31','4.9e1','+49',' 49','49 ','0b110001','-0','0x64','1e2','+100',' 100','100 ']){
+  for(const row of [[malformed,100],[49,malformed]]){
+   const result=readDepth({yes:51,no:51},{orderbook:{no:[row],yes:[[49,100]]}});
+   ok(result.sideAgrees.yes===false&&result.depth.yes===0&&result.askGapCents.yes===null);
+   ok(result.sideAgrees.no===true&&result.depth.no===100);
+   ok(JSON.stringify(result.depthEvidence.bids.no.levels)===JSON.stringify([row]));
+  }
+ }
+ const validDepth=readDepth({yes:51,no:51},{orderbook_fp:{no_dollars:[['0.4900','100.25']]},orderbook:{yes:[[49,100]]}});
+ ok(validDepth.sideAgrees.yes&&validDepth.depth.yes===100.25&&validDepth.sideAgrees.no&&validDepth.depth.no===100);
  let t=100000,i=0;const clock=()=>t,wait=async ms=>{t+=ms;};
  const quote=(sides,tag)=>({status:'ok',quoteAt:100,bookAt:100,sideAgrees:sides,tag,depthEvidence:{tag}});
  const q1=quote({yes:true,no:false},'first'),q2=quote({yes:true,no:true},'second');
