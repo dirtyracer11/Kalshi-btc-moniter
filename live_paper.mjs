@@ -93,7 +93,7 @@ async function marketWithEventFallback(kal,ticker,accept,report=()=>{}){
  try{const r=await kal('/events/'+encodeURIComponent(eventTicker),{with_nested_markets:true},x=>!!candidate(x));const m=candidate(r);if(m){report('recovered');return m;}throw Error('No eligible exact event market');}catch(e){report('unresolved');throw Error('Market and event lookup failed: '+String(primaryError)+'; '+String(e));}
 }
 const eventRecovery=state=>{const s=ledger.scanStats;s.eventLookupFallbacks??={recovered:0,unresolved:0};s.eventLookupFallbacks[state]++;};
-const price=(x,key)=>{const raw=x?.[key+'_dollars']??x?.[key];if(raw==null||String(raw).trim()==='')throw Error('missing quote');const v=x[key+'_dollars']!=null?Number(raw):Number(raw)/100;if(!Number.isFinite(v)||v<0||v>1)throw Error('bad quote');return v};
+const price=(x,key)=>{const raw=x?.[key+'_dollars']??x?.[key];if(raw==null||String(raw).trim()==='')throw Error('missing quote');const valid=typeof raw==='number'?Number.isFinite(raw)&&raw>=0:typeof raw==='string'&&/^\d+(?:\.\d+)?$/.test(raw)&&Number.isFinite(Number(raw));if(!valid)throw Error('bad quote');const v=x[key+'_dollars']!=null?Number(raw):Number(raw)/100;if(!Number.isFinite(v)||v<0||v>1)throw Error('bad quote');return v};
 async function bankQuote(ticker,recordPartial){
  const quoteRequestAt=now();const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));const quoteAt=now();
  if(m.ticker!==ticker||!['active','open'].includes(m.status))return {status:'not_active',quoteAt};
