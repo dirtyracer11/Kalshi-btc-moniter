@@ -89,16 +89,17 @@ jobs:
           git add research-status/live-paper.json
           if ! git diff --cached --quiet; then
             git commit -m "Update live paper ledger"
-            for attempt in 1 2 3; do
-              if git pull --rebase origin main; then
-                if git push origin HEAD:main; then exit 0; fi
-              else
-                git rebase --abort || true
-              fi
-              sleep 2
-            done
-            exit 1
           fi
+          # A failed checkpoint can leave a clean worktree with unpushed commits.
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main; then
+              if git push origin HEAD:main; then exit 0; fi
+            else
+              git rebase --abort || true
+            fi
+            sleep 2
+          done
+          exit 1
 
       # Queue the next single-writer sampler after the final ledger save.
       # Keep cron as fallback; never cancel an active sampler or loop on failures.
