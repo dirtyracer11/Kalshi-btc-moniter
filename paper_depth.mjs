@@ -39,8 +39,9 @@ export async function samplePaperQuote({read,clock,wait,deadlineMs}){
   if(delay)await wait(delay);
   if(clock()+5000>=deadlineMs)break;
   const attemptStartedAtMs=clock();
+  let partialQuoteEvidence;
   try{
-   const q=await read();
+   const q=await read(evidence=>{partialQuoteEvidence=structuredClone(evidence);});
    const attemptFinishedAtMs=clock();
    const usable=q.status==='ok'&&Number.isInteger(q.quoteAt)&&Number.isInteger(q.bookAt)
     &&q.bookAt>=q.quoteAt&&q.bookAt-q.quoteAt<=30&&clock()+5000<deadlineMs;
@@ -50,7 +51,7 @@ export async function samplePaperQuote({read,clock,wait,deadlineMs}){
    if(!best||count>bestCount){best=usable||q.status!=='ok'?q:null;bestCount=count;}
    if(count===2)break;
   }catch(e){
-   attempts.push({attemptStartedAtMs,attemptFinishedAtMs:clock(),status:'error',error:String(e)});
+   attempts.push({attemptStartedAtMs,attemptFinishedAtMs:clock(),status:'error',error:String(e),...(partialQuoteEvidence?{partialQuoteEvidence}:{})});
    // The public getter manages per-host rate-limit backoff.
    if(e.rateLimited||/HTTP 429/.test(String(e)))break;
   }
@@ -87,6 +88,27 @@ async function testRetryTimestamps(){
  ok(i===0&&expired.status==='deadline'&&expired.quoteSampling.attempts.length===0);
  t=400000;const stale=await samplePaperQuote({clock,wait,deadlineMs:410000,read:async()=>{t+=6000;return q2;}});
  ok(stale.quoteSampling.attempts[0].status==='stale_or_late');ok(stale.quoteSampling.attempts[0].attemptFinishedAtMs===406000);
+ // A failed book request retains only the quote from that attempt; it cannot
+ // be selected for a fill or be combined with the book from a later attempt.
+ t=500000;i=0;
+ const partial={ticker:'T',quoteRequestAt:500,quoteAt:500,bookRequestAt:500,rawMarketAsks:{yes:'0.51',no:'0.50'}};
+ const recovered=await samplePaperQuote({clock,wait,deadlineMs:520000,read:async record=>{
+  i++;t+=5;
+  if(i===1){record(partial);partial.rawMarketAsks.yes='0.99';throw Error('HTTP 503');}
+  return {...q2,tag:'fresh'};
+ }});
+ const failed=recovered.quoteSampling.attempts[0];
+ ok(failed.status==='error'&&!failed.snapshot&&failed.partialQuoteEvidence.rawMarketAsks.yes==='0.51');
+ ok(recovered.tag==='fresh'&&recovered.quoteSampling.attempts.length===2);
+ ok(!recovered.partialQuoteEvidence&&!recovered.quoteSampling.attempts[1].partialQuoteEvidence);
+ t=600000;i=0;
+ const limitedPartial=await samplePaperQuote({clock,wait,deadlineMs:620000,read:async record=>{i++;record({...partial,quoteAt:600});throw Error('HTTP 429');}});
+ ok(i===1&&limitedPartial.status==='error'&&!limitedPartial.asks);
+ ok(limitedPartial.quoteSampling.attempts[0].partialQuoteEvidence.quoteAt===600);
+ t=700000;i=0;
+ const allPartial=await samplePaperQuote({clock,wait,deadlineMs:720000,read:async record=>{i++;record({ticker:'T',quoteAt:700+i});throw Error('HTTP 503');}});
+ ok(i===3&&allPartial.status==='error'&&!allPartial.depth);
+ ok(allPartial.quoteSampling.attempts.every((a,j)=>a.partialQuoteEvidence.quoteAt===701+j&&!a.snapshot));
  return n;
 }
 

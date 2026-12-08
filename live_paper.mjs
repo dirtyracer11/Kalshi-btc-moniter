@@ -94,12 +94,15 @@ async function marketWithEventFallback(kal,ticker,accept,report=()=>{}){
 }
 const eventRecovery=state=>{const s=ledger.scanStats;s.eventLookupFallbacks??={recovered:0,unresolved:0};s.eventLookupFallbacks[state]++;};
 const price=(x,key)=>{const raw=x?.[key+'_dollars']??x?.[key];if(raw==null||String(raw).trim()==='')throw Error('missing quote');const v=x[key+'_dollars']!=null?Number(raw):Number(raw)/100;if(!Number.isFinite(v)||v<0||v>1)throw Error('bad quote');return v};
-async function bankQuote(ticker){
+async function bankQuote(ticker,recordPartial){
  const quoteRequestAt=now();const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));const quoteAt=now();
  if(m.ticker!==ticker||!['active','open'].includes(m.status))return {status:'not_active',quoteAt};
+ const partial={ticker,marketStatus:m.status,quoteRequestAt,quoteAt,rawMarketAsks:{yes:m.yes_ask_dollars??m.yes_ask??null,no:m.no_ask_dollars??m.no_ask??null},rawMarketAskFields:{yes:m.yes_ask_dollars!=null?'yes_ask_dollars':'yes_ask',no:m.no_ask_dollars!=null?'no_ask_dollars':'no_ask'}};
+ recordPartial?.(partial);
  const rawAsks=Object.fromEntries(['yes','no'].map(side=>[side,price(m,side+'_ask')]));
  const asks=Object.fromEntries(['yes','no'].map(side=>[side,Math.ceil(100*rawAsks[side]-1e-9)]));
- const bookRequestAt=now();const book=await kal('/markets/'+encodeURIComponent(ticker)+'/orderbook',{depth:10}),bookAt=now();
+ const bookRequestAt=now();recordPartial?.({...partial,rawAsks,asks,bookRequestAt});
+ const book=await kal('/markets/'+encodeURIComponent(ticker)+'/orderbook',{depth:10}),bookAt=now();
  const {depthEvidence,depth,sideAgrees,askGapCents}=readDepth(asks,book);
  return {status:'ok',source:'Kalshi public market and orderbook GET',ticker,marketStatus:m.status,quoteRequestAt,quoteAt,bookRequestAt,bookAt,rawMarketAsks:{yes:m.yes_ask_dollars??m.yes_ask,no:m.no_ask_dollars??m.no_ask},rawAsks,asks,depth,depthEvidence,sideAgrees,askGapCents};
 }
@@ -160,7 +163,7 @@ for(const m of markets){
  if(choices.length||eligibleExperiments.length){
   let q;
   if(!paperPaused()){
-   q=await samplePaperQuote({read:()=>bankQuote(m.ticker),clock:Date.now,
+   q=await samplePaperQuote({read:recordPartial=>bankQuote(m.ticker,recordPartial),clock:Date.now,
     wait:ms=>new Promise(r=>setTimeout(r,ms)),deadlineMs:requestDeadline});
    if(q.status==='error')errors.push({ticker:m.ticker,stage:'bankroll-quote',error:'No usable paired quote snapshot'});
   }
