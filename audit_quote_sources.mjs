@@ -23,6 +23,8 @@ export function auditQuoteSources(windows){
    for(const side of ['yes','no']){
     const field=q.rawMarketAskFields?.[side],raw=q.rawMarketAsks?.[side];
     if(field!==`${side}_ask`&&field!==`${side}_ask_dollars`){err(where,`${side}: unknown field`);continue;}
+    // Distinguish a captured null/malformed value from evidence that was never retained.
+    if(partial&&(!q.rawMarketAsks||!Object.hasOwn(q.rawMarketAsks,side))){err(where,`${side}: raw partial price evidence missing`);continue;}
     // An incomplete quote may retain malformed input without normalized prices.
     if(partial&&!q.rawAsks&&!q.asks)continue;
     const valid=typeof raw==='number'?Number.isFinite(raw)&&raw>=0:typeof raw==='string'&&/^\d+(?:\.\d+)?$/.test(raw)&&Number.isFinite(Number(raw));
@@ -78,6 +80,9 @@ export function testQuoteSources(){
  ok(byClose(legacy,'invalid',null).completeLegacy===0);
  ok(partialAt(missingPartial,undefined,undefined).errors.length===1);
  ok(byClose(q,undefined,undefined).errors.length===0);
+ ok(partialAt({rawMarketAskFields:q.rawMarketAskFields},provenanceRequiredFromClose,undefined).errors.length===2);
+ ok(partialAt({...partial,rawMarketAsks:{yes:null}},provenanceRequiredFromClose,undefined).errors.length===1);
+ ok(partialAt({...partial,rawMarketAsks:{yes:null,no:null}},provenanceRequiredFromClose,undefined).errors.length===0);
  return n;
 }
 
