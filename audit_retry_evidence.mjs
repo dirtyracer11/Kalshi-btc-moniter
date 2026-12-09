@@ -65,7 +65,7 @@ export function auditRetryEvidence(windows) {
     if(start!=null||end!=null)issue('timestamped retry missing raw snapshot');
     else report.legacyMissingSnapshots++;
    }
-   if(a.status==='ok'&&a.snapshot&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)){
+   if(a.snapshot?.status==='ok'&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)){
     if(w.close>=1796499000){
      for(const side of ['yes','no']){
       const b=a.snapshot.depthEvidence?.bids?.[side];
@@ -86,8 +86,8 @@ export function auditRetryEvidence(windows) {
     }
     const {quoteAt,bookAt}=a.snapshot;
     if(w.close>=1796499000&&Number.isSafeInteger(quoteAt)&&Number.isSafeInteger(a.snapshot.bookRequestAt)&&a.snapshot.bookRequestAt<quoteAt)issue('book request precedes quote response');
-    if(Number.isSafeInteger(quoteAt)&&Number.isSafeInteger(bookAt)&&(bookAt<quoteAt||bookAt-quoteAt>30))issue('successful retry violates quote/book freshness');
-    if(Number.isSafeInteger(w.signal)&&end+5000>=(w.signal+240)*1000)issue('successful retry violates entry deadline margin');
+    if(a.status==='ok'&&Number.isSafeInteger(quoteAt)&&Number.isSafeInteger(bookAt)&&(bookAt<quoteAt||bookAt-quoteAt>30))issue('successful retry violates quote/book freshness');
+    if(a.status==='ok'&&Number.isSafeInteger(w.signal)&&end+5000>=(w.signal+240)*1000)issue('successful retry violates entry deadline margin');
    }
    // An otherwise usable snapshot cannot be relabeled stale to conceal a discarded quote.
    if(w.close>=1796499000&&a.status==='stale_or_late'&&a.snapshot?.status==='ok'){
@@ -115,11 +115,11 @@ export function auditRetryEvidence(windows) {
    if(a.snapshot&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)){
     for(const [requestKey,responseKey] of [['quoteRequestAt','quoteAt'],['bookRequestAt','bookAt']]){
      const request=a.snapshot[requestKey],response=a.snapshot[responseKey];
-     if((a.status==='ok'||request!=null)&&(!Number.isSafeInteger(request)||request<Math.floor(start/1000)||request>Math.floor(end/1000)||(Number.isSafeInteger(response)&&request>response)))issue('invalid request chronology: '+requestKey);
+     if((a.snapshot.status==='ok'||request!=null)&&(!Number.isSafeInteger(request)||request<Math.floor(start/1000)||request>Math.floor(end/1000)||(Number.isSafeInteger(response)&&request>response)))issue('invalid request chronology: '+requestKey);
     }
     for(const key of ['quoteAt','bookAt']){
      const at=a.snapshot[key];
-     if((a.status==='ok'||at!=null)&&(!Number.isSafeInteger(at)||at<Math.floor(start/1000)||at>Math.floor(end/1000)))issue('snapshot timestamp outside retry interval: '+key);
+     if((a.snapshot.status==='ok'||at!=null)&&(!Number.isSafeInteger(at)||at<Math.floor(start/1000)||at>Math.floor(end/1000)))issue('snapshot timestamp outside retry interval: '+key);
     }
    }
   }
@@ -282,6 +282,12 @@ export function testRetryEvidenceAudit(){
  ok(!staleCase({...validSnapshot,bookAt:131,bookRequestAt:131},100,131100).issues.some(x=>x.message==='usable snapshot mislabeled stale or late'));
  ok(!staleCase(validSnapshot,100,335000).issues.some(x=>x.message==='usable snapshot mislabeled stale or late'));
  ok(!staleCase({...validSnapshot,bookAt:99}).issues.some(x=>x.message==='usable snapshot mislabeled stale or late'));
+ // Discarded complete snapshots still need the original raw depth and request timestamps.
+ ok(staleCase({...validSnapshot,depthEvidence:undefined,bookAt:131,bookRequestAt:131},100,131100).issues.some(x=>x.message==='missing or invalid raw depth evidence: yes'));
+ ok(staleCase({...validSnapshot,quoteRequestAt:undefined},100,335000).issues.some(x=>x.message==='invalid request chronology: quoteRequestAt'));
+ ok(staleCase({...validSnapshot,bookAt:undefined},100,335000).issues.some(x=>x.message==='snapshot timestamp outside retry interval: bookAt'));
+ ok(staleCase({...validSnapshot,quoteAt:101,bookAt:132,bookRequestAt:100},100,132100).issues.some(x=>x.message==='book request precedes quote response'));
+ ok(staleCase({...validSnapshot,bookAt:131,bookRequestAt:131},100,131100).issues.length===0);
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
