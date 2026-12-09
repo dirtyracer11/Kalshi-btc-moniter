@@ -8,6 +8,7 @@ import {spawnSync} from 'node:child_process';
 import {readDepth,samplePaperQuote,testRetryTimestamps} from './paper_depth.mjs';
 import {verifyPaperBalances} from './paper_ledger_integrity.mjs';
 import {update} from './spot_forecast.mjs';
+import {auditQuoteSources,testQuoteSources} from './audit_quote_sources.mjs';
 
 test('checks depth per side and rejects mismatches or corrupt rows',()=>{
  const d=readDepth({yes:51,no:52},{orderbook_fp:{no_dollars:[['0.49','20']]},orderbook:{yes:[[48,30]]}});
@@ -143,4 +144,14 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
 // Run the full timestamp, partial evidence, malformed-depth and identity retry suite in CI.
 test('full depth and retry evidence regression suite',async()=>{
  assert.ok(await testRetryTimestamps()>=102);
+});
+
+// Audit persisted price provenance without changing historical records.
+test('quote source provenance: regression cases and stored paper evidence',()=>{
+ assert.ok(testQuoteSources()>=15);
+ const ledger=JSON.parse(readFileSync(new URL('./research-status/live-paper.json',import.meta.url),'utf8'));
+ assert.equal(ledger.paperOnly,true);
+ const report=auditQuoteSources(ledger.bankrollResearch500Sized.windows);
+ assert.ok(report.completeWithFields>0,'missing modern quote provenance');
+ assert.deepEqual(report.errors,[]);
 });
