@@ -95,8 +95,11 @@ async function marketWithEventFallback(kal,ticker,accept,report=()=>{}){
 const eventRecovery=state=>{const s=ledger.scanStats;s.eventLookupFallbacks??={recovered:0,unresolved:0};s.eventLookupFallbacks[state]++;};
 const price=(x,key)=>{const raw=x?.[key+'_dollars']??x?.[key];if(raw==null||String(raw).trim()==='')throw Error('missing quote');const valid=typeof raw==='number'?Number.isFinite(raw)&&raw>=0:typeof raw==='string'&&/^\d+(?:\.\d+)?$/.test(raw)&&Number.isFinite(Number(raw));if(!valid)throw Error('bad quote');const v=x[key+'_dollars']!=null?Number(raw):Number(raw)/100;if(!Number.isFinite(v)||v<0||v>1)throw Error('bad quote');return v};
 async function bankQuote(ticker,recordPartial){
- const quoteRequestAt=now();const {market:m}=await kal('/markets/'+encodeURIComponent(ticker));const quoteAt=now();
- if(m.ticker!==ticker||!['active','open'].includes(m.status))return {status:'not_active',quoteAt};
+ const quoteRequestAt=now();const response=await kal('/markets/'+encodeURIComponent(ticker),{},x=>x?.market?.ticker===ticker);const quoteAt=now(),m=response?.market;
+ // A missing or wrong market is not evidence that the requested market closed.
+ // Preserve the returned identity, retry the pair, and never read depth for it.
+ if(m?.ticker!==ticker)return {status:'market_identity_mismatch',ticker,returnedTicker:m?.ticker??null,marketStatus:m?.status??null,quoteRequestAt,quoteAt,rawMarketAsks:{yes:m?.yes_ask_dollars??m?.yes_ask??null,no:m?.no_ask_dollars??m?.no_ask??null}};
+ if(!['active','open'].includes(m.status))return {status:'not_active',ticker,marketStatus:m.status,quoteRequestAt,quoteAt};
  const partial={ticker,marketStatus:m.status,quoteRequestAt,quoteAt,rawMarketAsks:{yes:m.yes_ask_dollars??m.yes_ask??null,no:m.no_ask_dollars??m.no_ask??null},rawMarketAskFields:{yes:m.yes_ask_dollars!=null?'yes_ask_dollars':'yes_ask',no:m.no_ask_dollars!=null?'no_ask_dollars':'no_ask'}};
  recordPartial?.(partial);
  const rawAsks=Object.fromEntries(['yes','no'].map(side=>[side,price(m,side+'_ask')]));
