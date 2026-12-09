@@ -15,6 +15,7 @@ export function auditQuoteSources(windows){
    if(!complete&&!partial)continue;
    const q=complete?a.snapshot:a.partialQuoteEvidence,where=`${ticker}:${i}`;
    if(!Object.hasOwn(q,'rawMarketAskFields')){
+    if(!Number.isSafeInteger(w.signal)&&!Number.isSafeInteger(w.close)){err(where,'cannot establish legacy provenance: both window timestamps missing or invalid');continue;}
     if((Number.isSafeInteger(w.signal)&&w.signal>=provenanceRequiredFromSignal)||(Number.isSafeInteger(w.close)&&w.close>=provenanceRequiredFromClose)){err(where,'missing required price-field provenance after verified rollout');continue;}
     result[complete?'completeLegacy':'partialLegacy']++;continue;
    }
@@ -37,7 +38,7 @@ export function auditQuoteSources(windows){
 export function testQuoteSources(){
  let n=0;const ok=v=>{if(!v)throw Error(`quote provenance test ${n+1}`);n++};
  const q={status:'ok',rawMarketAskFields:{yes:'yes_ask_dollars',no:'no_ask'},rawMarketAsks:{yes:'0.5125',no:48},rawAsks:{yes:.5125,no:.48},asks:{yes:52,no:48}};
- const run=a=>auditQuoteSources({T:{execution:{quoteSampling:{attempts:[a]}}}});
+ const run=a=>auditQuoteSources({T:{signal:provenanceRequiredFromSignal-900,execution:{quoteSampling:{attempts:[a]}}}});
  ok(run({snapshot:q}).errors.length===0);
  ok(run({snapshot:q}).completeWithFields===1);
  const legacy={...q};delete legacy.rawMarketAskFields;
@@ -73,6 +74,10 @@ export function testQuoteSources(){
  ok(partialAt(missingPartial,undefined,provenanceRequiredFromSignal).errors.length===1);
  ok(partialAt(partial,provenanceRequiredFromClose,undefined).errors.length===0);
  ok(partialAt({...q,status:undefined},provenanceRequiredFromClose,undefined).partialWithFields===1);
+ ok(byClose(legacy,undefined,undefined).errors.length===1);
+ ok(byClose(legacy,'invalid',null).completeLegacy===0);
+ ok(partialAt(missingPartial,undefined,undefined).errors.length===1);
+ ok(byClose(q,undefined,undefined).errors.length===0);
  return n;
 }
 
