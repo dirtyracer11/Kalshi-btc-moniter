@@ -30,6 +30,7 @@ export function auditRetryEvidence(windows) {
   const q=w.execution, rawAttempts=q?.quoteSampling?.attempts;
   if(rawAttempts!=null&&!Array.isArray(rawAttempts))report.issues.push({ticker,message:'invalid retry trail type'});
   const attempts=Array.isArray(rawAttempts)?rawAttempts:[];
+  if(w.close>=1796499000&&!['ok','not_active','market_identity_mismatch','error','deadline','paper_paused'].includes(q?.status))report.issues.push({ticker,message:'invalid modern selected execution status'});
   if(w.close>=1796499000&&attempts.length>3)report.issues.push({ticker,message:'retry count exceeds three-attempt policy'});
   let previousEnd=-Infinity;
   for(const [i,a] of attempts.entries()){
@@ -233,6 +234,11 @@ export function testRetryEvidenceAudit(){
  ok(auditRetryEvidence(errorSnapshot).issues.some(x=>x.message==='failed retry must retain error evidence rather than a snapshot'));
  const arraySnapshot=make({...failed,snapshot:[]},{status:'error'});arraySnapshot.T.close=1796500000;
  ok(auditRetryEvidence(arraySnapshot).issues.some(x=>x.message==='invalid modern snapshot status or shape'));
+ const invalidSelected=make(failed,{status:'corrupt'});invalidSelected.T.close=1796500000;
+ ok(auditRetryEvidence(invalidSelected).issues.some(x=>x.message==='invalid modern selected execution status'));
+ const missingSelected=structuredClone(invalidSelected);delete missingSelected.T.execution.status;
+ ok(auditRetryEvidence(missingSelected).issues.some(x=>x.message==='invalid modern selected execution status'));
+ ok(!auditRetryEvidence(allFailed).issues.some(x=>x.message==='invalid modern selected execution status'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
