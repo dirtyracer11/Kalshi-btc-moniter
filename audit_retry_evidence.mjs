@@ -89,6 +89,22 @@ export function auditRetryEvidence(windows) {
     if(Number.isSafeInteger(quoteAt)&&Number.isSafeInteger(bookAt)&&(bookAt<quoteAt||bookAt-quoteAt>30))issue('successful retry violates quote/book freshness');
     if(Number.isSafeInteger(w.signal)&&end+5000>=(w.signal+240)*1000)issue('successful retry violates entry deadline margin');
    }
+   // A failed book request can retain a partial quote, but it is never a complete snapshot.
+   if(w.close>=1796499000&&a.partialQuoteEvidence!=null){
+    const p=a.partialQuoteEvidence;
+    if(a.status!=='error'||a.snapshot!=null)issue('partial quote attached to nonfailed retry or complete snapshot');
+    if(typeof p!=='object'||Array.isArray(p))issue('invalid partial quote shape');
+    else {
+     if(p.ticker!==ticker)issue('partial quote ticker mismatch');
+     if(!['active','open'].includes(p.marketStatus))issue('invalid partial quote market status');
+     if(Number.isSafeInteger(start)&&Number.isSafeInteger(end)){
+      const inInterval=t=>Number.isSafeInteger(t)&&t>=Math.floor(start/1000)&&t<=Math.floor(end/1000);
+      if(!inInterval(p.quoteRequestAt)||!inInterval(p.quoteAt)||p.quoteRequestAt>p.quoteAt)issue('invalid partial quote chronology');
+      if(p.bookRequestAt!=null&&(!inInterval(p.bookRequestAt)||p.bookRequestAt<p.quoteAt))issue('invalid partial book request chronology');
+     }
+     if(p.bookAt!=null||p.depthEvidence!=null)issue('partial quote contains completed book evidence');
+    }
+   }
    if(a.snapshot&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)){
     for(const [requestKey,responseKey] of [['quoteRequestAt','quoteAt'],['bookRequestAt','bookAt']]){
      const request=a.snapshot[requestKey],response=a.snapshot[responseKey];
@@ -239,6 +255,18 @@ export function testRetryEvidenceAudit(){
  const missingSelected=structuredClone(invalidSelected);delete missingSelected.T.execution.status;
  ok(auditRetryEvidence(missingSelected).issues.some(x=>x.message==='invalid modern selected execution status'));
  ok(!auditRetryEvidence(allFailed).issues.some(x=>x.message==='invalid modern selected execution status'));
+ const partial={ticker:'T',marketStatus:'active',quoteRequestAt:100,quoteAt:100,rawMarketAsks:{yes:'0.51',no:'0.50'}};
+ const partialCase=(p,a=failed)=>{const x=make({...a,partialQuoteEvidence:p},{status:'error'});x.T.close=1796500000;return auditRetryEvidence(x);};
+ ok(partialCase(partial).issues.length===0);
+ ok(partialCase({...partial,bookRequestAt:100}).issues.length===0);
+ ok(partialCase({...partial,ticker:'WRONG'}).issues.some(x=>x.message==='partial quote ticker mismatch'));
+ ok(partialCase({...partial,marketStatus:'settled'}).issues.some(x=>x.message==='invalid partial quote market status'));
+ ok(partialCase({...partial,quoteRequestAt:99}).issues.some(x=>x.message==='invalid partial quote chronology'));
+ ok(partialCase({...partial,quoteAt:101}).issues.some(x=>x.message==='invalid partial quote chronology'));
+ ok(partialCase({...partial,bookRequestAt:99}).issues.some(x=>x.message==='invalid partial book request chronology'));
+ ok(partialCase({...partial,bookAt:100}).issues.some(x=>x.message==='partial quote contains completed book evidence'));
+ ok(partialCase([]).issues.some(x=>x.message==='invalid partial quote shape'));
+ ok(partialCase(partial,{...attempt,snapshot:validSnapshot}).issues.some(x=>x.message==='partial quote attached to nonfailed retry or complete snapshot'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
