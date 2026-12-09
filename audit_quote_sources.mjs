@@ -1,6 +1,9 @@
 // Read-only audit of stored API price-field provenance. Legacy missing fields are counted, not inferred.
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+// First verified production window with original price-field provenance (2026-12-09 05:05 UTC).
+// Pin this to the signal, not the attempt timestamp: losing both fields must not hide a regression.
+const provenanceRequiredFromSignal=1796792700;
 export function auditQuoteSources(windows){
  const result={completeWithFields:0,completeLegacy:0,partialWithFields:0,partialLegacy:0,errors:[]};
  const err=(where,why)=>result.errors.push({where,why});
@@ -10,7 +13,10 @@ export function auditQuoteSources(windows){
    const partial=!complete&&a.partialQuoteEvidence!=null;
    if(!complete&&!partial)continue;
    const q=complete?a.snapshot:a.partialQuoteEvidence,where=`${ticker}:${i}`;
-   if(!Object.hasOwn(q,'rawMarketAskFields')){result[complete?'completeLegacy':'partialLegacy']++;continue;}
+   if(!Object.hasOwn(q,'rawMarketAskFields')){
+    if(complete&&Number.isSafeInteger(w.signal)&&w.signal>=provenanceRequiredFromSignal){err(where,'missing required price-field provenance after verified rollout');continue;}
+    result[complete?'completeLegacy':'partialLegacy']++;continue;
+   }
    result[complete?'completeWithFields':'partialWithFields']++;
    for(const side of ['yes','no']){
     const field=q.rawMarketAskFields?.[side],raw=q.rawMarketAsks?.[side];
@@ -48,6 +54,11 @@ export function testQuoteSources(){
  ok(run({partialQuoteEvidence:{...q,asks:{...q.asks,no:49}}}).errors.length===1);
  ok(run({snapshot:{status:'market_identity_mismatch'}}).errors.length===0);
  ok(run({snapshot:{...q,rawMarketAskFields:null}}).errors.length===2);
+ const at=(snapshot,signal)=>auditQuoteSources({T:{signal,execution:{quoteSampling:{attempts:[{snapshot}]}}}});
+ ok(at(legacy,provenanceRequiredFromSignal-1).completeLegacy===1);
+ ok(at(legacy,provenanceRequiredFromSignal).errors.length===1);
+ ok(at(legacy,provenanceRequiredFromSignal+900).completeLegacy===0);
+ ok(at(q,provenanceRequiredFromSignal).errors.length===0);
  return n;
 }
 
