@@ -2,7 +2,8 @@
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 // First verified production window with original price-field provenance (2026-12-09 05:05 UTC).
-// Pin this to the signal, not the attempt timestamp: losing both fields must not hide a regression.
+// Use both immutable window times, not attempt timestamps: losing signal or quote fields must not hide a regression.
+const provenanceRequiredFromClose=1796793300;
 const provenanceRequiredFromSignal=1796792700;
 export function auditQuoteSources(windows){
  const result={completeWithFields:0,completeLegacy:0,partialWithFields:0,partialLegacy:0,errors:[]};
@@ -14,7 +15,7 @@ export function auditQuoteSources(windows){
    if(!complete&&!partial)continue;
    const q=complete?a.snapshot:a.partialQuoteEvidence,where=`${ticker}:${i}`;
    if(!Object.hasOwn(q,'rawMarketAskFields')){
-    if(complete&&Number.isSafeInteger(w.signal)&&w.signal>=provenanceRequiredFromSignal){err(where,'missing required price-field provenance after verified rollout');continue;}
+    if(complete&&((Number.isSafeInteger(w.signal)&&w.signal>=provenanceRequiredFromSignal)||(Number.isSafeInteger(w.close)&&w.close>=provenanceRequiredFromClose))){err(where,'missing required price-field provenance after verified rollout');continue;}
     result[complete?'completeLegacy':'partialLegacy']++;continue;
    }
    result[complete?'completeWithFields':'partialWithFields']++;
@@ -59,6 +60,12 @@ export function testQuoteSources(){
  ok(at(legacy,provenanceRequiredFromSignal).errors.length===1);
  ok(at(legacy,provenanceRequiredFromSignal+900).completeLegacy===0);
  ok(at(q,provenanceRequiredFromSignal).errors.length===0);
+ const byClose=(snapshot,close,signal)=>auditQuoteSources({T:{close,signal,execution:{quoteSampling:{attempts:[{snapshot}]}}}});
+ ok(byClose(legacy,provenanceRequiredFromClose-900,undefined).completeLegacy===1);
+ ok(byClose(legacy,provenanceRequiredFromClose,undefined).errors.length===1);
+ ok(byClose(legacy,provenanceRequiredFromClose,provenanceRequiredFromSignal-900).errors.length===1);
+ ok(byClose(legacy,provenanceRequiredFromClose,'invalid').errors.length===1);
+ ok(byClose(q,provenanceRequiredFromClose,undefined).errors.length===0);
  return n;
 }
 
