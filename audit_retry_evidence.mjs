@@ -89,6 +89,13 @@ export function auditRetryEvidence(windows) {
     if(Number.isSafeInteger(quoteAt)&&Number.isSafeInteger(bookAt)&&(bookAt<quoteAt||bookAt-quoteAt>30))issue('successful retry violates quote/book freshness');
     if(Number.isSafeInteger(w.signal)&&end+5000>=(w.signal+240)*1000)issue('successful retry violates entry deadline margin');
    }
+   // An otherwise usable snapshot cannot be relabeled stale to conceal a discarded quote.
+   if(w.close>=1796499000&&a.status==='stale_or_late'&&a.snapshot?.status==='ok'){
+    const {quoteAt,bookAt}=a.snapshot;
+    if(Number.isSafeInteger(quoteAt)&&Number.isSafeInteger(bookAt)&&bookAt>=quoteAt&&bookAt-quoteAt<=30&&
+       Number.isSafeInteger(w.signal)&&Number.isSafeInteger(end)&&end+5000<(w.signal+240)*1000)
+     issue('usable snapshot mislabeled stale or late');
+   }
    // A failed book request can retain a partial quote, but it is never a complete snapshot.
    if(w.close>=1796499000&&a.partialQuoteEvidence!=null){
     const p=a.partialQuoteEvidence;
@@ -267,6 +274,14 @@ export function testRetryEvidenceAudit(){
  ok(partialCase({...partial,bookAt:100}).issues.some(x=>x.message==='partial quote contains completed book evidence'));
  ok(partialCase([]).issues.some(x=>x.message==='invalid partial quote shape'));
  ok(partialCase(partial,{...attempt,snapshot:validSnapshot}).issues.some(x=>x.message==='partial quote attached to nonfailed retry or complete snapshot'));
+ const staleCase=(q,signal=100,end=100100)=>{
+  const x=make({...attempt,...q,status:'stale_or_late',snapshot:q,attemptFinishedAtMs:end},{status:'error'});
+  x.T.close=1796500000;x.T.signal=signal;return auditRetryEvidence(x);
+ };
+ ok(staleCase(validSnapshot).issues.some(x=>x.message==='usable snapshot mislabeled stale or late'));
+ ok(!staleCase({...validSnapshot,bookAt:131,bookRequestAt:131},100,131100).issues.some(x=>x.message==='usable snapshot mislabeled stale or late'));
+ ok(!staleCase(validSnapshot,100,335000).issues.some(x=>x.message==='usable snapshot mislabeled stale or late'));
+ ok(!staleCase({...validSnapshot,bookAt:99}).issues.some(x=>x.message==='usable snapshot mislabeled stale or late'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
