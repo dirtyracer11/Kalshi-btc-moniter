@@ -36,6 +36,11 @@ export function auditRetryEvidence(windows) {
    report.attempts++;
    const issue=msg=>report.issues.push({ticker,attempt:i,message:msg});
    if(!a||typeof a!=='object'||Array.isArray(a)){issue('invalid retry attempt record');continue;}
+   if(w.close>=1796499000){
+    if(!['ok','stale_or_late','error','not_active','market_identity_mismatch'].includes(a.status))issue('invalid modern retry status');
+    if(a.snapshot!=null&&(typeof a.snapshot!=='object'||Array.isArray(a.snapshot)||!['ok','not_active','market_identity_mismatch'].includes(a.snapshot.status)))issue('invalid modern snapshot status or shape');
+    if(a.status==='error'&&a.snapshot!=null)issue('failed retry must retain error evidence rather than a snapshot');
+   }
    if(w.close>=1796499000&&i<attempts.length-1){
     if(a.status==='not_active'||(a.status==='ok'&&a.sideAgrees?.yes===true&&a.sideAgrees?.no===true)||(a.status==='error'&&/HTTP 429/.test(String(a.error))))issue('retry continued after terminal attempt');
    }
@@ -221,6 +226,13 @@ export function testRetryEvidenceAudit(){
  earlyCase.T.signal=100;ok(!auditRetryEvidence(earlyCase).issues.some(x=>x.message==='retry began before signal time'));
  earlyCase.T.predictionObservedAt=101;ok(auditRetryEvidence(earlyCase).issues.some(x=>x.message==='retry began before prediction observation'));
  earlyCase.T.predictionObservedAt=100;ok(!auditRetryEvidence(earlyCase).issues.some(x=>x.message==='retry began before prediction observation'));
+ const unknownStatus={T:{close:1796500000,execution:{status:'unknown',quoteSampling:{attempts:[{status:'unknown',attemptStartedAtMs:100000,attemptFinishedAtMs:100100,snapshot:{ticker:'T',status:'unknown'}}]}}}};
+ ok(auditRetryEvidence(unknownStatus).issues.some(x=>x.message==='invalid modern retry status'));
+ ok(auditRetryEvidence(unknownStatus).issues.some(x=>x.message==='invalid modern snapshot status or shape'));
+ const errorSnapshot=make({...failed,snapshot:{ticker:'T',status:'error'}},{status:'error'});errorSnapshot.T.close=1796500000;
+ ok(auditRetryEvidence(errorSnapshot).issues.some(x=>x.message==='failed retry must retain error evidence rather than a snapshot'));
+ const arraySnapshot=make({...failed,snapshot:[]},{status:'error'});arraySnapshot.T.close=1796500000;
+ ok(auditRetryEvidence(arraySnapshot).issues.some(x=>x.message==='invalid modern snapshot status or shape'));
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
