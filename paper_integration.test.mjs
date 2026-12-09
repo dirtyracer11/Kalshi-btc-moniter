@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {readDepth,samplePaperQuote} from './paper_depth.mjs';
+import {readDepth,samplePaperQuote,testRetryTimestamps} from './paper_depth.mjs';
 import {verifyPaperBalances} from './paper_ledger_integrity.mjs';
 import {update} from './spot_forecast.mjs';
 
@@ -138,4 +138,9 @@ test('real paper entry point: 12 accounts, pause, settlement on restart, and rec
  l=run(base+3010,'open');
  assert.equal(l.lastPaperGate.reason,'remote_enabled');
  assert.equal(Object.values(group().windows)[3].entries.directional.state,'pending');
+});
+
+// Run the full timestamp, partial evidence, malformed-depth and identity retry suite in CI.
+test('full depth and retry evidence regression suite',async()=>{
+ assert.ok(await testRetryTimestamps()>=102);
 });
