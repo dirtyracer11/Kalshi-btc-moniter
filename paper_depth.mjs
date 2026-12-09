@@ -109,6 +109,18 @@ async function testRetryTimestamps(){
  const allPartial=await samplePaperQuote({clock,wait,deadlineMs:720000,read:async record=>{i++;record({ticker:'T',quoteAt:700+i});throw Error('HTTP 503');}});
  ok(i===3&&allPartial.status==='error'&&!allPartial.depth);
  ok(allPartial.quoteSampling.attempts.every((a,j)=>a.partialQuoteEvidence.quoteAt===701+j&&!a.snapshot));
+ // Wrong market identity is retryable, never eligible for a fill.
+ t=800000;i=0;
+ const wrong={status:'market_identity_mismatch',ticker:'T',returnedTicker:'OTHER',marketStatus:'settled',rawMarketAsks:{yes:'0.99',no:'0.01'}};
+ const identityRecovered=await samplePaperQuote({clock,wait,deadlineMs:820000,read:async()=>{i++;t+=5;return i===1?wrong:{...q2,tag:'identity-recovered'};}});
+ ok(i===2&&identityRecovered.status==='ok'&&identityRecovered.tag==='identity-recovered');
+ ok(identityRecovered.quoteSampling.attempts[0].snapshot.returnedTicker==='OTHER');
+ ok(identityRecovered.quoteSampling.attempts[0].snapshot.marketStatus==='settled');
+ ok(identityRecovered.quoteSampling.attempts[0].status==='market_identity_mismatch');
+ t=900000;i=0;
+ const identityFailed=await samplePaperQuote({clock,wait,deadlineMs:920000,read:async()=>{i++;return wrong;}});
+ ok(i===3&&identityFailed.status==='market_identity_mismatch'&&!identityFailed.depth&&!identityFailed.asks);
+ ok(identityFailed.quoteSampling.attempts.every(a=>a.snapshot.ticker==='T'&&a.snapshot.returnedTicker==='OTHER'));
  return n;
 }
 
