@@ -107,7 +107,7 @@ async function bankQuote(ticker,recordPartial){
  const bookRequestAt=now();recordPartial?.({...partial,rawAsks,asks,bookRequestAt});
  const book=await kal('/markets/'+encodeURIComponent(ticker)+'/orderbook',{depth:10}),bookAt=now();
  const {depthEvidence,depth,sideAgrees,askGapCents}=readDepth(asks,book);
- return {status:'ok',source:'Kalshi public market and orderbook GET',ticker,marketStatus:m.status,quoteRequestAt,quoteAt,bookRequestAt,bookAt,rawMarketAsks:{yes:m.yes_ask_dollars??m.yes_ask,no:m.no_ask_dollars??m.no_ask},rawAsks,asks,depth,depthEvidence,sideAgrees,askGapCents};
+ return {status:'ok',source:'Kalshi public market and orderbook GET',ticker,marketStatus:m.status,quoteRequestAt,quoteAt,bookRequestAt,bookAt,rawMarketAsks:partial.rawMarketAsks,rawMarketAskFields:partial.rawMarketAskFields,rawAsks,asks,depth,depthEvidence,sideAgrees,askGapCents};
 }
 const fee=p=>Math.ceil(7*p*(100-p)/10000);
 function prediction(x,mid){const z=[1,...x.map((v,j)=>Math.max(-5,Math.min(5,(v-model.mean[j])/model.sd[j])))];const p=clamp(mid);return clamp(1/(1+Math.exp(-Math.log(p/(1-p))-model.w.reduce((s,v,j)=>s+v*z[j],0))));}
