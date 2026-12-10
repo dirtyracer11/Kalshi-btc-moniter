@@ -123,7 +123,20 @@ export function auditRetryEvidence(windows) {
     }
    }
   }
-  if(w.close>=1796499000&&q?.status!=='ok'&&q?.status!=='paper_paused'&&attempts.some(a=>a?.status==='ok'&&a.snapshot?.status==='ok'))report.issues.push({ticker,message:'usable retry discarded without selected snapshot'});
+  // A terminal non-active market vetoes earlier usable snapshots; it must
+  // not be reported as a lost quote or permit a simulated position.
+  const terminal=attempts[attempts.length-1];
+  const inactive=terminal?.status==='not_active'&&terminal.snapshot?.status==='not_active';
+  if(w.close>=1796499000){
+   if(inactive){
+    if(q?.status!=='paper_paused'){
+     const {quoteSampling,...selected}=q??{};
+     if(!same(terminal.snapshot,selected))report.issues.push({ticker,message:'terminal inactive snapshot not selected'});
+    }
+    if(Object.values(w.entries??{}).some(e=>['pending','settled'].includes(e?.state)))report.issues.push({ticker,message:'filled position despite terminal inactive market'});
+   }else if(q?.status==='not_active')report.issues.push({ticker,message:'selected inactive status lacks terminal snapshot'});
+   if(!inactive&&q?.status!=='ok'&&q?.status!=='paper_paused'&&attempts.some(a=>a?.status==='ok'&&a.snapshot?.status==='ok'))report.issues.push({ticker,message:'usable retry discarded without selected snapshot'});
+  }
   if(q?.status==='ok'&&(w.close>=1796499000||attempts.some(a=>a?.snapshot))){
    const {quoteSampling,...selected}=q;
    if(attempts.some(a=>a?.status==='ok'&&a.snapshot&&same(a.snapshot,selected)))report.selectedMatched++;
@@ -288,6 +301,23 @@ export function testRetryEvidenceAudit(){
  ok(staleCase({...validSnapshot,bookAt:undefined},100,335000).issues.some(x=>x.message==='snapshot timestamp outside retry interval: bookAt'));
  ok(staleCase({...validSnapshot,quoteAt:101,bookAt:132,bookRequestAt:100},100,132100).issues.some(x=>x.message==='book request precedes quote response'));
  ok(staleCase({...validSnapshot,bookAt:131,bookRequestAt:131},100,131100).issues.length===0);
+ // A later closed-market response vetoes an earlier usable one-sided quote.
+ const earlier={...validSnapshot,sideAgrees:{yes:true,no:false}};
+ const inactive={ticker:'T',status:'not_active',marketStatus:'closed',quoteRequestAt:101,quoteAt:101};
+ const inactiveCase=make({...attempt,...earlier,snapshot:earlier},inactive);
+ inactiveCase.T.close=1796500000;
+ inactiveCase.T.execution.quoteSampling.attempts.push({...inactive,snapshot:inactive,attemptStartedAtMs:101000,attemptFinishedAtMs:101100});
+ ok(auditRetryEvidence(inactiveCase).issues.length===0);
+ const corruptInactive=structuredClone(inactiveCase);corruptInactive.T.execution.marketStatus='active';
+ ok(auditRetryEvidence(corruptInactive).issues.some(x=>x.message==='terminal inactive snapshot not selected'));
+ const fillInactive=structuredClone(inactiveCase);fillInactive.T.entries={directional:{state:'pending'}};
+ ok(auditRetryEvidence(fillInactive).issues.some(x=>x.message==='filled position despite terminal inactive market'));
+ const fakeInactive=structuredClone(inactiveCase);fakeInactive.T.execution.quoteSampling.attempts.pop();
+ ok(auditRetryEvidence(fakeInactive).issues.some(x=>x.message==='selected inactive status lacks terminal snapshot'));
+ const ignoredInactive=structuredClone(inactiveCase);ignoredInactive.T.execution={...earlier,quoteSampling:ignoredInactive.T.execution.quoteSampling};
+ ok(auditRetryEvidence(ignoredInactive).issues.some(x=>x.message==='terminal inactive snapshot not selected'));
+ const pausedInactive=structuredClone(inactiveCase);pausedInactive.T.execution={status:'paper_paused',reason:'remote_paper_pause',quoteSampling:pausedInactive.T.execution.quoteSampling};
+ ok(auditRetryEvidence(pausedInactive).issues.length===0);
  return n;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
