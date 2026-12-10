@@ -4,8 +4,14 @@ import {pathToFileURL} from 'node:url';
 function auditCoverageGaps(ledger) {
  if(ledger.paperOnly!==true)throw Error('Expected paper-only ledger');
  const c=ledger.predictionCoverage, roll=c?.rolling24h;
- if(!Number.isSafeInteger(c?.asOf)||!Array.isArray(c.windows)||!roll)throw Error('Missing coverage evidence');
+ if(!Number.isSafeInteger(c?.asOf)||!Number.isSafeInteger(c.start)||c.start>c.asOf||!Array.isArray(c.windows)||!roll)throw Error('Missing coverage evidence');
  const rows=c.windows.filter(w=>w.close>c.asOf-86400&&w.close<=c.asOf).sort((a,b)=>a.close-b.close);
+ // Independently derive the eligible close grid; a self-consistent truncated
+ // summary must not conceal missing windows.
+ const first=Math.max(Math.ceil((c.start+600)/900)*900,(Math.floor((c.asOf-86400)/900)+1)*900);
+ const lastClose=Math.floor(c.asOf/900)*900;
+ const expectedCount=Math.max(0,Math.floor((lastClose-first)/900)+1);
+ if(rows.length!==expectedCount||rows.some((w,i)=>w.close!==first+i*900))throw Error('Incomplete rolling close grid');
  const seen=new Set();let predicted=0;const gaps=[];
  for(const w of rows){
   if(!Number.isSafeInteger(w.close)||w.close%900||typeof w.ticker!=='string'||seen.has(w.close))throw Error('Invalid or duplicate window');
@@ -30,7 +36,7 @@ function testCoverageGaps(){
  const t=1800000000,ticker=i=>'T'+i;
  const err='Error: Market and event lookup failed: Error: Both public hosts failed: Error: HTTP 404; Error: HTTP 404; Error: Both public hosts failed: Error: HTTP 404; Error: HTTP 404';
  const rows=[0,1,2,3,4].map(i=>({ticker:ticker(i),close:t+i*900,state:i===2?'predicted':'missed',cause:i===2?null:'direct_lookup_error'}));
- const ledger={paperOnly:true,predictionCoverage:{asOf:t+3600,windows:rows,rolling24h:{expected:5,predicted:1,missed:4,missedTickers:['T0','T1','T3','T4']}},decisions:{T0:{error:err,checks:60},T1:{error:'HTTP 404 and HTTP 429',checks:3}}};
+ const ledger={paperOnly:true,predictionCoverage:{start:t-600,asOf:t+3600,windows:rows,rolling24h:{expected:5,predicted:1,missed:4,missedTickers:['T0','T1','T3','T4']}},decisions:{T0:{error:err,checks:60},T1:{error:'HTTP 404 and HTTP 429',checks:3}}};
  const before=JSON.stringify(ledger),r=auditCoverageGaps(ledger);
  ok(r.expected===5&&r.predicted===1&&r.missed===4);
  ok(r.gaps.length===2&&r.gaps[0].windows.length===2&&r.gaps[1].windows.length===2);
@@ -45,6 +51,9 @@ function testCoverageGaps(){
  ok(rejects({...ledger,predictionCoverage:{...ledger.predictionCoverage,rolling24h:{...ledger.predictionCoverage.rolling24h,missed:3}}}));
  ok(rejects({...ledger,predictionCoverage:{...ledger.predictionCoverage,rolling24h:{...ledger.predictionCoverage.rolling24h,missedTickers:['T0','T1','T2','T4']}}}));
  ok(rejects({...ledger,predictionCoverage:{...ledger.predictionCoverage,windows:rows.map((w,i)=>i===0?{...w,state:'pending'}:w)}}));
+ ok(rejects({...ledger,predictionCoverage:{...ledger.predictionCoverage,windows:rows.slice(1),rolling24h:{expected:4,predicted:1,missed:3,missedTickers:['T1','T3','T4']}}}));
+ ok(rejects({...ledger,predictionCoverage:{...ledger.predictionCoverage,windows:rows.filter((_,i)=>i!==1),rolling24h:{expected:4,predicted:1,missed:3,missedTickers:['T0','T3','T4']}}}));
+ ok(rejects({...ledger,predictionCoverage:{...ledger.predictionCoverage,start:undefined}}));
  return n;
 }
 
